@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Samloco Messenger</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #ffffff; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .screen { display: none; flex-direction: column; height: 100%; width: 100%; }
+    .screen.active { display: flex; }
+    .header { background: #075e54; color: #fff; padding: calc(env(safe-area-inset-top) + 12px) 16px 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); z-index: 10; }
+    .back-btn { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; padding-right: 4px; }
+    .header-info { flex: 1; }
+    .header-title { font-size: 18px; font-weight: 600; }
+    .header-sub { font-size: 12px; color: #a8e6cf; }
+    .login-box { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; background: #efeae2; gap: 16px; }
+    .login-card { background: #fff; padding: 24px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center; }
+    .login-card h2 { color: #075e54; margin-bottom: 8px; }
+    .login-card p { color: #667781; font-size: 14px; margin-bottom: 18px; }
+    .login-card input { width: 100%; padding: 12px 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; margin-bottom: 14px; outline: none; }
+    .btn-primary { width: 100%; background: #00a884; color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .search-bar { padding: 8px 12px; background: #f0f2f5; border-bottom: 1px solid #e9edef; }
+    .search-bar input { width: 100%; padding: 8px 14px; border-radius: 18px; border: none; background: #fff; font-size: 15px; outline: none; }
+    .contact-list { flex: 1; overflow-y: auto; }
+    .contact-item { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid #f0f2f5; cursor: pointer; gap: 12px; }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; background: #128c7e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; flex-shrink: 0; }
+    .contact-meta { flex: 1; }
+    .contact-name { font-size: 16px; font-weight: 600; color: #111b21; }
+    .contact-preview { font-size: 13px; color: #667781; margin-top: 2px; }
+    .chat-bg { background: #efeae2; }
+    .chat-box { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 78%; padding: 8px 12px; border-radius: 12px; font-size: 15px; line-height: 1.35; word-wrap: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+    .msg.incoming { background: #ffffff; align-self: flex-start; border-top-left-radius: 2px; }
+    .msg.outgoing { background: #d9fdd3; align-self: flex-end; border-top-right-radius: 2px; }
+    .msg-time { font-size: 11px; color: #667781; text-align: right; margin-top: 4px; }
+    .input-bar { background: #f0f2f5; padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px); display: flex; gap: 8px; align-items: center; }
+    .input-bar input { flex: 1; border: none; border-radius: 20px; padding: 10px 16px; font-size: 16px; outline: none; background: #fff; }
+    .send-btn { background: #00a884; color: #fff; border: none; border-radius: 50%; width: 42px; height: 42px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="screen active">
+    <div class="header">
+      <div class="header-info">
+        <div class="header-title">Samloco Messenger</div>
+        <div class="header-sub">VPN-Free Direct Chat</div>
+      </div>
+    </div>
+    <div class="login-box">
+      <div class="login-card">
+        <h2>Welcome to Samloco</h2>
+        <p>Enter your username so friends can find and message you instantly.</p>
+        <input type="text" id="usernameInput" placeholder="Your username (e.g. Sam)" />
+        <button type="button" class="btn-primary" id="joinBtn">Start Messaging</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="contactsScreen" class="screen">
+    <div class="header">
+      <div class="header-info">
+        <div class="header-title">Samloco Chats</div>
+        <div class="header-sub" id="myProfileLabel">Connecting...</div>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="addContactInput" placeholder="Type a friend's username & press Enter..." />
+    </div>
+    <div class="contact-list" id="contactList"></div>
+  </div>
+
+  <div id="chatScreen" class="screen chat-bg">
+    <div class="header">
+      <button type="button" class="back-btn" id="backBtn">←</button>
+      <div class="avatar" id="chatAvatar" style="width:36px;height:36px;font-size:15px;">?</div>
+      <div class="header-info">
+        <div class="header-title" id="chatPartnerName">Friend</div>
+        <div class="header-sub" id="chatStatus">Online</div>
+      </div>
+    </div>
+    <div class="chat-box" id="chatBox"></div>
+    <form class="input-bar" id="chatForm">
+      <input type="text" id="msgInput" placeholder="Message" autocomplete="off" required />
+      <button type="submit" class="send-btn">➤</button>
+    </form>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_nBABF6-sKyWWqOb3BS-RFg_c8wJMiwP';
+    const HEADERS = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+
+    let me = localStorage.getItem('samloco_user') || '';
+    let activePartner = '';
+    let lastMsgCount = 0;
+
+    const loginScreen = document.getElementById('loginScreen');
+    const contactsScreen = document.getElementById('contactsScreen');
+    const chatScreen = document.getElementById('chatScreen');
+
+    function showScreen(screen) {
+      [loginScreen, contactsScreen, chatScreen].forEach(s => s.classList.remove('active'));
+      screen.classList.add('active');
+    }
+
+    async function fetchWithTimeout(url, options = {}, ms = 6000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        return res;
+      } catch (err) {
+        clearTimeout(id);
+        throw err;
+      }
+    }
+
+    async function registerUser(username) {
+      try {
+        await fetchWithTimeout(`${SUPABASE_URL}/users?on_conflict=username`, {
+          method: 'POST',
+          headers: { ...HEADERS, 'Prefer': 'resolution=merge-duplicates' },
+          body: JSON.stringify([{ username }])
+        });
+        document.getElementById('myProfileLabel').textContent = `Logged in as ${me} • Online`;
+      } catch (e) {
+        document.getElementById('myProfileLabel').textContent = `Logged in as ${me} • Server blocked on carrier`;
+      }
+    }
+
+    function init() {
+      if (me) {
+        openContacts();
+        registerUser(me);
+      }
+    }
+
+    document.getElementById('joinBtn').addEventListener('click', () => {
+      const val = document.getElementById('usernameInput').value.trim();
+      if (!val) return;
+      me = val;
+      localStorage.setItem('samloco_user', me);
+      openContacts();
+      registerUser(me);
+    });
+
+    function openContacts() {
+      activePartner = '';
+      document.getElementById('myProfileLabel').textContent = `Logged in as ${me} • Connecting...`;
+      showScreen(contactsScreen);
+      loadContacts();
+    }
+
+    async function loadContacts() {
+      const list = document.getElementById('contactList');
+      try {
+        const res = await fetchWithTimeout(`${SUPABASE_URL}/users?select=username&username=neq.${encodeURIComponent(me)}&order=created_at.desc`, { headers: HEADERS });
+        const data = await res.json();
+        document.getElementById('myProfileLabel').textContent = `Logged in as ${me} • Online`;
+        list.innerHTML = '';
+
+        if (!data || data.length === 0) {
+          list.innerHTML = '<div style="padding:24px;text-align:center;color:#667781;">No other users yet. Open this app on a second phone or browser with a different username to test!</div>';
+          return;
+        }
+
+        data.forEach(u => {
+          const div = document.createElement('div');
+          div.className = 'contact-item';
+          div.innerHTML = `
+            <div class="avatar">${u.username.toUpperCase()}</div>
+            <div class="contact-meta">
+              <div class="contact-name">${u.username}</div>
+              <div class="contact-preview">Tap to open private chat</div>
+            </div>
+          `;
+          div.onclick = () => openChat(u.username);
+          list.appendChild(div);
+        });
+      } catch (e) {
+        document.getElementById('myProfileLabel').textContent = `Logged in as ${me} • Network timeout`;
+        if (!list.innerHTML) {
+          list.innerHTML = '<div style="padding:24px;text-align:center;color:#d9534f;">Your mobile carrier timed out reaching the database without VPN. Try Wi-Fi or a Russian-hosted backend!</div>';
+        }
+      }
+    }
+
+    document.getElementById('addContactInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        openChat(e.target.value.trim());
+        e.target.value = '';
+      }
+    });
+
+    function openChat(partner) {
+      activePartner = partner;
+      lastMsgCount = 0;
