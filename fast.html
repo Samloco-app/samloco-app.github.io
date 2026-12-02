@@ -154,5 +154,147 @@
     let tempAvatar = profile?.avatar || "";
     const seenMsgs = new Set();
     let chatRoom = null;
-    let storiesRoom = null;
+    let storiesRoom = null;  <script>
+    let profile = JSON.parse(localStorage.getItem("samloco_profile") || "null");
+    let tempAvatar = profile?.avatar || "";
+    const seenMsgs = new Set();
 
+    // iPhone-friendly photo upload & resize
+    document.getElementById("avatar-file").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(180 / img.width, 180 / img.height, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        tempAvatar = canvas.toDataURL("image/jpeg", 0.72);
+        const preview = document.getElementById("avatar-preview");
+        preview.src = tempAvatar;
+        preview.style.display = "block";
+        document.getElementById("avatar-placeholder").style.display = "none";
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    });
+
+    function saveProfile() {
+      const name = document.getElementById("username-input").value.trim();
+      const status = document.getElementById("status-input").value.trim();
+      const birthday = document.getElementById("birthday-input").value.trim();
+      let businessLink = document.getElementById("business-input").value.trim();
+
+      if (!name) {
+        alert("Please enter your name or business.");
+        return;
+      }
+      if (businessLink && !businessLink.startsWith("http")) {
+        businessLink = "https://" + businessLink;
+      }
+
+      profile = { name, status, birthday, businessLink, avatar: tempAvatar };
+      localStorage.setItem("samloco_profile", JSON.stringify(profile));
+      openChatScreen();
+    }
+
+    function openChatScreen() {
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("chat-screen").style.display = "flex";
+      document.getElementById("header-actions").style.display = "flex";
+      document.getElementById("stories-bar").style.display = "flex";
+
+      document.getElementById("header-name").textContent = profile.name;
+      document.getElementById("header-status").textContent =
+        [profile.status, profile.birthday ? "🎂 " + profile.birthday : ""].filter(Boolean).join(" • ") || "Online";
+
+      const headerAvatar = document.getElementById("header-avatar");
+      if (profile.avatar) {
+        headerAvatar.innerHTML = `<img src="${profile.avatar}" alt="Avatar" />`;
+      } else {
+        headerAvatar.textContent = profile.name.charAt(0).toUpperCase();
+      }
+    }
+
+    function editProfile() {
+      if (profile) {
+        document.getElementById("username-input").value = profile.name || "";
+        document.getElementById("status-input").value = profile.status || "";
+        document.getElementById("birthday-input").value = profile.birthday || "";
+        document.getElementById("business-input").value = profile.businessLink || "";
+        if (profile.avatar) {
+          const preview = document.getElementById("avatar-preview");
+          preview.src = profile.avatar;
+          preview.style.display = "block";
+          document.getElementById("avatar-placeholder").style.display = "none";
+        }
+      }
+      document.getElementById("chat-screen").style.display = "none";
+      document.getElementById("stories-bar").style.display = "none";
+      document.getElementById("login-screen").style.display = "flex";
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text || !profile) return;
+
+      const msgObj = {
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        sender: profile.name,
+        avatar: profile.avatar || "",
+        birthday: profile.birthday || "",
+        businessLink: profile.businessLink || "",
+        text
+      };
+      renderMessage(msgObj);
+      input.value = "";
+    }
+
+    function renderMessage(data) {
+      if (!data || !data.text || seenMsgs.has(data.id)) return;
+      seenMsgs.add(data.id);
+
+      const row = document.createElement("div");
+      row.className = "msg-row mine";
+      const avatarHtml = data.avatar ? `<img src="${data.avatar}" alt="" />` : data.sender.charAt(0).toUpperCase();
+      const linkHtml = data.businessLink ? `<a class="msg-link" href="${data.businessLink}" target="_blank" rel="noopener">🔗 Visit Business</a>` : "";
+      const bdayHtml = data.birthday ? `<span class="bday-badge">🎂 ${data.birthday}</span>` : "";
+
+      row.innerHTML = `
+        <div class="msg-avatar">${avatarHtml}</div>
+        <div class="msg">
+          <div class="msg-header"><strong>${data.sender}</strong>${bdayHtml}${linkHtml}</div>
+          <div>${data.text}</div>
+        </div>
+      `;
+      const box = document.getElementById("messages");
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openBusinessModal() {
+      document.getElementById("modal-biz-link").value = profile?.businessLink || "";
+      document.getElementById("business-modal").style.display = "flex";
+    }
+
+    function saveBusinessLink() {
+      let url = document.getElementById("modal-biz-link").value.trim();
+      if (url && !url.startsWith("http")) url = "https://" + url;
+      profile.businessLink = url;
+      localStorage.setItem("samloco_profile", JSON.stringify(profile));
+      closeModals();
+    }
+
+    function closeModals() {
+      document.querySelectorAll(".modal-overlay").forEach(m => m.style.display = "none");
+    }
+
+    if (profile && profile.name) {
+      openChatScreen();
+    }
+  </script>
+</body>
+</html>
