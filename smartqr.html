@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samloco Smart QR — VIP Лояльность, Запись и Оплата</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #060a08; color: #f3f4f6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+    .wrap { width: 100%; max-width: 440px; }
+    .hero { background: linear-gradient(135deg, #064e3b, #14532d); padding: 20px; border-radius: 22px; margin-bottom: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); position: relative; }
+    .hero h1 { font-size: 1.3rem; font-weight: 900; color: #fff; }
+    .hero p { font-size: 0.85rem; color: #a7f3d0; margin-top: 4px; }
+    .pill { display: inline-block; background: #10b981; color: #052e16; font-size: 0.7rem; font-weight: 900; padding: 4px 10px; border-radius: 99px; margin-bottom: 8px; text-transform: uppercase; }
+    .card { background: #0e1613; border: 1px solid #1d2e27; border-radius: 20px; padding: 18px; margin-bottom: 14px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .title { font-size: 0.95rem; font-weight: 800; color: #d1fae5; }
+    .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
+    .stamp { aspect-ratio: 1; border-radius: 14px; border: 2px dashed #294036; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.15rem; color: #4b6b5d; background: #080d0b; transition: 0.2s; }
+    .stamp.on { background: linear-gradient(135deg, #10b981, #059669); border: 2px solid #6ee7b7; color: #052e16; box-shadow: 0 0 16px rgba(16,185,129,0.45); }
+    .stamp.gift { border-color: #fbbf24; color: #fbbf24; }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 14px; font-weight: 800; font-size: 0.95rem; cursor: pointer; text-align: center; text-decoration: none; display: block; margin-top: 8px; transition: 0.2s; }
+    .btn-main { background: #10b981; color: #052e16; }
+    .btn-main:hover { background: #34d399; }
+    .btn-sub { background: #17241f; color: #d1fae5; border: 1px solid #283f35; }
+    .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #111; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .safe-note { background: #08110d; border: 1px solid #163829; border-radius: 12px; padding: 10px 12px; font-size: 0.76rem; color: #9ca3af; margin-top: 10px; line-height: 1.4; }
+    .safe-note b { color: #6ee7b7; }
+    label { display: block; font-size: 0.78rem; color: #9ca3af; font-weight: 700; margin-top: 10px; margin-bottom: 4px; }
+    input { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #263830; background: #070b09; color: #fff; font-size: 0.9rem; outline: none; }
+    input:focus { border-color: #10b981; }
+    .stand-preview { background: #ffffff; color: #060a08; border-radius: 20px; padding: 20px; text-align: center; margin-top: 14px; display: flex; flex-direction: column; align-items: center; border: 4px solid #10b981; }
+    .stand-preview h2 { font-size: 1.15rem; font-weight: 900; color: #064e3b; }
+    .stand-preview .offer { background: #d1fae5; color: #065f46; font-weight: 800; font-size: 0.8rem; padding: 4px 12px; border-radius: 99px; margin: 6px 0 12px; }
+    .stand-preview small { color: #4b5563; font-size: 0.72rem; margin-top: 10px; font-weight: 700; }
+    .lead-banner { background: linear-gradient(135deg, #111827, #064e3b); border: 1px solid #10b981; border-radius: 18px; padding: 14px; text-align: center; margin-top: 6px; }
+    .lead-banner p { font-size: 0.8rem; color: #d1fae5; margin-bottom: 8px; font-weight: 700; }
+    .lead-banner a { display: inline-block; background: #10b981; color: #052e16; font-weight: 900; font-size: 0.82rem; padding: 8px 16px; border-radius: 99px; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LIVE CUSTOMER VIEW -->
+  <div class="hero">
+    <div class="pill">✔ Официальный VIP QR</div>
+    <h1 id="vName">Samloco Demo Studio</h1>
+    <p id="vPromo">🎁 5-й визит в подарок + запись без звонков</p>
+  </div>
+
+  <div class="card">
+    <div class="row-between">
+      <span class="title">Карта постоянного клиента</span>
+      <span id="vCount" style="color:#10b981;font-weight:900;">1 / 5</span>
+    </div>
+    <div class="stamps" id="vStamps"></div>
+    <button class="btn btn-main" onclick="addVisit()">+ Отметить визит (на кассе)</button>
+    <button class="btn btn-gold" id="vRewardBtn" style="display:none;" onclick="redeem()">🎉 Получить подарок сейчас!</button>
+  </div>
+
+  <div class="card">
+    <div class="title" style="margin-bottom:8px;">⚡ Связь и прямая оплата</div>
+    <div class="grid-2">
+      <a id="vChatBtn" href="https://github.io" class="btn btn-sub">💬 Написать</a>
+      <a id="vCallBtn" href="tel:+79000000000" class="btn btn-sub">📞 Позвонить</a>
+    </div>
+    <a id="vPayBtn" href="https://github.io" target="_blank" class="btn btn-main" style="margin-top:10px;">
+      💳 Оплата / Чаевые напрямую владельцу
+    </a>
+    <div class="safe-note">
+      <b>🔒 100% Прямой перевод:</b> Оплата проходит напрямую по официальной СБП/банковской ссылке владельца. Samloco не принимает и не удерживает средства.
+    </div>
+  </div>
+
+  <!-- CREATOR / OWNER GENERATOR -->
+  <div class="card">
+    <div class="row-between">
+      <span class="title">🛠 Создать Smart QR для клиента</span>
+      <button onclick="toggleBuilder()" style="background:#17241f;border:1px solid #2b4238;color:#6ee7b7;padding:5px 10px;border-radius:99px;font-size:0.75rem;cursor:pointer;">Открыть / Скрыть</button>
+    </div>
+
+    <div id="builderBox">
+      <label>Название салона / кафе / магазина</label>
+      <input type="text" id="bName" placeholder="Например: Barber King Химки" />
+
+      <label>Бонус / Акция для клиентов</label>
+      <input type="text" id="bPromo" placeholder="Например: 5-я стрижка в подарок!" />
+
+      <label>Телефон владельца для звонков</label>
+      <input type="text" id="bPhone" placeholder="+79991234567" />
+
+      <label>Прямая ссылка оплаты владельца (СБП / Банк)</label>
+      <input type="text" id="bPay" placeholder="Вставьте официальную ссылку банка/СБП" />
+
+      <label>Ссылка для записи / чата (Samloco или Telegram)</label>
+      <input type="text" id="bChat" value="https://github.io" />
+
+      <button class="btn btn-main" onclick="buildCustomQR()">⚡ Сгенерировать уникальный QR-стенд</button>
+    </div>
+
+    <div class="stand-preview">
+      <h2 id="pName">Samloco Demo Studio</h2>
+      <div class="offer" id="pPromo">🎁 5-й визит в подарок + запись без звонков</div>
+      <div id="qrcode"></div>
+      <small>Наведите камеру телефона • Без установки приложений</small>
+    </div>
+    <button class="btn btn-sub" onclick="downloadStand()">🖨 Скачать QR для печати на стойку</button>
+  </div>
+
+  <!-- BUILT-IN LEAD MAGNET FOR YOU -->
+  <div class="lead-banner">
+    <p>💼 Хотите такой же умный VIP QR-стенд для вашего бизнеса?</p>
+    <a href="https://github.io">Заказать установку под ключ →</a>
+  </div>
+
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const shopId = params.get("n") || "default";
+  let visits = parseInt(localStorage.getItem("samloco_v_" + shopId) || "1");
+
+  let data = {
+    n: params.get("n") || "Samloco Demo Studio",
+    p: params.get("p") || "🎁 5-й визит в подарок + запись без звонков",
+    t: params.get("t") || "+79000000000",
+    pay: params.get("pay") || "https://github.io",
+    chat: params.get("chat") || "https://github.io"
+  };
+
+  function renderPage(customUrl) {
+    document.getElementById("vName").innerText = data.n;
+    document.getElementById("pName").innerText = data.n;
+    document.getElementById("vPromo").innerText = data.p;
+    document.getElementById("pPromo").innerText = data.p;
+    document.getElementById("vCallBtn").href = "tel:" + data.t;
+    document.getElementById("vPayBtn").href = data.pay;
+    document.getElementById("vChatBtn").href = data.chat;
+
+    const grid = document.getElementById("vStamps");
+    grid.innerHTML = "";
+    for (let i = 1; i <= 5; i++) {
+      const s = document.createElement("div");
+      s.className = "stamp" + (i <= visits ? " on" : "") + (i === 5 ? " gift" : "");
+      s.innerText = i === 5 ? "🎁" : (i <= visits ? "✓" : i);
+      grid.appendChild(s);
+    }
+    document.getElementById("vCount").innerText = visits + " / 5";
+    document.getElementById("vRewardBtn").style.display = visits >= 5 ? "block" : "none";
+
+    const qrBox = document.getElementById("qrcode");
+    qrBox.innerHTML = "";
+    new QRCode(qrBox, {
+      text: customUrl || window.location.href,
+      width: 200,
+      height: 200,
+      colorDark: "#052e16",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  function buildCustomQR() {
+    const n = document.getElementById("bName").value.trim() || "Samloco Partner";
+    const p = document.getElementById("bPromo").value.trim() || "🎁 5-й визит в подарок!";
+    const t = document.getElementById("bPhone").value.trim() || "+79000000000";
+    let pay = document.getElementById("bPay").value.trim() || "https://github.io";
+    let chat = document.getElementById("bChat").value.trim() || "https://github.io";
+
+    if (!pay.startsWith("http")) pay = "https://" + pay;
+    if (!chat.startsWith("http")) chat = "https://" + chat;
+
+    data = { n, p, t, pay, chat };
+    const q = new URLSearchParams(data).toString();
+    const fullUrl = window.location.origin + window.location.pathname + "?" + q;
