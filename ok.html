@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Samloco</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,sans-serif;margin:0;padding:0}
+body{background:#f3f1e8;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.hdr{background:#145343;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.hl{display:flex;align-items:center;gap:10px}
+.av{width:40px;height:40px;border-radius:50%;background:#00966c;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+.av img,.pick img,.mav img,.si img{width:100%;height:100%;object-fit:cover}
+.hdr h1{font-size:17px}.hdr p{font-size:12px;opacity:.85}
+.acts{display:none;gap:6px}.pbtn{background:rgba(255,255,255,.2);color:#fff;border:none;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:600}
+.pbtn.pro{background:#f59e0b;color:#111}
+.sbar{display:none;background:#fff;padding:10px 14px;gap:12px;overflow-x:auto;border-bottom:1px solid #e5e5e5}
+.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;width:60px;flex-shrink:0}
+.sring{width:52px;height:52px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f59e0b,#00966c)}
+.sring.add{background:#e6f4f0;border:2px dashed #00966c;display:flex;align-items:center;justify-content:center;color:#00966c;font-size:22px}
+.si{width:100%;height:100%;border-radius:50%;overflow:hidden;border:2px solid #fff}
+.slbl{font-size:11px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#login{flex:1;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{background:#fff;padding:22px 18px;border-radius:20px;width:100%;max-width:360px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.card h2{color:#145343;font-size:22px;margin-bottom:6px}.card p{color:#666;font-size:13px;margin-bottom:14px}
+.pick{width:84px;height:84px;border-radius:50%;background:#e6f4f0;border:2px dashed #00966c;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;color:#145343;font-size:12px;font-weight:600;overflow:hidden}
+.pick img{display:none}
+.card input,.mbox input{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:15px;margin-bottom:10px}
+.btn{width:100%;padding:14px;background:#00966c;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600}
+#chat{display:none;flex:1;flex-direction:column;overflow:hidden}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mrow{display:flex;align-items:flex-end;gap:8px;max-width:85%;align-self:flex-end;flex-direction:row-reverse}
+.mav{width:32px;height:32px;border-radius:50%;background:#145343;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.msg{background:#d9fdd3;padding:10px 14px;border-radius:16px;font-size:15px;word-wrap:break-word}
+.mh{display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap;font-size:12px;color:#145343}
+.mlink{font-size:11px;color:#00966c;font-weight:600}
+.bdg{font-size:11px;background:#fef3c7;color:#92400e;padding:1px 5px;border-radius:6px}
+.ibar{display:flex;padding:10px;background:#fff;gap:8px;border-top:1px solid #e5e5e5}
+.ibar input{flex:1;padding:12px 14px;border:1px solid #ddd;border-radius:20px;font-size:16px}
+.ibar button{padding:0 18px;background:#00966c;color:#fff;border:none;border-radius:20px;font-weight:600}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:center;justify-content:center;padding:20px}
+.mbox{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:350px;text-align:center;position:relative}
+.cls{position:absolute;top:12px;right:14px;background:#eee;border:none;width:28px;height:28px;border-radius:50%;font-weight:700}
+</style>
+</head>
+<body>
+<div class="hdr"><div class="hl"><div class="av" id="hav" onclick="edit()">S</div><div><h1 id="hname">Samloco</h1><p id="hstat">VPN-Free Messenger</p></div></div><div class="acts" id="acts"><button class="pbtn pro" onclick="document.getElementById('bmod').style.display='flex'">⭐ Business</button><button class="pbtn" onclick="edit()">Profile</button></div></div>
+<div class="sbar" id="sbar"><div class="sitem" onclick="document.getElementById('sfile').click()"><div class="sring add">+</div><span class="slbl">Add Story</span></div><div id="slist" style="display:flex;gap:12px"></div></div>
+<input type="file" id="sfile" accept="image/*" style="opacity:0;position:absolute;width:1px;height:1px">
+<div id="login"><div class="card"><h2>Your Samloco Profile</h2><p>Set your photo, name, birthday & business link.</p><label class="pick" for="afile"><img id="aprev"><span id="aplace">+ Add Photo</span></label><input type="file" id="afile" accept="image/*" style="opacity:0;position:absolute;width:1px;height:1px"><input id="uname" placeholder="Name or Business"><input id="ustat" placeholder="Status (e.g. In Moscow)"><input id="ubday" placeholder="Birthday DD.MM"><input id="ubiz" placeholder="Business link (e.g. myshop.com)"><button class="btn" onclick="save()">Save & Open Chat</button></div></div>
+<div id="chat"><div id="msgs"></div><div class="ibar"><input id="minput" placeholder="Write a message..." onkeypress="if(event.key==='Enter')send()"><button onclick="send()">Send</button></div></div>
+<div class="ov" id="bmod"><div class="mbox"><button class="cls" onclick="this.parentElement.parentElement.style.display='none'">✕</button><h3>⭐ Samloco Business</h3><p style="font-size:13px;color:#555;margin:8px 0 12px">Update your clickable business link:</p><input id="mbiz" placeholder="https://yourbusiness.com"><button class="btn" style="background:#f59e0b;color:#111" onclick="upbiz()">Save Link</button></div></div>
+<div class="ov" id="smod"><div class="mbox"><button class="cls" onclick="this.parentElement.parentElement.style.display='none'">✕</button><h3 id="sauth">Story</h3><img id="simg" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-top:10px"></div></div>
+<script>
+let p=JSON.parse(localStorage.getItem("sam_p")||"null"),av=p?p.av:"";
+function shrink(f,sz,cb){if(!f)return;const r=new FileReader();r.onload=e=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas"),s=Math.min(sz/i.width,sz/i.height,1);c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.75))};i.src=e.target.result};r.readAsDataURL(f)}
+document.getElementById("afile").onchange=e=>shrink(e.target.files[0],180,d=>{av=d;const g=document.getElementById("aprev");g.src=d;g.style.display="block";document.getElementById("aplace").style.display="none"});
+document.getElementById("sfile").onchange=e=>shrink(e.target.files[0],500,d=>{if(!p)return;const x=document.createElement("div");x.className="sitem";x.innerHTML='<div class="sring"><div class="si"><img src="'+(p.av||d)+'"></div></div><span class="slbl">'+p.n+'</span>';x.onclick=()=>{document.getElementById("sauth").textContent=p.n;document.getElementById("simg").src=d;document.getElementById("smod").style.display="flex"};document.getElementById("slist").prepend(x)});
+function save(){const n=document.getElementById("uname").value.trim();if(!n)return alert("Enter your name");let b=document.getElementById("ubiz").value.trim();if(b&&!b.startsWith("http"))b="https://"+b;p={n,s:document.getElementById("ustat").value.trim(),bd:document.getElementById("ubday").value.trim(),b,av};localStorage.setItem("sam_p",JSON.stringify(p));openChat()}
+function openChat(){document.getElementById("login").style.display="none";document.getElementById("chat").style.display="flex";document.getElementById("acts").style.display="flex";document.getElementById("sbar").style.display="flex";document.getElementById("hname").textContent=p.n;document.getElementById("hstat").textContent=[p.s,p.bd?"🎂 "+p.bd:""].filter(Boolean).join(" • ")||"Online";document.getElementById("hav").innerHTML=p.av?'<img src="'+p.av+'">':p.n[0].toUpperCase()}
+function edit(){document.getElementById("chat").style.display="none";document.getElementById("sbar").style.display="none";document.getElementById("login").style.display="flex"}
+function send(){const i=document.getElementById("minput"),t=i.value.trim();if(!t||!p)return;const r=document.createElement("div");r.className="mrow";r.innerHTML='<div class="mav">'+(p.av?'<img src="'+p.av+'">':p.n[0].toUpperCase())+'</div><div class="msg"><div class="mh"><strong>'+p.n+'</strong>'+(p.bd?'<span class="bdg">🎂 '+p.bd+'</span>':'')+(p.b?'<a class="mlink" href="'+p.b+'" target="_blank">🔗 Visit Business</a>':'')+'</div><div>'+t+'</div></div>';const m=document.getElementById("msgs");m.appendChild(r);m.scrollTop=m.scrollHeight;i.value=""}
+function upbiz(){let u=document.getElementById("mbiz").value.trim();if(u&&!u.startsWith("http"))u="https://"+u;p.b=u;localStorage.setItem("sam_p",JSON.stringify(p));document.getElementById("bmod").style.display="none"}
+if(p&&p.n)openChat();
+</script>
+</body>
+</html>
