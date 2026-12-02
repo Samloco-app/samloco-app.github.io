@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samloco Messenger</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background: #f3f1e8; height: 100vh; display: flex; flex-direction: column; }
+    .header { background: #145343; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .profile-info { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: #00966c; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; border: 2px solid #fff; }
+    .header h1 { font-size: 17px; font-weight: 700; }
+    .header p { font-size: 12px; opacity: 0.85; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 8px 12px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+    #login-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: #fff; padding: 30px 22px; border-radius: 20px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .card h2 { color: #145343; font-size: 24px; margin-bottom: 8px; }
+    .card p { color: #666; font-size: 14px; line-height: 1.4; margin-bottom: 20px; }
+    .card input { width: 100%; padding: 13px; border: 1px solid #ddd; border-radius: 12px; font-size: 16px; margin-bottom: 12px; }
+    .btn { width: 100%; padding: 14px; background: #00966c; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; }
+    #chat-screen { display: none; flex: 1; flex-direction: column; height: calc(100vh - 64px); }
+    #messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { background: #fff; padding: 10px 14px; border-radius: 14px; max-width: 80%; align-self: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.08); word-wrap: break-word; }
+    .msg.mine { background: #d9fdd3; align-self: flex-end; }
+    .msg strong { display: block; font-size: 12px; color: #145343; margin-bottom: 3px; }
+    .call-link { display: inline-block; margin-top: 6px; padding: 8px 14px; background: #00966c; color: #fff; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px; }
+    .input-bar { display: flex; padding: 10px; background: #fff; gap: 8px; border-top: 1px solid #e5e5e5; }
+    .input-bar input { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 20px; font-size: 16px; }
+    .input-bar button { padding: 0 18px; background: #00966c; color: #fff; border: none; border-radius: 20px; font-weight: 600; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="profile-info">
+      <div class="avatar" id="avatar-letter">S</div>
+      <div>
+        <h1 id="header-name">Samloco Messenger</h1>
+        <p id="header-bio">VPN-Free Direct Chat & Calls</p>
+      </div>
+    </div>
+    <div class="header-actions" id="chat-actions" style="display:none;">
+      <button class="icon-btn" onclick="startCall()">📞 Call</button>
+      <button class="icon-btn" onclick="editProfile()">👤</button>
+    </div>
+  </div>
+
+  <div id="login-screen">
+    <div class="card">
+      <h2>Your Samloco Profile</h2>
+      <p>Set your display name and status so friends recognize you in chats and calls.</p>
+      <input id="username-input" type="text" placeholder="Your name (e.g. Sam)" />
+      <input id="bio-input" type="text" placeholder="Status (e.g. Available in Moscow)" />
+      <button class="btn" onclick="saveProfile()">Save & Open Chat</button>
+    </div>
+  </div>
+
+  <div id="chat-screen">
+    <div id="messages"></div>
+    <div class="input-bar">
+      <input id="msg-input" type="text" placeholder="Message..." />
+      <button onclick="sendMsg()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    let myUser = localStorage.getItem('samloco_user') || '';
+    let myBio = localStorage.getItem('samloco_bio') || 'Online';
+    const TOPIC = 'samloco_russia_chat_2026_live';
+    const seen = new Set();
+    let connected = false;
+
+    if (myUser) openChatUI();
+
+    function saveProfile() {
+      const val = document.getElementById('username-input').value.trim();
+      if (!val) return alert('Please enter your name');
+      myUser = val;
+      myBio = document.getElementById('bio-input').value.trim() || 'Online';
+      localStorage.setItem('samloco_user', myUser);
+      localStorage.setItem('samloco_bio', myBio);
+      openChatUI();
+    }
+
+    function editProfile() {
+      document.getElementById('username-input').value = myUser;
+      document.getElementById('bio-input').value = myBio;
+      document.getElementById('chat-screen').style.display = 'none';
+      document.getElementById('chat-actions').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+    }
+
+    function openChatUI() {
+      document.getElementById('header-name').textContent = myUser;
+      document.getElementById('header-bio').textContent = myBio;
+      document.getElementById('avatar-letter').textContent = myUser[0].toUpperCase();
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('chat-screen').style.display = 'flex';
+      document.getElementById('chat-actions').style.display = 'flex';
+      if (!connected) { connected = true; connectLive(); }
+    }
+
+    function addBubble(user, text, id, isCall) {
+      if (seen.has(id)) return;
+      seen.add(id);
+      const box = document.getElementById('messages');
+      const div = document.createElement('div');
+      div.className = 'msg' + (user === myUser ? ' mine' : '');
+      if (isCall) {
+        div.innerHTML = `<strong>${user}</strong>Started a live voice/video call:<br><a class="call-link" href="${text}" target="_blank">📞 Join Call Now</a>`;
+      } else {
+        div.innerHTML = `<strong>${user}</strong>${text}`;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMsg() {
+      const input = document.getElementById('msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      publish({ user: myUser, text: text, id: Date.now() + '_' + Math.random(), isCall: false });
+    }
+
+    function startCall() {
+      const roomCode = 'SamlocoCall_' + Math.floor(100000 + Math.random() * 900000);
+      const callUrl = 'https://vdo.ninja' + roomCode + '&push=' + encodeURIComponent(myUser);
+      publish({ user: myUser, text: callUrl, id: Date.now() + '_' + Math.random(), isCall: true });
+      window.open(callUrl, '_blank');
+    }
+
+    function publish(payload) {
+      addBubble(payload.user, payload.text, payload.id, payload.isCall);
+      fetch('https://ntfy.sh' + TOPIC, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    function connectLive() {
+      const es = new EventSource('https://ntfy.sh' + TOPIC + '/sse?since=12h');
+      es.onmessage = (e) => {
+        try {
+          const outer = JSON.parse(e.data);
+          if (!outer.message) return;
+          const msg = JSON.parse(outer.message);
+          addBubble(msg.user, msg.text, msg.id, msg.isCall);
+        } catch (err) {}
+      };
+    }
+  </script>
+</body>
+</html>
