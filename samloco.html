@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Samloco" />
+  <title>Samloco</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f3efe6; color: #1a1a1a; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    .header { background: #145338; color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .user-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.4); background: #0d3b27; flex-shrink: 0; }
+    .user-meta { min-width: 0; flex: 1; }
+    .user-name { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-sub { font-size: 12px; color: #d5e8df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-biz { background: #f59e0b; color: #111; border: none; padding: 7px 9px; border-radius: 9px; font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 3px; }
+    .btn-prof { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25); padding: 7px 9px; border-radius: 9px; font-weight: 600; font-size: 12px; cursor: pointer; }
+    .stories-bar { background: #fff; padding: 12px 16px; display: flex; gap: 14px; overflow-x: auto; border-bottom: 1px solid #e5e0d5; flex-shrink: 0; }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
+    .story-ring { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px dashed #145338; color: #145338; font-size: 24px; font-weight: 600; overflow: hidden; background: #f8faf9; }
+    .story-ring.active { border: 2.5px solid #16a34a; padding: 2px; }
+    .story-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .story-label { font-size: 11px; font-weight: 600; color: #333; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-box { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
+    .msg.me { align-self: flex-end; background: #145338; color: #fff; border-bottom-right-radius: 4px; }
+    .msg-time { font-size: 10px; opacity: 0.7; margin-top: 4px; text-align: right; }
+    .input-bar { background: #fff; padding: 10px 12px; display: flex; gap: 8px; border-top: 1px solid #e5e0d5; flex-shrink: 0; }
+    .input-bar input { flex: 1; border: 1px solid #d1d5db; border-radius: 22px; padding: 10px 16px; font-size: 15px; outline: none; }
+    .btn-send { background: #145338; color: #fff; border: none; border-radius: 22px; padding: 0 20px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 380px; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal h3 { font-size: 18px; color: #145338; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; font-weight: 600; color: #555; }
+    .field input { padding: 10px 12px; border: 1px solid #ccc; border-radius: 10px; font-size: 14px; }
+    .btn-save { background: #145338; color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 4px; }
+    .btn-cancel { background: #eee; color: #333; border: none; padding: 10px; border-radius: 12px; font-weight: 600; cursor: pointer; }
+    .story-viewer { position: fixed; inset: 0; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 60; }
+    .story-viewer.open { display: flex; }
+    .story-viewer img { max-width: 100%; max-height: 85dvh; object-fit: contain; }
+    .story-close { position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,0.2); color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="user-info">
+      <img id="headerAvatar" class="avatar" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230d3b27'/%3E%3Ctext x='50' y='64' font-size='44' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E" alt="Avatar" />
+      <div class="user-meta">
+        <div id="headerName" class="user-name">Sam</div>
+        <div id="headerSub" class="user-sub">Moscow • 🎂 06.11</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a id="bizBtn" class="btn-biz" href="#" target="_blank">★ Biz</a>
+      <button class="btn-prof" onclick="openProfile()">Profile</button>
+    </div>
+  </div>
+
+  <div class="stories-bar" id="storiesBar">
+    <div class="story-item" onclick="document.getElementById('storyInput').click()">
+      <div class="story-ring">+</div>
+      <div class="story-label">Add Story</div>
+    </div>
+  </div>
+  <input type="file" id="storyInput" accept="image/*" style="display:none" onchange="handleStoryUpload(event)" />
+
+  <div class="chat-box" id="chatBox"></div>
+
+  <div class="input-bar">
+    <input type="text" id="msgInput" placeholder="Write a message..." onkeypress="if(event.key==='Enter') sendMessage()" />
+    <button class="btn-send" onclick="sendMessage()">Send</button>
+  </div>
+
+  <div class="modal-bg" id="profileModal">
+    <div class="modal">
+      <h3>Edit Profile</h3>
+      <div class="field">
+        <label>Profile Photo</label>
+        <input type="file" id="photoInput" accept="image/*" onchange="handleAvatarUpload(event)" />
+      </div>
+      <div class="field">
+        <label>Name</label>
+        <input type="text" id="inName" placeholder="Sam" />
+      </div>
+      <div class="field">
+        <label>City</label>
+        <input type="text" id="inCity" placeholder="Moscow" />
+      </div>
+      <div class="field">
+        <label>Birthday (DD.MM)</label>
+        <input type="text" id="inBday" placeholder="06.11" />
+      </div>
+      <div class="field">
+        <label>Business Link (URL)</label>
+        <input type="url" id="inBiz" placeholder="https://t.me" />
+      </div>
+      <button class="btn-save" onclick="saveProfile()">Save & Open Chat</button>
+      <button class="btn-cancel" onclick="closeProfile()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="story-viewer" id="storyViewer" onclick="this.classList.remove('open')">
+    <button class="story-close">Close ✕</button>
+    <img id="storyViewerImg" src="" alt="Story" />
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'samloco_permanent_v3';
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+    let state = {
+      name: 'Sam',
+      city: 'Moscow',
+      bday: '06.11',
+      biz: '',
+      avatar: '',
+      stories: new Array(),
+      messages: new Array()
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.name = parsed.name || 'Sam';
+          state.city = parsed.city || 'Moscow';
+          state.bday = parsed.bday || '06.11';
+          state.biz = parsed.biz || '';
+          state.avatar = parsed.avatar || '';
+          state.stories = Array.isArray(parsed.stories) ? parsed.stories : new Array();
+          state.messages = Array.isArray(parsed.messages) ? parsed.messages : new Array();
+        }
+      } catch (e) {}
+      const now = Date.now();
+      state.stories = state.stories.filter(s => now - s.ts < 86400000);
+      saveState();
+      renderAll();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { alert('Storage full—try deleting old stories.'); }
+    }
+
+    function compressImage(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > h && w > maxSize) { h *= maxSize / w; w = maxSize; }
+          else if (h > maxSize) { w *= maxSize / h; h = maxSize; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files.item(0);
+      if (!file) return;
+      compressImage(file, 300, (compressed) => { state.avatar = compressed; saveState(); renderAll(); });
+    }
+
+    function handleStoryUpload(e) {
+      const file = e.target.files.item(0);
+      if (!file) return;
+      compressImage(file, 720, (compressed) => { state.stories.unshift({ img: compressed, ts: Date.now() }); saveState(); renderStories(); });
+    }
+
