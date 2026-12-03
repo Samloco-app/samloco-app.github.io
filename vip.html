@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samloco A6 Smart QR + NFC Stand</title>
+  <style>
+    :root {
+      --bg-top: #18140c;
+      --bg-bot: #070707;
+      --accent: #f5c451;
+      --accent-soft: rgba(245, 196, 81, 0.16);
+      --border: rgba(245, 196, 81, 0.55);
+      --text-sub: #d4c6a3;
+    }
+    body.emerald {
+      --bg-top: #063729;
+      --bg-bot: #050807;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --border: rgba(16, 185, 129, 0.55);
+      --text-sub: #a7f3d0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: #111315;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 40px;
+      gap: 16px;
+    }
+    .controls {
+      width: 100%;
+      max-width: 396px;
+      background: #1c1f24;
+      border: 1px solid #2e333b;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .controls input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #383e47;
+      background: #121417;
+      color: #fff;
+      font-size: 14px;
+    }
+    .btn-row { display: flex; gap: 8px; }
+    button {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-gold { background: #f5c451; color: #111; }
+    .btn-em { background: #10b981; color: #041b13; }
+    .btn-print { background: #ffffff; color: #000; font-size: 14px; padding: 12px; }
+
+    /* RESPONSIVE ON PHONE + EXACT A6 ON PRINT */
+    .a6-card {
+      width: 100%;
+      max-width: 396px;
+      aspect-ratio: 105 / 150;
+      background: radial-gradient(circle at top, var(--bg-top) 0%, var(--bg-bot) 75%);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .nfc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      margin-top: 10px;
+      text-transform: uppercase;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 6px;
+      line-height: 1.35;
+      padding: 0 4px;
+    }
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 25px var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box canvas {
+      width: 175px;
+      height: 175px;
+      display: block;
+    }
+    .perks {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #f3f4f6;
+      line-height: 1.35;
+    }
+    .perks strong { color: var(--accent); }
+    .footer-tag {
+      font-size: 10px;
+      color: #9ca3af;
+      letter-spacing: 0.6px;
+    }
+
+    @media print {
+      @page { size: 105mm 150mm; margin: 0; }
+      body { background: none; padding: 0; }
+      .controls { display: none !important; }
+      .a6-card {
+        width: 105mm;
+        height: 150mm;
+        max-width: none;
+        box-shadow: none;
+        border-radius: 0;
+        border: none;
+        padding: 8mm 7mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <input id="bizName" type="text" value="SAMLOCO VIP" placeholder="Название бизнеса" oninput="updateTitle()" />
+    <input id="qrUrl" type="text" value="https://github.io" placeholder="Ссылка Smart QR" oninput="drawQR()" />
+    <div class="btn-row">
+      <button class="btn-gold" onclick="document.body.className=''">✨ Black & Gold</button>
+      <button class="btn-em" onclick="document.body.className='emerald'">⚡ Black & Emerald</button>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨 Сохранить PDF / Печать A6 (105×150 мм)</button>
+  </div>
+
+  <div class="a6-card">
+    <div>
+      <div class="nfc-pill">📶 ПРИЛОЖИ ТЕЛЕФОН (NFC) ИЛИ СКАНИРУЙ</div>
+      <div class="brand-title" id="displayTitle">SAMLOCO VIP</div>
+      <div class="subtitle">Карта постоянного клиента • Запись и оплата в 1 клик</div>
+    </div>
+
+    <div class="qr-box">
+      <canvas id="qrCanvas" width="350" height="350"></canvas>
+    </div>
+
+    <div class="perks">
+      <div>🎁 <strong>5-й визит в подарок</strong> без установки приложений</div>
+      <div>💳 <strong>Быстрая оплата СБП и чаевые</strong> напрямую владельцу</div>
+    </div>
+
+    <div class="footer-tag">POWERED BY SAMLOCO SMART QR • @VICTOR_ENDY</div>
+  </div>
+
+  <!-- Minimal self-contained QR encoder (zero network needed) -->
+  <script>
+    const QR = (() => {
+      function makeMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        const ver = bytes.length <= 32 ? 3 : bytes.length <= 53 ? 4 : bytes.length <= 78 ? 5 : 6;
+        const size = 17 + ver * 4;
+        const m = Array.from({ length: size }, () => Array(size).fill(null));
+        const res = Array.from({ length: size }, () => Array(size).fill(false));
+
+        function finder(r, c) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const nr = r + dr, nc = c + dc;
+              if (nr < 0 || nc < 0 || nr >= size || nc >= size) continue;
+              const on = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+                         (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+                         (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+              m[nr][nc] = on ? 1 : 0;
+              res[nr][nc] = true;
+            }
+          }
+        }
+        finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+
+        const alignPos = [6, size - 7];
+        for (const r of alignPos) for (const c of alignPos) {
+          if (res[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+            m[r + dr][c + dc] = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)) ? 1 : 0;
+            res[r + dr][c + dc] = true;
+          }
+        }
+        for (let i = 8; i < size - 8; i++) {
+          if (!res[6][i]) { m[6][i] = i % 2 === 0 ? 1 : 0; res[6][i] = true; }
+          if (!res[i][6]) { m[i][6] = i % 2 === 0 ? 1 : 0; res[i][6] = true; }
+        }
+        for (let i = 0; i < 9; i++) {
+          if (!res[8][i]) res[8][i] = true;
+          if (!res[i][8]) res[i][8] = true;
+        }
+        for (let i = 0; i < 8; i++) {
+          res[8][size - 1 - i] = true;
+          res[size - 1 - i][8] = true;
+        }
+        m[size - 8][8] = 1; res[size - 8][8] = true;
+
+        const capBytes = [0, 19, 34, 55, 80, 108, 136][ver];
+        const bits = [];
+        const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        push(4, 4);
+        push(bytes.length, 8);
+        for (const b of bytes) push(b, 8);
+        push(0, Math.min(4, capBytes * 8 - bits.length));
+        while (bits.length % 8) bits.push(0);
+        const pads = [0xec, 0x11];
+        let pi = 0;
+        while (bits.length < capBytes * 8) { push(pads[pi % 2], 8); pi++; }
+
+        const dataCW = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          dataCW.push(v);
+        }
+
+        const ecLen = [0, 7, 10, 15, 20, 26, 18][ver];
+        const gfExp = new Uint8Array(512), gfLog = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) { gfExp[i] = x; gfLog[x] = i; x <<= 1; if (x & 256) x ^= 285; }
+        for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+        const gfMul = (a, b) => (a && b) ? gfExp[gfLog[a] + gfLog[b]] : 0;
+
+        let gen =;
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= gfMul(gen[j], gfExp[i]);
+          }
+          gen = next;
+        }
+        const rem = new Array(ecLen).fill(0);
+        for (const d of dataCW) {
+          const factor = d ^ rem[0];
+          rem.shift(); rem.push(0);
+          for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+        const allCW = dataCW.concat(rem);
+        const allBits = [];
+        for (const cw of allCW) for (let i = 7; i >= 0; i--) allBits.push((cw >> i) & 1);
+
+        let bi = 0, dir = -1, col = size - 1;
+        while (col > 0) {
+          if (col === 6) col--;
+          for (let i = 0; i < size; i++) {
+            const r = dir === -1 ? size - 1 - i : i;
+            for (let dc = 0; dc < 2; dc++) {
+              const c = col - dc;
+              if (!res[r][c]) {
+                const bit = bi < allBits.length ? allBits[bi++] : 0;
+                m[r][c] = bit ^ ((r + c) % 2 === 0 ? 1 : 0);
+              }
+            }
+          }
+          dir = -dir; col -= 2;
+        }
+
+        const fmt = 0x77c4;
+        const fBits = Array.from({ length: 15 }, (_, i) => (fmt >> (14 - i)) & 1);
