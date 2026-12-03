@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAMLOCO VIP — Smart QR & NFC Stand</title>
+<style>
+  :root {
+    --bg: #0b0c0e;
+    --card-bg: #111317;
+    --accent: #f4c44e;
+    --accent-soft: rgba(244, 196, 78, 0.14);
+    --accent-border: rgba(244, 196, 78, 0.55);
+    --text: #ffffff;
+    --muted: #a1a8b3;
+  }
+  body.emerald {
+    --accent: #10b981;
+    --accent-soft: rgba(16, 185, 129, 0.15);
+    --accent-border: rgba(16, 185, 129, 0.55);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    min-height: 100vh;
+  }
+  .controls {
+    width: 100%;
+    max-width: 380px;
+    background: #17191f;
+    border: 1px solid #262a34;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  input {
+    width: 100%;
+    background: #0f1115;
+    border: 1px solid #2d323e;
+    color: #fff;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  .theme-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 10px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-gold { background: #f4c44e; color: #111; }
+  .btn-emerald { background: #10b981; color: #062117; }
+  .btn-print { background: #ffffff; color: #0b0c0e; width: 100%; font-size: 15px; }
+
+  /* A6 Stand Preview Card (105x150mm ratio) */
+  .stand-card {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 105 / 150;
+    background: radial-gradient(circle at top, #1b1d24 0%, #0b0c0e 75%);
+    border: 2px solid var(--accent-border);
+    border-radius: 22px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+  .nfc-pill {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .title-block h1 {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  .title-block p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .qr-frame {
+    background: #ffffff;
+    padding: 14px;
+    border-radius: 18px;
+    border: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px var(--accent-soft);
+  }
+  #qr-canvas {
+    width: 185px;
+    height: 185px;
+    display: block;
+    image-rendering: pixelated;
+  }
+  .footer-badge {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.35;
+    color: #e5e7eb;
+  }
+  .footer-badge strong { color: var(--accent); }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .controls { display: none; }
+    .stand-card {
+      width: 105mm;
+      height: 150mm;
+      max-width: none;
+      border-radius: 0;
+      box-shadow: none;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <input id="brandInput" type="text" value="SAMLOCO VIP" placeholder="Название бренда">
+  <input id="urlInput" type="url" value="https://github.io" placeholder="Ссылка для QR и NFC">
+  <div class="theme-row">
+    <button class="btn-gold" onclick="setTheme('gold')">✨ Black & Gold</button>
+    <button class="btn-emerald" onclick="setTheme('emerald')">⚡ Black & Emerald</button>
+  </div>
+  <button class="btn-print" onclick="window.print()">🖨️ Сохранить PDF / Печать A6 (105×150 мм)</button>
+</div>
+
+<div class="stand-card" id="standCard">
+  <div class="nfc-pill">📲 ПРИЛОЖИ ТЕЛЕФОН (NFC) ИЛИ СКАНИРУЙ</div>
+
+  <div class="title-block">
+    <h1 id="brandTitle">SAMLOCO VIP</h1>
+    <p>Карта постоянного клиента • Запись и оплата в 1 клик</p>
+  </div>
+
+  <div class="qr-frame">
+    <canvas id="qr-canvas" width="250" height="250"></canvas>
+  </div>
+
+  <div class="footer-badge">
+    🎁 <strong>5-й визит в подарок</strong> без установки приложений
+  </div>
+</div>
+
+<script>
+// Minimal Zero-Dependency QR Encoder (Byte Mode, Version 1-6, ECC Level L)
+const QR=(function(){
+  const EXP=new Uint8Array(512),LOG=new Uint8Array(256);
+  let x=1;for(let i=0;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=285;}
+  for(let i=255;i<512;i++)EXP[i]=EXP[i-255];
+  function mul(a,b){return(a&&b)?EXP[LOG[a]+LOG[b]]:0;}
+  function polyMul(p,q){
+    const r=new Uint8Array(p.length+q.length-1);
+    for(let i=0;i<p.length;i++)for(let j=0;j<q.length;j++)r[i+j]^=mul(p[i],q[j]);
+    return r;
+  }
+  function rsGen(n){let g=new Uint8Array([1]);for(let i=0;i<n;i++)g=polyMul(g,new Uint8Array([1,EXP[i]]));return g;}
+  function rsEncode(data,ecLen){
+    const gen=rsGen(ecLen),res=new Uint8Array(data.length+ecLen);
+    res.set(data);
+    for(let i=0;i<data.length;i++){
+      const c=res[i];if(!c)continue;
+      for(let j=0;j<gen.length;j++)res[i+j]^=mul(gen[j],c);
+    }
+    return res.slice(data.length);
+  }
+  // Version specs for ECC L: [totalCodewords, ecCodewords, alignmentCenters]
+  const V=[
+    null,
+    [26,7,[]],
+    [44,10,[6,18]],
+    [70,15,[6,22]],
+    [100,20,[6,26]],
+    [134,26,[6,30]],
+    [172,36,[6,34]],
+    [196,40,[6,22,38]],
+    [242,48,[6,24,42]]
+  ];
+  return function(text){
+    const bytes=new TextEncoder().encode(text);
+    let ver=1;
+    while(ver<V.length&&(V[ver][0]-V[ver][1])<bytes.length+3)ver++;
+    if(ver>=V.length)ver=V.length-1;
+    const [totCW,ecCW,align]=V[ver];
+    const dataCW=totCW-ecCW;
+    const size=17+ver*4;
+    const grid=Array.from({length:size},()=>new Int8Array(size));
+    const fixed=Array.from({length:size},()=>new Uint8Array(size));
+
+    function setMod(r,c,v,isFix=true){
+      if(r>=0&&r<size&&c>=0&&c<size){grid[r][c]=v?1:0;if(isFix)fixed[r][c]=1;}
+    }
+    function finder(r,c){
+      for(let dr=-1;dr<=7;dr++)for(let dc=-1;dc<=7;dc++){
+        const inB=dr>=0&&dr<=6&&dc>=0&&dc<=6;
+        const on=inB&&(dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4));
+        setMod(r+dr,c+dc,on);
+      }
+    }
+    finder(0,0);finder(0,size-7);finder(size-7,0);
+    for(let i=8;i<size-8;i++){setMod(6,i,i%2===0);setMod(i,6,i%2===0);}
+    for(const r of align)for(const c of align){
+      if(fixed[r][c])continue;
+      for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)
+        setMod(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1);
+    }
+    for(let i=0;i<9;i++){setMod(8,i,0);setMod(i,8,0);}
+    for(let i=0;i<8;i++){setMod(8,size-1-i,0);setMod(size-1-i,8,0);}
+    setMod(size-8,8,1);
+    if(ver>=7){
+      let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>>11)*0x1f25);
+      const bits=(ver<<12)|rem;
+      for(let i=0;i<18;i++){
+        const b=(bits>>>i)&1;
+        setMod(Math.floor(i/3),size-11+(i%3),b);
+        setMod(size-11+(i%3),Math.floor(i/3),b);
+      }
+    }
+
+    // Build bitstream
+    const bits=[];
+    const push=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1);};
+    push(4,4); // Byte mode
+    push(bytes.length,ver<10?8:16);
+    for(const b of bytes)push(b,8);
+    push(0,Math.min(4,dataCW*8-bits.length));
+    while(bits.length%8)bits.push(0);
+    const cw=new Uint8Array(dataCW);
+    for(let i=0;i<bits.length/8&&i<dataCW;i++){
+      let v=0;for(let b=0;b<8;b++)v=(v<<1)|bits[i*8+b];
+      cw[i]=v;
+    }
+    const pads=[0xec,0x11];
+    for(let i=bits.length/8,p=0;i<dataCW;i++,p++)cw[i]=pads[p%2];
+
+    const ec=rsEncode(cw,ecCW);
+    const all=new Uint8Array(totCW);
+    all.set(cw);all.set(ec,dataCW);
+
+    // Place data bits (Mask 0: (r+c)%2===0)
+    let bitIdx=0,up=true;
+    for(let col=size-1;col>0;col-=2){
+      if(col===6)col--;
+      for(let i=0;i<size;i++){
+        const r=up?size-1-i:i;
+        for(let dc=0;dc<2;dc++){
+          const c=col-dc;
+          if(fixed[r][c])continue;
+          const b=bitIdx<all.length*8?(all[bitIdx>>>3]>>>(7-(bitIdx&7)))&1:0;
+          bitIdx++;
+          grid[r][c]=b^(((r+c)%2===0)?1:0);
+        }
+      }
+      up=!up;
+    }
+
+    // Format info for ECC L (01) + Mask 0 (000) -> 0x77c4
+    const fmt=0x77c4;
+    const fCoords1=[[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const fCoords2=[[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+    for(let i=0;i<15;i++){
+      const b=(fmt>>>i)&1;
+      grid[fCoords1[i][0]][fCoords1[i][1]]=b;
+      grid[fCoords2[i][0]][fCoords2[i][1]]=b;
+    }
+    return grid;
+  };
+})();
+
+function renderQR(){
+  const url=document.getElementById('urlInput').value.trim()||'https://github.io';
+  const matrix=QR(url);
+  const canvas=document.getElementById('qr-canvas');
+  const ctx=canvas.getContext('2d');
+  const quiet=2;
+  const cells=matrix.length+quiet*2;
+  const scale=Math.floor(canvas.width/cells);
+  const offset=Math.floor((canvas.width-cells*scale)/2);
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#000000';
+  for(let r=0;r<matrix.length;r++){
+    for(let c=0;c<matrix.length;c++){
+      if(matrix[r][c])ctx.fillRect(offset+(c+quiet)*scale,offset+(r+quiet)*scale,scale,scale);
+    }
+  }
+}
+
+function setTheme(mode){
