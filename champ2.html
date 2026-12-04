@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SAMLOCO VIP</title>
+<style>
+:root{--bg:#0b0b0c;--surface:#141416;--surface-2:#1c1c1f;--gold:#eab32e;--gold-dim:rgba(234,179,46,.15);--gold-border:rgba(234,179,46,.35);--text:#f4f4f5;--muted:#9ca3af;--green:#22c55e;--orange:#f59e0b;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.header{background:var(--surface);border-bottom:1px solid var(--gold-border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--gold);color:#000;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-info h1{font-size:15px;font-weight:800;color:var(--gold);line-height:1.15}
+.status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:3px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.dot.connected{background:var(--green);box-shadow:0 0 8px var(--green)}
+.call-actions{display:flex;gap:8px}
+.btn-call{border:1px solid var(--gold);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-voice{background:#1a1710;color:var(--text)}.btn-video{background:var(--gold);color:#000}
+.role-bar{background:#101012;border-bottom:1px solid #222;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);flex-shrink:0}
+.role-switch{color:var(--gold);text-decoration:underline;font-weight:600;cursor:pointer;background:none;border:none;font-size:12px}
+.loyalty-wrapper{padding:12px 16px 4px;background:var(--bg);flex-shrink:0}
+.loyalty-card{background:linear-gradient(145deg,#1b1811 0%,#111113 100%);border:1px solid var(--gold-border);border-radius:16px;padding:14px 16px}
+.loyalty-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.loyalty-title{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--gold)}
+.loyalty-count{font-size:12px;font-weight:700;background:var(--gold-dim);border:1px solid var(--gold-border);padding:3px 10px;border-radius:999px}
+.stamps-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}
+.stamp{aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(234,179,46,.45);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--muted);transition:all .25s ease}
+.stamp.active{background:var(--gold);color:#000;border:1.5px solid var(--gold);box-shadow:0 0 14px rgba(234,179,46,.45);transform:scale(1.05)}
+.loyalty-sub{font-size:11px;color:var(--muted);text-align:center}.loyalty-sub.reward-ready{color:var(--gold);font-weight:700}
+.owner-controls{display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);gap:8px}.owner-controls.visible{display:flex}
+.btn-stamp{flex:2;background:var(--gold);color:#000;border:none;border-radius:10px;padding:9px;font-size:13px;font-weight:800;cursor:pointer}
+.btn-reset{flex:1;background:var(--surface-2);color:var(--muted);border:1px solid #333;border-radius:10px;padding:9px;font-size:12px;cursor:pointer}
+.chat-area{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.privacy-note{text-align:center;font-size:12px;color:var(--muted);margin:6px auto 12px}
+.msg{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:var(--gold);color:#000;font-weight:500;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--surface-2);border:1px solid #2a2a2e;border-bottom-left-radius:4px}
+.msg.system{align-self:center;background:var(--gold-dim);border:1px solid var(--gold-border);color:var(--gold);font-size:12px;font-weight:600;text-align:center;border-radius:999px;padding:6px 14px}
+.call-banner{display:none;background:#19150b;border-bottom:1px solid var(--gold);padding:10px 16px;align-items:center;justify-content:space-between}.call-banner.active{display:flex}
+.btn-end{background:var(--red);color:#fff;border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700}
+.video-box{display:none;position:relative;background:#000;height:200px}.video-box.active{display:block}
+#remoteVideo{width:100%;height:100%;object-fit:cover}
+#localVideo{position:absolute;bottom:10px;right:10px;width:75px;height:105px;object-fit:cover;border-radius:10px;border:1.5px solid var(--gold)}
+.input-bar{background:var(--surface);border-top:1px solid #222;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;flex-shrink:0}
+.input-bar input{flex:1;background:var(--surface-2);border:1px solid #2e2e32;border-radius:999px;padding:12px 16px;color:var(--text);font-size:14px;outline:none}
+.btn-send{width:44px;height:44px;border-radius:50%;background:var(--gold);color:#000;border:none;font-size:16px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body><script src="app.js"></script></body>
+</html> <script src="app.js"></script> inside <body>...</body>
