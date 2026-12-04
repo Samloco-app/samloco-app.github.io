@@ -1,234 +1,237 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Samloco</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
-body{background:#f3efe6;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.top{background:#145338;color:#fff;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.uinfo{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#0d3b27;flex-shrink:0}
-.uname{font-size:16px;font-weight:700}
-.usub{font-size:11px;color:#d5e8df}
-.acts{display:flex;gap:6px}
-.bbiz{background:#f59e0b;color:#111;padding:7px 9px;border-radius:8px;font-weight:700;font-size:12px;text-decoration:none}
-.bprof{background:rgba(255,255,255,.2);color:#fff;border:none;padding:7px 9px;border-radius:8px;font-weight:600;font-size:12px}
-.sbar{background:#fff;padding:10px 14px;display:flex;gap:12px;overflow-x:auto;border-bottom:1px solid #e5e0d5}
-.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
-.sring{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px dashed #145338;color:#145338;font-size:22px;overflow:hidden}
-.sring.on{border:2.5px solid #16a34a;padding:2px}
-.sring img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.slbl{font-size:11px;font-weight:600}
-.chat{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:78%;padding:9px 13px;border-radius:15px;font-size:15px;align-self:flex-end;background:#145338;color:#fff}
-.mtime{font-size:10px;opacity:.7;margin-top:3px;text-align:right}
-.ibar{background:#fff;padding:10px;display:flex;gap:8px;border-top:1px solid #e5e0d5}
-.ibar input{flex:1;border:1px solid #ccc;border-radius:20px;padding:9px 14px;font-size:15px}
-.bsend{background:#145338;color:#fff;border:none;border-radius:20px;padding:0 18px;font-weight:700}
-.mbg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-.mbg.open{display:flex}
-.mod{background:#fff;width:100%;max-width:360px;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
-.mod input{padding:9px;border:1px solid #ccc;border-radius:8px;font-size:14px;width:100%}
-.bsave{background:#145338;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700}
-.bcanc{background:#eee;border:none;padding:9px;border-radius:10px}
-.sview{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:60}
-.sview.open{display:flex}
-.sview img{max-width:100%;max-height:85dvh}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAMLOCO VIP — Live Chat, Voice & Video</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --card: #141414;
+      --border: #2a2312;
+      --gold: #d4af37;
+      --gold-light: #f3d97c;
+      --text: #f5f5f5;
+      --muted: #8e8e93;
+      --green: #2ecc71;
+      --red: #e74c3c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(180deg, #16130c 0%, #0d0d0d 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .logo-badge {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: radial-gradient(circle at 30% 30%, var(--gold-light), var(--gold));
+      color: #000; font-weight: 800; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
+    }
+    .brand-info { min-width: 0; }
+    .brand-info h1 { font-size: 14px; letter-spacing: 0.8px; color: var(--gold-light); font-weight: 700; }
+    .status { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f39c12; flex-shrink: 0; }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.offline { background: var(--red); }
+
+    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn {
+      border: 1px solid var(--gold); background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light); padding: 7px 11px; border-radius: 20px;
+      font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn.video { background: linear-gradient(135deg, var(--gold), #b58d22); color: #000; border: none; }
+    .btn.end { background: var(--red); color: #fff; border: none; }
+
+    /* Mode Bar */
+    .mode-bar {
+      background: #111; border-bottom: 1px solid #1f1f1f;
+      padding: 5px 14px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted);
+    }
+    .mode-switch { color: var(--gold); text-decoration: underline; cursor: pointer; background: none; border: none; font-size: 11px; font-weight: 600; }
+
+    /* Incoming Call Alert Banner */
+    .incoming-banner {
+      display: none; background: linear-gradient(90deg, #241d0c, #33270e);
+      border-bottom: 1px solid var(--gold); padding: 12px 14px;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .incoming-banner.active { display: flex; }
+    .call-text { font-size: 13px; font-weight: 700; color: var(--gold-light); }
+    .call-controls { display: flex; gap: 8px; }
+
+    /* Live Video Stage */
+    .video-stage {
+      display: none; position: relative; width: 100%; height: 52dvh;
+      background: #000; border-bottom: 1px solid var(--gold); overflow: hidden;
+    }
+    .video-stage.active { display: block; }
+    #remoteVideo {
+      width: 100%; height: 100%; object-fit: cover; background: #080808;
+    }
+    #localVideo {
+      position: absolute; top: 12px; right: 12px;
+      width: 96px; height: 132px; object-fit: cover;
+      border-radius: 12px; border: 2px solid var(--gold);
+      background: #181818; box-shadow: 0 4px 14px rgba(0,0,0,0.7);
+      transform: scaleX(-1);
+    }
+    .video-label {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(0,0,0,0.65); border: 1px solid var(--border);
+      color: var(--gold-light); padding: 4px 10px; border-radius: 12px;
+      font-size: 11px; font-weight: 600;
+    }
+    .video-toolbar {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; background: rgba(15, 15, 15, 0.82);
+      padding: 8px 14px; border-radius: 28px; border: 1px solid var(--border);
+    }
+    .v-btn {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid #333;
+      background: #222; color: #fff; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .v-btn.off { background: #442222; border-color: var(--red); color: #ff8080; }
+    .v-btn.hangup { background: var(--red); border: none; width: 46px; }
+
+    /* Chat Area */
+    .messages {
+      flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .msg {
+      max-width: 78%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4;
+      word-wrap: break-word; animation: fadeIn 0.18s ease; position: relative;
+    }
+    .msg.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--gold), #b89024);
+      color: #000; font-weight: 500; border-bottom-right-radius: 4px;
+    }
+    .msg.them {
+      align-self: flex-start;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); border-bottom-left-radius: 4px;
+    }
+    .msg.sys {
+      align-self: center; background: transparent; color: var(--muted);
+      font-size: 12px; text-align: center; padding: 3px 10px;
+    }
+    .msg.deleted {
+      opacity: 0.55; font-style: italic; font-size: 13px;
+    }
+    .msg-footer {
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+      margin-top: 4px; font-size: 10px; opacity: 0.75;
+    }
+    .del-btn {
+      background: rgba(0,0,0,0.18); border: none; color: inherit;
+      border-radius: 8px; padding: 2px 6px; font-size: 11px; cursor: pointer;
+    }
+    .del-btn:active { transform: scale(0.9); }
+
+    /* Quick Replies */
+    .quick-bar {
+      display: flex; gap: 6px; padding: 7px 12px; overflow-x: auto;
+      background: #0d0d0d; border-top: 1px solid #1c1c1c;
+    }
+    .chip {
+      white-space: nowrap; background: #181818; border: 1px solid var(--border);
+      color: var(--gold-light); padding: 6px 11px; border-radius: 14px; font-size: 12px; cursor: pointer;
+    }
+
+    /* Input Bar */
+    .input-bar {
+      display: flex; gap: 8px; padding: 9px 12px; background: #111;
+      border-top: 1px solid var(--border); padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    input[type="text"] {
+      flex: 1; background: #1c1c1c; border: 1px solid #2e2e2e; color: #fff;
+      padding: 10px 14px; border-radius: 22px; font-size: 15px; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--gold); }
+    .send-btn {
+      background: var(--gold); color: #000; border: none; border-radius: 50%;
+      width: 42px; height: 42px; font-weight: 800; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
 </head>
 <body>
-<div class="top">
-  <div class="uinfo">
-    <img id="hAv" class="av" alt="">
-    <div>
-      <div id="hName" class="uname">Sam</div>
-      <div id="hSub" class="usub">Moscow • 🎂 06.11</div>
+
+  <div class="header">
+    <div class="brand">
+      <div class="logo-badge">SL</div>
+      <div class="brand-info">
+        <h1>SAMLOCO VIP</h1>
+        <div class="status">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Connecting...</span>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="startCall(false)" title="Voice Call">📞 Voice</button>
+      <button class="btn video" onclick="startCall(true)" title="Video Call">📹 Video</button>
     </div>
   </div>
-  <div class="acts">
-    <a id="bBtn" class="bbiz" href="#">★ Biz</a>
-    <button id="pBtn" type="button" class="bprof">Profile</button>
+
+  <div class="mode-bar">
+    <span id="roleLabel">Mode: Customer (No Phone Number)</span>
+    <button class="mode-switch" onclick="toggleRole()">Switch Role</button>
   </div>
-</div>
 
-<div class="sbar" id="sBar"></div>
-<input type="file" id="sIn" accept="image/*" hidden>
-
-<div class="chat" id="cBox"></div>
-
-<div class="ibar">
-  <input type="text" id="mIn" placeholder="Write a message...">
-  <button id="sBtn" type="button" class="bsend">Send</button>
-</div>
-
-<div class="mbg" id="pMod">
-  <div class="mod">
-    <h3>Edit Profile</h3>
-    <input type="file" id="aIn" accept="image/*">
-    <input type="text" id="iName" placeholder="Name">
-    <input type="text" id="iCity" placeholder="City">
-    <input type="text" id="iBday" placeholder="Birthday (06.11)">
-    <input type="url" id="iBiz" placeholder="Business URL">
-    <button id="svBtn" type="button" class="bsave">Save & Open Chat</button>
-    <button id="clBtn" type="button" class="bcanc">Cancel</button>
+  <!-- Incoming Call Banner -->
+  <div class="incoming-banner" id="incomingBanner">
+    <div class="call-text" id="incomingText">📲 Incoming Call...</div>
+    <div class="call-controls">
+      <button class="btn" style="background:#2ecc71; color:#000; border:none;" onclick="answerIncomingCall(false)">📞 Voice</button>
+      <button class="btn video" onclick="answerIncomingCall(true)">📹 Video</button>
+      <button class="btn end" onclick="endCall()">✕</button>
+    </div>
   </div>
-</div>
 
-<div class="sview" id="sView"><img id="sImg" alt=""></div>
+  <!-- Live Face-to-Face Video Stage -->
+  <div class="video-stage" id="videoStage">
+    <video id="remoteVideo" autoplay playsinline></video>
+    <video id="localVideo" autoplay playsinline muted></video>
+    <div class="video-label" id="callStageLabel">🔊 Live Call (No Phone Number)</div>
+    <div class="video-toolbar">
+      <button class="v-btn" id="micBtn" onclick="toggleMic()" title="Mute/Unmute">🎤</button>
+      <button class="v-btn" id="camBtn" onclick="toggleCam()" title="Camera On/Off">📷</button>
+      <button class="v-btn hangup" onclick="endCall()" title="End Call">📵</button>
+    </div>
+  </div>
 
-<script>
-const KEY = "samloco_v4";
-let st = {
-  name: "Sam",
-  city: "Moscow",
-  bday: "06.11",
-  biz: "",
-  av: "",
-  stories: new Array(),
-  msgs: new Array()
-};
+  <div class="messages" id="messages">
+    <div class="msg sys">🔒 Direct business chat, voice & video. Zero phone numbers shared.</div>
+  </div>
 
-function load() {
-  try {
-    let raw = localStorage.getItem(KEY);
-    if (raw) {
-      let p = JSON.parse(raw);
-      st.name = p.name || "Sam";
-      st.city = p.city || "Moscow";
-      st.bday = p.bday || "06.11";
-      st.biz = p.biz || "";
-      st.av = p.av || "";
-      st.stories = p.stories || new Array();
-      st.msgs = p.msgs || new Array();
-    }
-  } catch (e) {}
-  let now = Date.now();
-  st.stories = st.stories.filter(x => now - x.ts < 86400000);
-  draw();
-}
+  <div class="quick-bar" id="quickBar"></div>
 
-function save() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(st));
-  } catch (e) {
-    alert("Photo too large");
-  }
-}
+  <div class="input-bar">
+    <input type="text" id="msgInput" placeholder="Write a message..." onkeypress="if(event.key==='Enter') sendMessage()" />
+    <button class="send-btn" onclick="sendMessage()">➤</button>
+  </div>
 
-function shrink(file, max, cb) {
-  let r = new FileReader();
-  r.onload = function(e) {
-    let img = new Image();
-    img.onload = function() {
-      let c = document.createElement("canvas");
-      let w = img.width, h = img.height;
-      if (w > h && w > max) { h *= max / w; w = max; }
-      else if (h > max) { w *= max / h; h = max; }
-      c.width = w; c.height = h;
-      c.getContext("2d").drawImage(img, 0, 0, w, h);
-      cb(c.toDataURL("image/jpeg", 0.7));
-    };
-    img.src = e.target.result;
-  };
-  r.readAsDataURL(file);
-}
+  <audio id="remoteAudio" autoplay playsinline></audio>
 
-function draw() {
-  document.getElementById("hName").textContent = st.name;
-  document.getElementById("hSub").textContent = st.city + " • 🎂 " + st.bday;
-  if (st.av) document.getElementById("hAv").src = st.av;
+  <script>
+    const SHOP_PEER_ID = "samloco-vip-shop-owner-001";
 
-  let b = document.getElementById("bBtn");
-  b.href = st.biz ? st.biz : "#";
-  b.target = st.biz ? "_blank" : "_self";
 
-  let sb = document.getElementById("sBar");
-  sb.innerHTML = "";
-  let add = document.createElement("div");
-  add.className = "sitem";
-  add.innerHTML = '<div class="sring">+</div><div class="slbl">Add Story</div>';
-  add.onclick = function() { document.getElementById("sIn").click(); };
-  sb.appendChild(add);
-
-  st.stories.forEach(function(s, i) {
-    let d = document.createElement("div");
-    d.className = "sitem";
-    d.innerHTML = '<div class="sring on"><img src="' + s.img + '"></div><div class="slbl">Story</div>';
-    d.onclick = function() {
-      document.getElementById("sImg").src = s.img;
-      document.getElementById("sView").classList.add("open");
-    };
-    sb.appendChild(d);
-  });
-
-  let cb = document.getElementById("cBox");
-  cb.innerHTML = "";
-  st.msgs.forEach(function(m) {
-    let d = document.createElement("div");
-    d.className = "msg";
-    d.innerHTML = m.t + '<div class="mtime">' + m.tm + '</div>';
-    cb.appendChild(d);
-  });
-  cb.scrollTop = cb.scrollHeight;
-}
-
-document.getElementById("pBtn").onclick = function() {
-  document.getElementById("iName").value = st.name;
-  document.getElementById("iCity").value = st.city;
-  document.getElementById("iBday").value = st.bday;
-  document.getElementById("iBiz").value = st.biz;
-  document.getElementById("pMod").classList.add("open");
-};
-
-document.getElementById("clBtn").onclick = function() {
-  document.getElementById("pMod").classList.remove("open");
-};
-
-document.getElementById("svBtn").onclick = function() {
-  st.name = document.getElementById("iName").value.trim() || "Sam";
-  st.city = document.getElementById("iCity").value.trim() || "Moscow";
-  st.bday = document.getElementById("iBday").value.trim() || "06.11";
-  let u = document.getElementById("iBiz").value.trim();
-  if (u && u.indexOf("http") !== 0) u = "https://" + u;
-  st.biz = u;
-  save();
-  draw();
-  document.getElementById("pMod").classList.remove("open");
-};
-
-document.getElementById("aIn").onchange = function(e) {
-  let f = e.target.files.item(0);
-  if (f) shrink(f, 260, function(res) { st.av = res; save(); draw(); });
-};
-
-document.getElementById("sIn").onchange = function(e) {
-  let f = e.target.files.item(0);
-  if (f) shrink(f, 640, function(res) {
-    st.stories.unshift({ img: res, ts: Date.now() });
-    save();
-    draw();
-  });
-};
-
-document.getElementById("sBtn").onclick = function() {
-  let inp = document.getElementById("mIn");
-  let txt = inp.value.trim();
-  if (!txt) return;
-  let tm = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  st.msgs.push({ t: txt, tm: tm });
-  inp.value = "";
-  save();
-  draw();
-};
-
-document.getElementById("sView").onclick = function() {
-  this.classList.remove("open");
-};
-
-load();
-</script>
-</body>
-</html>
