@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samloco VIP A6 Stand</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: #111315; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 40px; gap: 16px; }
+    .btn-print { width: 100%; max-width: 396px; background: #f5c451; color: #111; border: none; border-radius: 12px; font-weight: 700; font-size: 14px; padding: 14px; cursor: pointer; }
+    .a6-card { width: 105mm; height: 148mm; background-color: #0e0c08 !important; border: 2px solid #f5c451; border-radius: 14px; padding: 8mm 7mm; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+    .nfc-pill { padding: 4px 12px; border-radius: 999px; background-color: #292212 !important; border: 1px solid #f5c451; color: #f5c451; font-size: 9pt; font-weight: 700; }
+    .brand-title { font-size: 18pt; font-weight: 800; letter-spacing: 1px; color: #ffffff !important; margin-top: 3mm; }
+    .subtitle { font-size: 8.5pt; color: #d4c6a3 !important; margin-top: 1.5mm; }
+    .qr-box { width: 52mm; height: 52mm; background-color: #ffffff !important; padding: 3mm; border-radius: 12px; border: 2px solid #f5c451; display: flex; align-items: center; justify-content: center; }
+    .qr-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .perks { width: 100%; background-color: #1a1712 !important; border: 1px solid #3a3222; border-radius: 10px; padding: 3mm 4mm; display: flex; flex-direction: column; gap: 1.5mm; font-size: 8.5pt; color: #f3f4f6 !important; }
+    .perks strong { color: #f5c451 !important; }
+    .footer-tag { font-size: 7.5pt; color: #9ca3af !important; }
+    @media print { @page { size: 105mm 148mm; margin: 0; } body { background: none; padding: 0; } .btn-print { display: none !important; } .a6-card { border-radius: 0; border: none; } }
+  </style>
+</head>
+<body>
+  <button class="btn-print" onclick="window.print()">🖨 Сохранить PDF / Печать A6 (105×148 мм)</button>
+  <div class="a6-card">
+    <div>
+      <div class="nfc-pill">📶 ПРИЛОЖИ ТЕЛЕФОН (NFC) ИЛИ СКАНИРУЙ</div>
+      <div class="brand-title">SAMLOCO VIP</div>
+      <div class="subtitle">Карта постоянного клиента • Запись и оплата в 1 клик</div>
+    </div>
+    <div class="qr-box">
+      <img src="IMG_0250.png" alt="Samloco VIP QR" />
+    </div>
+    <div class="perks">
+      <div>🎁 <strong>5-й визит в подарок</strong> без установки приложений</div>
+      <div>💳 <strong>Быстрая оплата СБП и чаевые</strong> напрямую владельцу</div>
+    </div>
+    <div class="footer-tag">POWERED BY SAMLOCO SMART QR • @VICTOR_ENDY</div>
+  </div>
+</body>
+</html>
