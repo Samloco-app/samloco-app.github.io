@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>SAMLOCO VIP</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
+body{background:#0b0b0c;color:#f4f4f5;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.hdr{background:#141416;border-bottom:1px solid #eab32e55;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.av{width:46px;height:46px;border-radius:50%;background:#eab32e;color:#000;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #eab32e;cursor:pointer;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;margin-right:6px}.dot.ok{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.bc{border:1px solid #eab32e;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;background:#1a1710;color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#101012;border-bottom:1px solid #222;flex-shrink:0}
+.tab{padding:10px 4px;text-align:center;font-size:12px;font-weight:700;color:#9ca3af;border-bottom:2px solid transparent;cursor:pointer}
+.tab.on{color:#eab32e;border-bottom-color:#eab32e;background:#171510}
+.ibx{display:none;background:#141416;border-bottom:1px solid #eab32e44;padding:8px 12px;gap:8px;overflow-x:auto;flex-shrink:0}.ibx.on{display:flex}
+.chip{background:#1c1c1f;border:1px solid #eab32e66;color:#f4f4f5;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap}
+.chip.act{background:#eab32e;color:#000}
+.pg{display:none;flex:1;flex-direction:column;overflow:hidden}.pg.on{display:flex}
+.sc{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#141416;border:1px solid #eab32e44;border-radius:16px;padding:14px}
+.lc{margin:10px 14px 4px;background:#171510;border:1px solid #eab32e55;border-radius:16px;padding:12px 14px;flex-shrink:0}
+.sr{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0}
+.sp{aspect-ratio:1;border-radius:50%;border:1.5px dashed #eab32e77;display:flex;align-items:center;justify-content:center;font-weight:800;color:#9ca3af;font-size:13px}
+.sp.on{background:#eab32e;color:#000;border-style:solid;box-shadow:0 0 12px #eab32e77}
+.oc{display:none;gap:8px;margin-top:8px}.oc.on{display:flex}
+.bs{flex:2;background:#eab32e;color:#000;border:none;border-radius:10px;padding:8px;font-weight:800}
+.brs{flex:1;background:#1c1c1f;color:#9ca3af;border:1px solid #333;border-radius:10px;padding:8px}
+.chat{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.35}
+.me{align-self:flex-end;background:#eab32e;color:#000;font-weight:500}.them{align-self:flex-start;background:#1c1c1f;border:1px solid #2a2a2e}.sys{align-self:center;background:#eab32e22;color:#eab32e;font-size:12px;border-radius:999px;padding:6px 14px;text-align:center}
+.ib{background:#141416;border-top:1px solid #222;padding:10px 14px 18px;display:flex;gap:10px;flex-shrink:0}
+.ib input{flex:1;background:#1c1c1f;border:1px solid #2e2e32;border-radius:999px;padding:11px 16px;color:#fff;font-size:14px}
+.bsn{width:42px;height:42px;border-radius:50%;background:#eab32e;color:#000;border:none;font-weight:800}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.gbox{aspect-ratio:1;border-radius:12px;background:linear-gradient(135deg,#262012,#141416);border:1px solid #eab32e44;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#eab32e;text-align:center;padding:6px}
+.srv{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #222}
+.bkb{background:#eab32e;color:#000;border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:800}
+</style></head><body>
+<input type="file" id="picIn" accept="image/*" style="display:none">
+<div class="hdr">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="av" id="avBox"><span id="avTxt">SL</span><img id="avImg" src="avatar.jpg" style="display:none" onload="this.style.display='block';document.getElementById('avTxt').style.display='none'" onerror="this.style.display='none'"></div>
+    <div><b style="color:#eab32e;font-size:15px">SAMLOCO VIP</b><div style="font-size:11px;color:#9ca3af"><span class="dot" id="dot"></span><span id="stx">Booting...</span></div></div>
+  </div>
+  <div><button class="bc" id="vBtn">📞 Voice</button> <button class="bc" style="background:#eab32e;color:#000" id="vdBtn">📹 Video</button></div>
+</div>
+<div class="tabs">
+  <div class="tab on" data-p="pChat">✦ VIP Chat</div>
+  <div class="tab" data-p="pShop">🏪 Shop &amp; Story</div>
+  <div class="tab" data-p="pBook">📅 Book Visit</div>
+</div>
+<div class="ibx" id="ibx"></div>
+<div class="pg on" id="pChat">
+  <div class="lc">
+    <div style="display:flex;justify-content:space-between"><b style="font-size:12px;color:#eab32e">✦ VIP LOYALTY PASS</b><span id="cnt" style="font-size:12px;color:#eab32e">0 / 5 Stamps</span></div>
+    <div class="sr"><div class="sp" data-i="1">1</div><div class="sp" data-i="2">2</div><div class="sp" data-i="3">3</div><div class="sp" data-i="4">4</div><div class="sp" data-i="5">🎁</div></div>
+    <div id="sub" style="font-size:11px;color:#9ca3af;text-align:center">Collect 5 stamps for your free VIP reward</div>
+    <div class="oc" id="oc"><button class="bs" id="addBtn">+1 Stamp</button><button class="brs" id="rstBtn">Reset</button></div>
+  </div>
+  <div class="chat" id="chat"><div style="text-align:center;font-size:12px;color:#9ca3af">🔒 Private 1-on-1 chat. Zero phone numbers shared.</div></div>
+  <div class="ib"><input id="inp" placeholder="Write a private message..."><button class="bsn" id="sndBtn">➤</button></div>
+</div>
+<div class="pg" id="pShop"><div class="sc">
+  <div class="card">
+    <b style="color:#eab32e;font-size:15px">✦ Our Story — SAMLOCO Moscow</b>
+    <p style="font-size:13px;color:#d4d4d8;margin-top:6px;line-height:1.45">Welcome to SAMLOCO VIP Lounge &amp; Studio. Scan our counter QR code anytime to chat directly with the owner, collect loyalty stamps, and book priority visits without sharing your phone number.</p>
+    <div class="gal">
+      <div class="gbox">✂️<br><b>VIP Styling</b></div>
+      <div class="gbox">✨<br><b>Luxury Care</b></div>
+      <div class="gbox">☕<br><b>Lounge Bar</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <b style="color:#eab32e;font-size:14px">📍 Address &amp; Hours</b>
+    <p style="font-size:13px;color:#d4d4d8;margin-top:6px">Moscow, Tverskaya Street 12 (Counter VIP Lounge)</p>
+    <p style="font-size:12px;color:#9ca3af;margin-top:4px">Open Daily: 10:00 – 22:00</p>
+    <a href="https://yandex.ru" target="_blank" style="display:block;text-align:center;margin-top:10px;background:#1c1c1f;border:1px solid #eab32e;color:#eab32e;padding:10px;border-radius:12px;text-decoration:none;font-weight:700;font-size:13px">🗺 Open in Yandex Maps</a>
+  </div>
+  <div class="card">
+    <b style="color:#eab32e;font-size:14px">⚡ Instant СБП Tip</b>
+    <button id="tipBtn" style="width:100%;margin-top:8px;background:#eab32e;color:#000;border:none;border-radius:12px;padding:11px;font-weight:800;font-size:13px">⚡ Send 300 ₽ Tip via СБП</button>
+  </div>
+</div></div>
+<div class="pg" id="pBook"><div class="sc">
+  <div class="card">
+    <b style="color:#eab32e;font-size:15px">📅 Priority VIP Booking</b>
+    <div class="srv"><div><b>Signature VIP Session</b><div style="font-size:12px;color:#9ca3af">45 min • 2,500 ₽</div></div><button class="bkb" data-s="Signature VIP Session (2,500 ₽)">Book</button></div>
+    <div class="srv"><div><b>Full Luxury Package</b><div style="font-size:12px;color:#9ca3af">75 min • 4,000 ₽</div></div><button class="bkb" data-s="Full Luxury Package (4,000 ₽)">Book</button></div>
+    <div class="srv" style="border:none"><div><b>Express Refresh</b><div style="font-size:12px;color:#9ca3af">25 min • 1,500 ₽</div></div><button class="bkb" data-s="Express Refresh (1,500 ₽)">Book</button></div>
+  </div>
+</div></div>
+<script src="app15.js"></script>
+</body></html>
