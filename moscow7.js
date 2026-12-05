@@ -1,22 +1,21 @@
-document.getElementById('ibar').innerHTML = '<input id="inp" placeholder="Write a message..." onkeydown="if(event.key===\'Enter\')sendMsg()"><button class="bsn" onclick="sendMsg()">➤</button>';
-
-const modal = document.createElement('div');
-modal.id = 'profModal';
-modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99;align-items:center;justify-content:center;padding:20px';
-modal.document.getElementById('ibar').innerHTML = `
-  <input id="inp" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMsg()">
-  <button class="bsn" onclick="sendMsg()">➤</button>
-`;
-
-const modal = document.createElement('div');
-modal.id = 'profModal';
-modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99;align-items:center;justify-content:center;padding:20px;';
-modal.innerHTML = '<div style="background:#141416;border:1px solid rgba(234,179,46,.45);border-radius:20px;padding:22px;width:100%;max-width:340px;text-align:center;color:#f4f4f5"><div style="width:60px;height:60px;border-radius:50%;background:#eab32e;color:#000;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">SL</div><h2 style="color:#eab32e;font-size:18px;font-weight:800">SAMLOCO VIP +</h2><p style="font-size:12px;color:#9ca3af;margin:4px 0 16px">...
 document.getElementById('ibar').innerHTML = `
   <input id="inp" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMsg()">
   <button class="bsn" onclick="sendMsg()">➤</button>
 `;
- = '<div style="background:#141416;border:1px solid rgba(234,179,46,.45);border-radius:20px;padding:22px;width:100%;max-width:340px;text-align:center;color:#f4f4f5"><div style="width:60px;height:60px;border-radius:50%;background:#eab32e;color:#000;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">SL</div><h2 style="color:#eab32e;font-size:18px;font-weight:800">SAMLOCO VIP ✦</h2><p style="font-size:12px;color:#9ca3af;margin:4px 0 16px">Moscow Luxury Counter Pass • Verified Partner</p><button onclick="quickAction(\'⚡ Sent 300 ₽ Tip via СБП!\')" style="width:100%;background:#eab32e;color:#000;border:none;border-radius:12px;padding:12px;font-weight:800;font-size:14px;margin-bottom:8px;cursor:pointer">⚡ Leave Tip via СБП</button><button onclick="quickAction(\'📅 Requested Next Visit Booking\')" style="width:100%;background:#1c1c1f;color:#f4f4f5;border:1px solid rgba(234,179,46,.45);border-radius:12px;padding:12px;font-weight:700;font-size:14px;margin-bottom:12px;cursor:pointer">📅 Book Next Visit</button><button onclick="document.getElementById(\'profModal\').style.display=\'none\'" style="background:none;border:none;color:#9ca3af;font-size:13px;text-decoration:underline;cursor:pointer">Close</button></div>';
+
+const modal = document.createElement('div');
+modal.id = 'profModal';
+modal.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99;align-items:center;justify-content:center;padding:20px';
+modal.innerHTML = `
+  <div style="background:#141416;border:1px solid rgba(234,179,46,.45);border-radius:20px;padding:22px;width:100%;max-width:340px;text-align:center;color:#f4f4f5">
+    <div style="width:60px;height:60px;border-radius:50%;background:#eab32e;color:#000;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">SL</div>
+    <h2 style="color:#eab32e;font-size:18px;font-weight:800">SAMLOCO VIP ✦</h2>
+    <p style="font-size:12px;color:#9ca3af;margin:4px 0 16px">Moscow Luxury Counter Pass • Verified Partner</p>
+    <button onclick="quickAction('⚡ Sent 300 ₽ Tip via СБП!')" style="width:100%;background:#eab32e;color:#000;border:none;border-radius:12px;padding:12px;font-weight:800;font-size:14px;margin-bottom:8px;cursor:pointer">⚡ Leave Tip via СБП</button>
+    <button onclick="quickAction('📅 Requested Next Visit Booking')" style="width:100%;background:#1c1c1f;color:#f4f4f5;border:1px solid rgba(234,179,46,.45);border-radius:12px;padding:12px;font-weight:700;font-size:14px;margin-bottom:12px;cursor:pointer">📅 Book Next Visit</button>
+    <button onclick="document.getElementById('profModal').style.display='none'" style="background:none;border:none;color:#9ca3af;font-size:13px;text-decoration:underline;cursor:pointer">Close</button>
+  </div>
+`;
 document.body.appendChild(modal);
 
 const av = document.querySelector('.av');
@@ -118,6 +117,72 @@ function zeroStamp() {
   pub({ type: 'stamp', stamps: 0, silent: true });
 }
 
+function makePeer(video) {
+  pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:https://google.com' }] });
+  pc.onicecandidate = e => { if (e.candidate) pub({ type: 'ice', cand: e.candidate }); };
+  pc.ontrack = e => {
+    const rv = document.getElementById('rv');
+    if (rv) rv.srcObject = e.streams[0];
+    const bar = document.getElementById('cbar');
+    if (bar) bar.classList.add('on');
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc && (pc.connectionState === 'disconnected' || pc.connectionState === 'failed')) hangup(true);
+  };
+  return pc;
+}
+
+async function startCall(video) {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!video });
+    const lv = document.getElementById('lv');
+    if (lv) lv.srcObject = stream;
+    const vbox = document.getElementById('vbox');
+    if (vbox && video) vbox.classList.add('on');
+    const bar = document.getElementById('cbar');
+    if (bar) bar.classList.add('on');
+    makePeer(video);
+    stream.getTracks().forEach(t => pc.addTrack(t, stream));
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    pub({ type: 'offer', sdp: offer, video: !!video });
+    bubble(video ? '📹 Starting VIP Video Call...' : '📞 Starting VIP Voice Call...', 'sys');
+  } catch (e) {
+    bubble('⚠️ Mic/Camera permission needed for calls', 'sys');
+  }
+}
+
+async function onOffer(d) {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!d.video });
+    const lv = document.getElementById('lv');
+    if (lv) lv.srcObject = stream;
+    const vbox = document.getElementById('vbox');
+    if (vbox && d.video) vbox.classList.add('on');
+    const bar = document.getElementById('cbar');
+    if (bar) bar.classList.add('on');
+    makePeer(d.video);
+    stream.getTracks().forEach(t => pc.addTrack(t, stream));
+    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    pub({ type: 'answer', sdp: answer });
+    bubble(d.video ? '📹 VIP Video Call Connected' : '📞 VIP Voice Call Connected', 'sys');
+  } catch (e) {
+    bubble('⚠️ Could not answer call (check mic/camera permissions)', 'sys');
+  }
+}
+
+function hangup(remote) {
+  if (!remote) pub({ type: 'hangup' });
+  if (pc) { pc.close(); pc = null; }
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  const bar = document.getElementById('cbar');
+  if (bar) bar.classList.remove('on');
+  const vbox = document.getElementById('vbox');
+  if (vbox) vbox.classList.remove('on');
+}
+
 function connect() {
   if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
   const relays = [
@@ -132,73 +197,15 @@ function connect() {
   ws = new WebSocket(host, 'mqtt');
   ws.binaryType = 'arraybuffer';
   const bootTimer = setTimeout(() => { if (!ok && ws) ws.close(); }, 3500);
-  ws.onopen = () => ws.send(pktConn(cid));
-  ws.onmessage = async ev => {
-    const rawStr = new TextDecoder().decode(new Uint8Array(ev.data));
-    const b = new Uint8Array(ev.data), tp = b[0] >> 4;
-    if (tp === 2) {
+
+  ws.onopen = () => {
+    ws.send(pktConn(cid));
+  };
+
+  ws.onmessage = async (ev) => {
+    const b = new Uint8Array(ev.data);
+    const type = b[0] >> 4;
+    if (type === 2) {
       clearTimeout(bootTimer);
       ok = true;
-      setSt(true, 'Live (Waiting 2nd Phone)');
-      ws.send(pktSub(ROOM));
-      pub({ type: 'hello', stamps });
-      while (queue.length) ws.send(pktPub(ROOM, queue.shift()));
-      clearInterval(pingTimer);
-      pingTimer = setInterval(() => {
-        if (ws && ws.readyState === 1) ws.send(new Uint8Array([0xC0, 0x00]));
-      }, 12000);
-      clearInterval(helloTimer);
-      helloTimer = setInterval(() => {
-        if (ok) pub({ type: 'hello', stamps });
-      }, 4000);
-    } else {
-      const start = rawStr.indexOf('{"');
-      const end = rawStr.lastIndexOf('}');
-      if (start !== -1 && end > start) {
-        try { await onSignal(JSON.parse(rawStr.slice(start, end + 1))); } catch (e) {}
-      }
-    }
-  };
-  ws.onclose = () => {
-    clearTimeout(bootTimer);
-    ok = false;
-    clearInterval(pingTimer);
-    clearInterval(helloTimer);
-    setSt(false, 'Reconnecting...');
-    setTimeout(connect, 1000);
-  };
-  ws.onerror = () => { clearTimeout(bootTimer); if (ws) ws.close(); };
-}
 
-function makePC(v) {
-  pc = new RTCPeerConnection({ iceServers: [{ urls: ['stun', ':https://google.com'].join('') }] });
-  stream.getTracks().forEach(t => pc.addTrack(t, stream));
-  pc.onicecandidate = e => { if (e.candidate) pub({ type: 'ice', cand: e.candidate }); };
-  pc.ontrack = e => { document.getElementById(v ? 'rv' : 'ra').srcObject = e.streams[0]; };
-}
-
-async function startCall(v) {
-  if (!ok) { bubble('Reconnecting relay — try again in 2s', 'sys'); return; }
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: v });
-    if (v) { document.getElementById('lv').srcObject = stream; document.getElementById('vb').classList.add('on'); }
-    makePC(v);
-    const off = await pc.createOffer();
-    await pc.setLocalDescription(off);
-    pub({ type: 'offer', sdp: off, video: v });
-    document.getElementById('cb').classList.add('on');
-    document.getElementById('cst').textContent = v ? '📹 Calling Video...' : '🔊 Calling Voice...';
-  } catch (e) { bubble('Allow mic/camera permission', 'sys'); }
-}
-
-async function onOffer(d) {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!d.video });
-    if (d.video) { document.getElementById('lv').srcObject = stream; document.getElementById('vb').classList.add('on'); }
-    makePC(!!d.video);
-    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
-    const ans = await pc.createAnswer();
-    await pc.setLocalDescription(ans);
-    pub({ type: 'answer', sdp: ans });
-    document.getElementById('cb').classList.add('on');
-    document.getElementById('cst').textContent = d.video ? '📹 Live Video Call' : '🔊 Live Voice Call';
