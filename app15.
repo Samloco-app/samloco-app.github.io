@@ -1,0 +1,93 @@
+var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpsbnlucGRoZ3p5bndxeXhibW11Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNDgyNzIsImV4cCI6MjExMTcyNDI3Mn0.FYVKjVFqmz6d13Po_AWstV2W5FvndfO5lSs5lRAxJnU';
+var isOwner = location.search.indexOf('role=owner') !== -1;
+var myRoom = localStorage.getItem('sl_room') || ('VIP-' + Math.floor(1000 + Math.random() * 9000));
+if (!isOwner) localStorage.setItem('sl_room', myRoom);
+var cur = isOwner ? '' : myRoom;
+var cid = 'sl_' + Math.random().toString(16).slice(2, 8);
+var ws = null, ok = false, ref = 1, rooms = {}, logs = {}, stMap = {};
+
+function showAv(s) {
+  if (!s) return;
+  var im = document.getElementById('avImg');
+  im.src = s; im.style.display = 'block';
+  document.getElementById('avTxt').style.display = 'none';
+}
+showAv(localStorage.getItem('sl_av'));
+document.getElementById('avBox').onclick = function() { document.getElementById('picIn').click(); };
+document.getElementById('picIn').onchange = function(e) {
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) { try { localStorage.setItem('sl_av', ev.target.result); } catch (x) {} showAv(ev.target.result); };
+  r.readAsDataURL(f);
+};
+document.querySelectorAll('.tab').forEach(function(t) {
+  t.onclick = function() {
+    document.querySelectorAll('.tab').forEach(function(x) { x.classList.remove('on'); });
+    document.querySelectorAll('.pg').forEach(function(x) { x.classList.remove('on'); });
+    t.classList.add('on'); document.getElementById(t.getAttribute('data-p')).classList.add('on');
+  };
+});
+
+function st(g, t) { document.getElementById('dot').className = g ? 'dot ok' : 'dot'; document.getElementById('stx').textContent = t; }
+function getS(r) { return Number(stMap[r] || localStorage.getItem('sl_s_' + r) || 0); }
+function setS(r, v) { stMap[r] = v; localStorage.setItem('sl_s_' + r, v); if (r === cur) draw(); }
+function draw() {
+  var v = cur ? getS(cur) : 0;
+  document.getElementById('cnt').textContent = v + ' / 5 Stamps';
+  document.querySelectorAll('.sp').forEach(function(el) { el.classList.toggle('on', v >= Number(el.getAttribute('data-i'))); });
+  document.getElementById('sub').textContent = v >= 5 ? '🎉 REWARD UNLOCKED — Show at counter!' : 'Collect ' + (5 - v) + ' more stamps for your free VIP reward';
+}
+function render() {
+  var b = document.getElementById('chat');
+  b.textContent = '';
+  var hdr = document.createElement('div');
+  hdr.style.cssText = 'text-align:center;font-size:12px;color:#9ca3af';
+  hdr.textContent = '🔒 Private room: ' + (cur || 'Waiting for customer');
+  b.appendChild(hdr);
+  (logs[cur] || []).forEach(function(m) { var d = document.createElement('div'); d.className = 'msg ' + m.c; d.textContent = m.t; b.appendChild(d); });
+  b.scrollTop = b.scrollHeight;
+}
+function log(r, t, c) { if (!logs[r]) logs[r] = []; logs[r].push({ t: t, c: c }); if (r === cur) render(); }
+function send(o) {
+  o.from = cid;
+  if (ws && ws.readyState === 1 && ok) ws.send(JSON.stringify({ topic: 'realtime:samloco', event: 'broadcast', payload: { type: 'broadcast', event: 'm', payload: o }, ref: String(ref++) }));
+}
+function inbox() {
+  if (!isOwner) return;
+  var bar = document.getElementById('ibx'); bar.classList.add('on'); bar.textContent = '';
+  Object.keys(rooms).forEach(function(r) {
+    var b = document.createElement('button'); b.className = 'chip' + (r === cur ? ' act' : ''); b.textContent = r + (rooms[r] ? ' •' : '');
+    b.onclick = function() { rooms[r] = false; cur = r; inbox(); draw(); render(); }; bar.appendChild(b);
+  });
+}
+function onMsg(d) {
+  if (!d || d.from === cid || !d.room) return;
+  if (!isOwner && d.room !== myRoom) return;
+  if (isOwner) { var nw = !rooms.hasOwnProperty(d.room); if (d.room !== cur) rooms[d.room] = true; if (nw && !cur) { cur = d.room; draw(); render(); } inbox(); }
+  st(true, 'Private 1-on-1 Live (' + d.room + ')');
+  if (d.t === 'hi' && isOwner) send({ room: d.room, t: 'st', v: getS(d.room), s: 1 });
+  if (d.t === 'txt') log(d.room, d.v, 'them');
+  if (d.t === 'st') { setS(d.room, d.v); if (!d.s) log(d.room, d.v >= 5 ? '🎉 5/5 Stamps! Free VIP Reward!' : '✦ +1 VIP Stamp (' + d.v + '/5)', 'sys'); }
+}
+
+if (isOwner) document.getElementById('oc').classList.add('on');
+document.getElementById('sndBtn').onclick = function() { var i = document.getElementById('inp'), v = i.value.trim(); if (!v || !cur) return; log(cur, v, 'me'); i.value = ''; send({ room: cur, t: 'txt', v: v }); };
+document.getElementById('addBtn').onclick = function() { if (!cur) return; var v = getS(cur) >= 5 ? 1 : getS(cur) + 1; setS(cur, v); log(cur, v >= 5 ? '🎉 5/5 Stamps! Free VIP Reward!' : '✦ +1 VIP Stamp (' + v + '/5)', 'sys'); send({ room: cur, t: 'st', v: v, s: 0 }); };
+document.getElementById('rstBtn').onclick = function() { if (!cur) return; setS(cur, 0); log(cur, 'Card reset to 0/5', 'sys'); send({ room: cur, t: 'st', v: 0, s: 1 }); };
+document.getElementById('tipBtn').onclick = function() { if (!cur) return; document.querySelector('[data-p="pChat"]').click(); log(cur, '⚡ Sent 300 ₽ Tip via СБП!', 'sys'); send({ room: cur, t: 'txt', v: '⚡ Sent 300 ₽ Tip via СБП!' }); };
+document.querySelectorAll('.bkb').forEach(function(b) { b.onclick = function() { if (!cur) return; var s = b.getAttribute('data-s'); document.querySelector('[data-p="pChat"]').click(); log(cur, '📅 Booking Request: ' + s, 'sys'); send({ room: cur, t: 'txt', v: '📅 Booking Request: ' + s }); }; });
+document.getElementById('vBtn').onclick = function() { if (cur) { log(cur, '📞 Voice Call requested', 'sys'); send({ room: cur, t: 'txt', v: '📞 Incoming VIP Voice Call' }); } };
+document.getElementById('vdBtn').onclick = function() { if (cur) { log(cur, '📹 Video Call requested', 'sys'); send({ room: cur, t: 'txt', v: '📹 Incoming VIP Video Call' }); } };
+
+draw();
+st(false, 'Connecting...');
+ws = new WebSocket('wss://jlnynpdhgzynwqyxbmmu.supabase.co/realtime/v1/websocket?apikey=' + KEY + '&vsn=1.0.0');
+ws.onopen = function() {
+  ws.send(JSON.stringify({ topic: 'realtime:samloco', event: 'phx_join', payload: { config: { broadcast: { self: false } } }, ref: '1' }));
+  setInterval(function() { if (ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: '0' })); }, 25000);
+};
+ws.onmessage = function(e) {
+  var m = JSON.parse(e.data);
+  if (m.event === 'phx_reply' && m.payload.status === 'ok') { ok = true; st(true, isOwner ? 'Owner Inbox Ready' : 'Private Pass (' + myRoom + ')'); if (!isOwner) { send({ room: myRoom, t: 'hi' }); setInterval(function() { send({ room: myRoom, t: 'hi' }); }, 3000); } }
+  if (m.event === 'broadcast') onMsg(m.payload.payload);
+};
