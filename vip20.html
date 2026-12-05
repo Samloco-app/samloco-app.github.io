@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SAMLOCO VIP — Business Messenger & Loyalty</title>
+  <script src="https://unpkg.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --card: #16161a;
+      --border: #2c2618;
+      --gold: #f5b82e;
+      --gold-dim: rgba(245, 184, 46, 0.15);
+      --text: #f4f4f6;
+      --muted: #9a9aa2;
+      --green: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+
+    /* Header */
+    .header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #111114; }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); color: #000; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px solid var(--gold); flex-shrink: 0; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .shop-title { font-weight: 800; font-size: 15px; color: var(--gold); letter-spacing: 0.4px; }
+    .status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+    .dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    .call-btns { display: flex; gap: 6px; }
+    .btn-pill { padding: 7px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid var(--gold); cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .btn-dark { background: #1c1c21; color: var(--text); }
+    .btn-gold { background: var(--gold); color: #000; }
+
+    /* Role Bar */
+    .role-bar { display: flex; justify-content: space-between; align-items: center; padding: 7px 16px; background: #141418; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .role-link { color: var(--gold); text-decoration: underline; cursor: pointer; font-weight: 600; }
+
+    /* Navigation Tabs */
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: #111114; }
+    .tab { flex: 1; text-align: center; padding: 11px 6px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); background: var(--gold-dim); }
+
+    /* Tab Panels */
+    .panel { display: none; flex: 1; overflow-y: auto; padding: 14px 16px; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    /* Loyalty Card */
+    .loyalty-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .loyalty-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .loyalty-label { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 0.6px; }
+    .stamp-badge { background: #232018; border: 1px solid var(--border); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+    .stamps-row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .stamp { width: 46px; height: 46px; border-radius: 50%; border: 1.5px dashed #554b32; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); font-size: 15px; transition: 0.25s; }
+    .stamp.filled { background: var(--gold); color: #000; border: none; box-shadow: 0 0 12px rgba(245, 184, 46, 0.4); }
+    .loyalty-sub { text-align: center; font-size: 12px; color: var(--muted); }
+    .owner-controls { display: flex; gap: 8px; margin-top: 12px; }
+    .owner-controls button { flex: 1; padding: 10px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; border: none; }
+    .btn-add-stamp { background: var(--gold); color: #000; }
+    .btn-reset { background: #232329; color: var(--text); border: 1px solid #333; }
+
+    /* Chat Messages */
+    .messages { flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-bottom: 6px; }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.4; }
+    .msg.me { align-self: flex-end; background: var(--gold); color: #000; font-weight: 500; border-bottom-right-radius: 4px; }
+    .msg.them { align-self: flex-start; background: #202026; color: var(--text); border: 1px solid #2e2e36; border-bottom-left-radius: 4px; }
+    .msg.system { align-self: center; background: var(--gold-dim); color: var(--gold); border: 1px solid var(--border); font-size: 12px; font-weight: 700; border-radius: 20px; padding: 6px 14px; text-align: center; }
+
+    /* Chat Input */
+    .chat-bar { display: flex; gap: 8px; padding: 10px 14px; background: #111114; border-top: 1px solid var(--border); }
+    .chat-bar input { flex: 1; background: #1c1c22; border: 1px solid #2f2f38; border-radius: 24px; padding: 11px 16px; color: var(--text); font-size: 14px; outline: none; }
+    .send-btn { width: 42px; height: 42px; border-radius: 50%; background: var(--gold); color: #000; border: none; font-weight: 900; font-size: 16px; cursor: pointer; }
+
+    /* Forms & Profile Cards */
+    .card-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card-box h3 { color: var(--gold); font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .field-label { font-size: 12px; color: var(--muted); margin-bottom: 3px; display: block; }
+    .input-box, select, textarea { width: 100%; background: #1e1e24; border: 1px solid #32323c; border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 14px; outline: none; }
+    .story-banner { background: linear-gradient(135deg, #241e10, #16161a); border: 1px solid var(--gold); border-radius: 12px; padding: 12px; }
+    .story-tag { display: inline-block; background: var(--gold); color: #000; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; }
+    .address-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #1c1c22; padding: 10px; border-radius: 10px; font-size: 13px; }
+    #qrcode { background: #fff; padding: 10px; border-radius: 10px; width: fit-content; margin: 6px auto; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <div class="header">
+    <div class="brand-left">
+      <div class="avatar" id="headerAvatar">SL</div>
+      <div>
+        <div class="shop-title" id="headerShopName">SAMLOCO VIP</div>
+        <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Connecting (Moscow Relay)...</span></div>
+      </div>
+    </div>
+    <div class="call-btns">
+      <button class="btn-pill btn-dark" onclick="startCall(false)">📞 Voice</button>
+      <button class="btn-pill btn-gold" onclick="startCall(true)">📹 Video</button>
+    </div>
+  </div>
+
+  <!-- ROLE BAR -->
+  <div class="role-bar">
+    <span id="roleLabel">Mode: Customer (No Phone Number)</span>
+    <span class="role-link" onclick="toggleRole()">Switch Role</span>
+  </div>
+
+  <!-- 3 TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('chat', this)">✦ VIP Chat</div>
+    <div class="tab" onclick="switchTab('profile', this)">🏪 Shop & Story</div>
+    <div class="tab" onclick="switchTab('book', this)">📅 Book Visit</div>
+  </div>
+
+  <!-- TAB 1: VIP CHAT & LOYALTY PASS -->
+  <div class="panel active" id="panel-chat">
+    <div class="loyalty-card">
+      <div class="loyalty-top">
+        <span class="loyalty-label">✦ VIP LOYALTY PASS</span>
+        <span class="stamp-badge" id="stampCountText">0 / 5 Stamps</span>
+      </div>
+      <div class="stamps-row" id="stampsRow">
+        <div class="stamp" id="s1">1</div>
+        <div class="stamp" id="s2">2</div>
+        <div class="stamp" id="s3">3</div>
+        <div class="stamp" id="s4">4</div>
+        <div class="stamp" id="s5">🎁</div>
+      </div>
+      <div class="loyalty-sub" id="loyaltySub">Collect 5 stamps for your free VIP reward</div>
+      <div class="owner-controls hidden" id="ownerControls">
+        <button class="btn-add-stamp" onclick="addStamp()">+1 Stamp</button>
+        <button class="btn-reset" onclick="resetStamps()">Reset</button>
+      </div>
+    </div>
+
+    <div class="messages" id="chatMessages">
+      <div class="msg system">🔒 Direct business chat & loyalty pass. Zero phone numbers shared.</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SHOP PROFILE, STORY, ADDRESS & QR CODE -->
+  <div class="panel" id="panel-profile">
+    <div class="story-banner">
+      <span class="story-tag">🔥 TODAY'S SHOP STORY</span>
+      <p id="displayStory" style="font-size:14px; line-height:1.4;">Welcome to SAMLOCO VIP! Show this pass at checkout for instant stamps & priority booking.</p>
+    </div>
+
+    <div class="card-box">
+      <h3>📍 Shop Address & Info</h3>
+      <div class="address-row">
+        <span id="displayAddress">Moscow, Tverskaya St. 12</span>
+        <a id="mapLink" href="https://yandex.ru" target="_blank" style="color:var(--gold); font-weight:700; text-decoration:none;">Map ↗</a>
+      </div>
+      <p style="font-size:12px; color:var(--muted);">Instant QR Connection: Customers scan your stand once to save this shop, chat privately, and collect stamps.</p>
+      <div id="qrcode"></div>
