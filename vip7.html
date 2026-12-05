@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>SAMLOCO VIP</title>
+<script src="https://unpkg.com"></script>
+<style>
+:root{--bg:#0b0b0c;--s1:#141416;--s2:#1c1c1f;--g:#eab32e;--gd:rgba(234,179,46,.15);--gb:rgba(234,179,46,.35);--t:#f4f4f5;--m:#9ca3af;--ok:#22c55e;--w:#f59e0b;--r:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--t);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.hdr{background:var(--s1);border-bottom:1px solid var(--gb);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.br{display:flex;align-items:center;gap:12px}.av{width:44px;height:44px;border-radius:50%;background:var(--g);color:#000;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.bi h1{font-size:15px;font-weight:800;color:var(--g);line-height:1.15}.st{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--m);margin-top:3px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--w)}.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.ca{display:flex;gap:8px}.bc{border:1px solid var(--g);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}.bv{background:#1a1710;color:var(--t)}.bvd{background:var(--g);color:#000}
+.rb{background:#101012;border-bottom:1px solid #222;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--m);flex-shrink:0}
+.rs{color:var(--g);text-decoration:underline;font-weight:600;cursor:pointer;background:none;border:none;font-size:12px}
+.lw{padding:12px 16px 4px;background:var(--bg);flex-shrink:0}.lc{background:linear-gradient(145deg,#1b1811 0%,#111113 100%);border:1px solid var(--gb);border-radius:16px;padding:14px 16px}
+.lt{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.lti{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--g)}
+.lco{font-size:12px;font-weight:700;background:var(--gd);border:1px solid var(--gb);padding:3px 10px;border-radius:999px}
+.sr{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:10px}.sp{aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(234,179,46,.45);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--m);transition:all .25s ease}
+.sp.on{background:var(--g);color:#000;border:1.5px solid var(--g);box-shadow:0 0 14px rgba(234,179,46,.45);transform:scale(1.05)}
+.ls{font-size:11px;color:var(--m);text-align:center}.ls.win{color:var(--g);font-weight:700}
+.oc{display:none;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);gap:8px}.oc.on{display:flex}
+.bs{flex:2;background:var(--g);color:#000;border:none;border-radius:10px;padding:9px;font-size:13px;font-weight:800;cursor:pointer}.brs{flex:1;background:var(--s2);color:var(--m);border:1px solid #333;border-radius:10px;padding:9px;font-size:12px;cursor:pointer}
+.chat{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.pn{text-align:center;font-size:12px;color:var(--m);margin:6px auto 12px}
+.msg{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-wrap:break-word}
+.me{align-self:flex-end;background:var(--g);color:#000;font-weight:500;border-bottom-right-radius:4px}.them{align-self:flex-start;background:var(--s2);border:1px solid #2a2a2e;border-bottom-left-radius:4px}
+.sys{align-self:center;background:var(--gd);border:1px solid var(--gb);color:var(--g);font-size:12px;font-weight:600;text-align:center;border-radius:999px;padding:6px 14px}
+.cb{display:none;background:#19150b;border-bottom:1px solid var(--g);padding:10px 16px;align-items:center;justify-content:space-between}.cb.on{display:flex}
+.be{background:var(--r);color:#fff;border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700}
+.vb{display:none;position:relative;background:#000;height:200px}.vb.on{display:block}#rv{width:100%;height:100%;object-fit:cover}#lv{position:absolute;bottom:10px;right:10px;width:75px;height:105px;object-fit:cover;border-radius:10px;border:1.5px solid var(--g)}
+.ib{background:var(--s1);border-top:1px solid #222;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;flex-shrink:0}
+.ib input{flex:1;background:var(--s2);border:1px solid #2e2e32;border-radius:999px;padding:12px 16px;color:var(--t);font-size:14px;outline:none}.bsn{width:44px;height:44px;border-radius:50%;background:var(--g);color:#000;border:none;font-size:16px;font-weight:800;cursor:pointer}
+</style></head><body>
+<div class="hdr"><div class="br"><div class="av" onclick="document.getElementById('profModal').style.display='flex'">SL</div><div class="bi"><h1>SAMLOCO<br>VIP</h1><div class="st"><span class="dot" id="dot"></span><span id="stx">Linking P2P...</span></div></div></div><div class="ca"><button class="bc bv" onclick="startCall(false)">📞 Voice</button><button class="bc bvd" onclick="startCall(true)">📹 Video</button></div></div>
+<div class="rb"><span id="rl">Mode: Customer (No Phone Number)</span><button class="rs" onclick="flipRole()">Switch Role</button></div>
+<div class="cb" id="cb"><span id="cst" style="font-size:13px;font-weight:700;color:var(--g)">🔊 Live Call</span><button class="be" onclick="hangup()">End</button></div>
+<div class="vb" id="vb"><video id="rv" autoplay playsinline></video><video id="lv" autoplay muted playsinline></video></div><audio id="ra" autoplay></audio>
+<div class="lw"><div class="lc"><div class="lt"><span class="lti">✦ VIP LOYALTY PASS</span><span class="lco" id="cnt">0 / 5 Stamps</span></div><div class="sr"><div class="sp" data-i="1">1</div><div class="sp" data-i="2">2</div><div class="sp" data-i="3">3</div><div class="sp" data-i="4">4</div><div class="sp" data-i="5">🎁</div></div><div class="ls" id="sub">Collect 5 stamps for your free VIP reward</div><div class="oc" id="oc"><button class="bs" onclick="plusStamp()">+1 Stamp</button><button class="brs" onclick="zeroStamp()">Reset</button></div></div></div>
+<div class="chat" id="chat"><div class="pn">🔒 Direct business chat, voice &amp; video. Zero phone numbers shared.</div></div>
+<div class="ib"><input id="inp" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMsg()"><button class="bsn" onclick="sendMsg()">➤</button></div>
+<div id="profModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99;align-items:center;justify-content:center;padding:20px"><div style="background:#141416;border:1px solid rgba(234,179,46,.45);border-radius:20px;padding:22px;width:100%;max-width:340px;text-align:center;color:#f4f4f5"><div style="width:60px;height:60px;border-radius:50%;background:#eab32e;color:#000;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">SL</div><h2 style="color:#eab32e;font-size:18px;font-weight:800">SAMLOCO VIP ✦</h2><p style="font-size:12px;color:#9ca3af;margin:4px 0 16px">Moscow Luxury Counter Pass • Verified Partner</p><button onclick="quickAction('⚡ Sent 300 ₽ Tip via СБП!')" style="width:100%;background:#eab32e;color:#000;border:none;border-radius:12px;padding:12px;font-weight:800;font-size:14px;margin-bottom:8px;cursor:pointer">⚡ Leave Tip via СБП</button><button onclick="quickAction('📅 Requested Next Visit Booking')" style="width:100%;background:#1c1c1f;color:#f4f4f5;border:1px solid rgba(234,179,46,.45);border-radius:12px;padding:12px;font-weight:700;font-size:14px;margin-bottom:12px;cursor:pointer">📅 Book Next Visit</button><button onclick="document.getElementById('profModal').style.display='none'" style="background:none;border:none;color:#9ca3af;font-size:13px;text-decoration:underline;cursor:pointer">Close</button></div></div>
+<script>
+var isOwner=location.search.indexOf('role=owner')!==-1,OWNER_ID='samloco-vip-moscow-owner-2026',peer=null,conn=null,callObj=null,stream=null,stamps=parseInt(localStorage.getItem('sl_stamps')||'0',10);
+document.getElementById('rl').textContent=isOwner?'Mode: Shop Owner (Counter Desk)':'Mode: Customer (No Phone Number)';
+if(isOwner){document.getElementById('oc').classList.add('on');document.querySelectorAll('.sp').forEach(function(el){el.style.cursor='pointer';el.onclick=plusStamp;});}
+function flipRole(){location.href=isOwner?location.pathname:location.pathname+'?role=owner';}
+function setSt(good,t){document.getElementById('dot').className=good?'dot ok':'dot';document.getElementById('stx').textContent=t;}
+function bubble(t,cls){var c=document.getElementById('chat'),d=document.createElement('div');d.className='msg '+cls;d.textContent=t;c.appendChild(d);c.scrollTop=c.scrollHeight;}
+function quickAction(l){document.getElementById('profModal').style.display='none';bubble(l,'sys');sendData({type:'chat',text:l});}
+function drawStamps(){document.getElementById('cnt').textContent=stamps+' / 5 Stamps';document.querySelectorAll('.sp').forEach(function(el){var idx=Number(el.getAttribute('data-i'));if(stamps>=idx)el.classList.add('on');else el.classList.remove('on');});var s=document.getElementById('sub');if(stamps>=5){s.textContent='🎉 REWARD UNLOCKED — Show at counter!';s.classList.add('win');}else{var r=5-stamps;s.textContent='Collect '+r+' more stamp'+(r===1?'':'s')+' for your free VIP reward';s.classList.remove('win');}}
+function sendData(o){if(conn&&conn.open)conn.send(o);}
