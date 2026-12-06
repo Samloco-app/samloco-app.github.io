@@ -271,4 +271,23 @@ try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!p.video
 catch(_){stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});}
 document.getElementById("vLoc").srcObject=stream;
 setupPC();
-await pc.setRemoteDescription(new RTCSessionDescription(p.sdp));
+await const ans=await pc.createAnswer();
+await pc.setLocalDescription(ans);
+pushEvent({id:Date.now()+"_ans",type:"rtc",uid:UID,sdp:ans});
+}else if(p.sdp&&p.sdp.type==="answer"&&pc){await pc.setRemoteDescription(new RTCSessionDescription(p.sdp));}
+else if(p.ice&&pc){try{await pc.addIceCandidate(new RTCIceCandidate(p.ice));}catch(_){}}
+else if(p.bye){endCall(true);}
+}
+
+function endCall(remote){
+if(!remote)pushEvent({id:Date.now()+"_bye",type:"rtc",uid:UID,bye:true});
+if(pc){pc.close();pc=null;}
+if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+document.getElementById("cMod").classList.add("hide");
+}
+
+loadAv();ui();renderStamps();historyList.forEach(m=>drawMsg(m,false));connectRelay();
+</script>
+</body>
+</html>
+
