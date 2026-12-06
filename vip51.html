@@ -4,7 +4,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SAMLOCO VIP</title>
-    <!-- Add your custom CSS styles or themes here -->
+    <style>
+        /* ==========================================
+           SAMLOCO PREMIUM DARK THEME
+           ========================================== */
+        body {
+            background-color: #121212;
+            color: #FFFFFF;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .vip-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: #1a1a1a;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            border: 1px solid #2a2a2a;
+        }
+        h2 {
+            color: #FFC107;
+            margin-top: 0;
+            font-size: 24px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        h3 {
+            color: #FFC107;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .status-indicator {
+            font-size: 14px;
+            color: #aaaaaa;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .status-indicator::before {
+            content: "●";
+            color: #00E676;
+            margin-right: 6px;
+        }
+        .control-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .voice-btn, .video-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 25px;
+            border: none;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .voice-btn {
+            background-color: #FFC107;
+            color: #000000;
+        }
+        .video-btn {
+            background-color: #333333;
+            color: #888888;
+        }
+        .meta-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #dddddd;
+            background: #262626;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .room-tag {
+            color: #FFC107;
+            font-weight: bold;
+        }
+        .loyalty-pass {
+            background: #222222;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px dashed #444444;
+            margin-bottom: 20px;
+        }
+        .stamps-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 5px;
+        }
+        .stamp {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px dashed #555555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #888888;
+        }
+        /* QR Code Container Styling */
+        .qr-section {
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .qr-section p {
+            color: #000000;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+            text-align: center;
+        }
+        #qrcode img {
+            max-width: 100%;
+        }
+    </style>
 </head>
 <body>
 
@@ -13,46 +143,48 @@
          ========================================== -->
     <div class="vip-container">
         <h2>SAMLOCO VIP</h2>
-        <div class="status-indicator">● Live & Saved (Offline Ready)</div>
+        <div class="status-indicator">Live & Saved (Offline Ready)</div>
         
-        <!-- Action Control Buttons -->
         <div class="control-buttons">
             <button class="voice-btn" onclick="startVoiceCall()">📞 Voice</button>
-            <button class="video-btn" style="opacity: 0.4; cursor: not-allowed;" disabled>📹 Video</button>
+            <button class="video-btn" disabled>📹 Video</button>
         </div>
 
         <div class="meta-info">
             <span>Mode: Customer</span>
-            <span id="roomDisplay">Room: ----</span>
+            <span>Room: <span id="roomDisplay" class="room-tag">----</span></span>
         </div>
 
-        <!-- Loyalty Pass Area -->
         <div class="loyalty-pass">
             <h3>✦ VIP LOYALTY PASS <span id="stampCounter">0 / 5</span> Stamps</h3>
             <div class="stamps-row">
-                <span class="stamp">1</span>
-                <span class="stamp">2</span>
-                <span class="stamp">3</span>
-                <span class="stamp">4</span>
-                <span class="stamp">🎁</span>
+                <div class="stamp">1</div>
+                <div class="stamp">2</div>
+                <div class="stamp">3</div>
+                <div class="stamp">4</div>
+                <div class="stamp">🎁</div>
             </div>
         </div>
 
-        <!-- Hidden Audio Element for PeerJS voice tracks -->
+        <!-- Dynamic QR Section Layout -->
+        <div class="qr-section">
+            <p>📷 SCAN TO JOIN PRIVATE VIP CHAT</p>
+            <div id="qrcode"></div>
+        </div>
+
         <audio id="remoteAudio" autoplay></audio>
     </div>
 
-
-    <!-- Load the PeerJS Library Engine First -->
+    <!-- Load PeerJS Messaging Engine -->
     <script src="https://unpkg.com"></script>
+    
+    <!-- Load the QRCode Generator Library -->
+    <script src="https://cloudflare.com"></script>
 
     <!-- ==========================================
-         SECTION 2: PEERJS VOICE CALL LOGIC
+         SECTION 2: PEERJS & AUTOMATIC QR LOGIC
          ========================================== -->
     <script>
-        /**
-         * SAMLOCO VIP - Voice Connection Module
-         */
         let peer = null;
         let currentCall = null;
         let localStream = null;
@@ -69,16 +201,36 @@
 
             const roomElement = document.getElementById("roomDisplay");
             if (roomElement) {
-                roomElement.innerText = `Room: ${roomId}`;
+                roomElement.innerText = roomId;
             }
+
+            // Generate the QR code targeting this specific room link
+            generateJoinQR(window.location.href);
+
             return roomId;
+        }
+
+        // Logic to build the visual QR asset instantly
+        function generateJoinQR(shareUrl) {
+            const qrContainer = document.getElementById("qrcode");
+            if (qrContainer) {
+                qrContainer.innerHTML = ""; // Clear existing
+                new QRCode(qrContainer, {
+                    text: shareUrl,
+                    width: 180,
+                    height: 180,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            }
         }
 
         function initPeerJS(roomId) {
             peer = new Peer(`samloco-${roomId}`);
 
             peer.on('open', (id) => {
-                console.log('Voice network active. Target ID registration:', id);
+                console.log('Voice network connection online:', id);
             });
 
             peer.on('call', async (incomingCall) => {
@@ -87,8 +239,8 @@
                     incomingCall.answer(localStream);
                     handleCallStream(incomingCall);
                 } catch (err) {
-                    console.error("Audio pipeline hardware access failure:", err);
-                    alert("Missed voice call. Check browser microphone permissions.");
+                    console.error("Hardware permission error:", err);
+                    alert("Missed voice call. Check mic permissions.");
                 }
             });
         }
@@ -96,18 +248,14 @@
         async function startVoiceCall() {
             const urlParams = new URLSearchParams(window.location.search);
             const roomId = urlParams.get('room');
-            
-            if (!roomId) {
-                alert("Active network room target missing.");
-                return;
-            }
+            if (!roomId) return;
 
             try {
                 localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
                 const call = peer.call(`samloco-${roomId}`, localStream);
                 handleCallStream(call);
             } catch (err) {
-                alert("Could not start calling stream. Verify microphone setup permissions.");
+                alert("Check device microphone permissions.");
             }
         }
 
@@ -115,35 +263,23 @@
             currentCall = call;
             call.on('stream', (remoteStream) => {
                 const audioEl = document.getElementById("remoteAudio");
-                if (audioEl) {
-                    audioEl.srcObject = remoteStream;
-                }
+                if (audioEl) audioEl.srcObject = remoteStream;
             });
         }
 
-        // Kickstart network initialization immediately upon load
         const activeRoom = initializeRoom();
         if (activeRoom) {
             initPeerJS(activeRoom);
         }
     </script>
 
-
     <!-- ==========================================
-         SECTION 3: CORE CHAT & LOYALTY LOGIC
+         SECTION 3: CORE CHAT & TEXT MESSAGING LOOP
          ========================================== -->
     <script>
-        /**
-         * SAMLOCO VIP - Chat App, Stamps, and Local UI Logic
-         * PASTE ALL YOUR WORKING LOYALTY / MESSAGE CODES BELOW HERE 👇
-         */
-
-        console.log("Chat system and loyalty frameworks section loaded.");
-
-        // Example Placeholder for your existing code:
-        function addStamp() {
-            // Your stamp collection script goes here
-        }
+        console.log("Section 3: Custom chat scripts container active.");
+        
+        // Your text message / chat element code can go right here!
     </script>
 
 </body>
