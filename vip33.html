@@ -128,13 +128,14 @@ function addMsg(t,c,id,aud){
 }
 function delMsg(id){const el=document.querySelector(`[data-mid="${id}"]`);if(el)el.remove();}
 
-function toB64(str){return btoa(unescape(encodeURIComponent(str)));}
-function fromB64(b64){return decodeURIComponent(escape(atob(b64)));}
+
+ 
 function encStr(s){const b=new TextEncoder().encode(s);return new Uint8Array([b.length>>8,b.length&255,...b]);}
 function varLen(x){const a=[];do{let d=x%128;x=Math.floor(x/128);if(x>0)d|=128;a.push(d);}while(x>0);return a;}
 function mqttConnect(id){const p=new Uint8Array([0,4,77,81,84,84,4,2,0,30]),c=encStr(id);return new Uint8Array([0x10,...varLen(p.length+c.length),...p,...c]);}
 function mqttSub(t){const tb=encStr(t);return new Uint8Array([0x82,...varLen(2+tb.length+1),0,1,...tb,0]);}
-function mqttPub(t,m){const tb=encStr(t),mb=new TextEncoder().encode("<<<"+toB64(m)+">>>");return new Uint8Array([0x30,...varLen(tb.length+mb.length),...tb,...mb]);}
+function mqttPub(t,m){const tb=encStr(t),mb=new TextEncoder().encode("<<<"+m+">>>");return new Uint8Array([0x30,...varLen(tb.length+mb.length),...tb,...mb]);}
+(t,m){const tb=encStr(t),mb=new TextEncoder().encode("<<<"+toB64(m)+">>>");return new Uint8Array([0x30,...varLen(tb.length+mb.length),...tb,...mb]);}
 
 function tx(obj){
   const payload=JSON.stringify({...obj,u:UID});
