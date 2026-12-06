@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMLOCO VIP</title>
+    <!-- Add your custom CSS styles or themes here -->
+</head>
+<body>
+
+    <!-- ==========================================
+         SECTION 1: THE VISUAL UI LAYOUT
+         ========================================== -->
+    <div class="vip-container">
+        <h2>SAMLOCO VIP</h2>
+        <div class="status-indicator">● Live & Saved (Offline Ready)</div>
+        
+        <!-- Action Control Buttons -->
+        <div class="control-buttons">
+            <button class="voice-btn" onclick="startVoiceCall()">📞 Voice</button>
+            <button class="video-btn" style="opacity: 0.4; cursor: not-allowed;" disabled>📹 Video</button>
+        </div>
+
+        <div class="meta-info">
+            <span>Mode: Customer</span>
+            <span id="roomDisplay">Room: ----</span>
+        </div>
+
+        <!-- Loyalty Pass Area -->
+        <div class="loyalty-pass">
+            <h3>✦ VIP LOYALTY PASS <span id="stampCounter">0 / 5</span> Stamps</h3>
+            <div class="stamps-row">
+                <span class="stamp">1</span>
+                <span class="stamp">2</span>
+                <span class="stamp">3</span>
+                <span class="stamp">4</span>
+                <span class="stamp">🎁</span>
+            </div>
+        </div>
+
+        <!-- Hidden Audio Element for PeerJS voice tracks -->
+        <audio id="remoteAudio" autoplay></audio>
+    </div>
+
+
+    <!-- Load the PeerJS Library Engine First -->
+    <script src="https://unpkg.com"></script>
+
+    <!-- ==========================================
+         SECTION 2: PEERJS VOICE CALL LOGIC
+         ========================================== -->
+    <script>
+        /**
+         * SAMLOCO VIP - Voice Connection Module
+         */
+        let peer = null;
+        let currentCall = null;
+        let localStream = null;
+
+        function initializeRoom() {
+            const urlParams = new URLSearchParams(window.location.search);
+            let roomId = urlParams.get('room');
+
+            if (!roomId) {
+                roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+                urlParams.set('room', roomId);
+                window.history.pushState({}, '', `${window.location.pathname}?${urlParams.toString()}`);
+            }
+
+            const roomElement = document.getElementById("roomDisplay");
+            if (roomElement) {
+                roomElement.innerText = `Room: ${roomId}`;
+            }
+            return roomId;
+        }
+
+        function initPeerJS(roomId) {
+            peer = new Peer(`samloco-${roomId}`);
+
+            peer.on('open', (id) => {
+                console.log('Voice network active. Target ID registration:', id);
+            });
+
+            peer.on('call', async (incomingCall) => {
+                try {
+                    localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+                    incomingCall.answer(localStream);
+                    handleCallStream(incomingCall);
+                } catch (err) {
+                    console.error("Audio pipeline hardware access failure:", err);
+                    alert("Missed voice call. Check browser microphone permissions.");
+                }
+            });
+        }
+
+        async function startVoiceCall() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomId = urlParams.get('room');
+            
+            if (!roomId) {
+                alert("Active network room target missing.");
+                return;
+            }
+
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+                const call = peer.call(`samloco-${roomId}`, localStream);
+                handleCallStream(call);
+            } catch (err) {
+                alert("Could not start calling stream. Verify microphone setup permissions.");
+            }
+        }
+
+        function handleCallStream(call) {
+            currentCall = call;
+            call.on('stream', (remoteStream) => {
+                const audioEl = document.getElementById("remoteAudio");
+                if (audioEl) {
+                    audioEl.srcObject = remoteStream;
+                }
+            });
+        }
+
+        // Kickstart network initialization immediately upon load
+        const activeRoom = initializeRoom();
+        if (activeRoom) {
+            initPeerJS(activeRoom);
+        }
+    </script>
+
+
+    <!-- ==========================================
+         SECTION 3: CORE CHAT & LOYALTY LOGIC
+         ========================================== -->
+    <script>
+        /**
+         * SAMLOCO VIP - Chat App, Stamps, and Local UI Logic
+         * PASTE ALL YOUR WORKING LOYALTY / MESSAGE CODES BELOW HERE 👇
+         */
+
+        console.log("Chat system and loyalty frameworks section loaded.");
+
+        // Example Placeholder for your existing code:
+        function addStamp() {
+            // Your stamp collection script goes here
+        }
+    </script>
+
+</body>
+</html>
