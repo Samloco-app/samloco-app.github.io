@@ -242,9 +242,11 @@ async function callPeer(video){
 document.getElementById("cMod").classList.remove("hide");
 document.getElementById("cTitle").innerText=video?"VIP Video Call...":"VIP Voice Call...";
 try{
-try{
 stream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!video});
-}catch(camErr){
+244    try{
+245        stream = await navigator.mediaDevices.getUserMedia({video: video, audio: true});
+246    }catch(camErr){
+
 if(video){stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});video=false;}
 else{throw camErr;}
 }
