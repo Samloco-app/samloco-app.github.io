@@ -1,0 +1,137 @@
+/**
+ * SAMLOCO VIP - Voice Call Module
+ * Handles PeerJS mesh connections for audio-only business communication.
+ */
+
+let peer = null;
+let currentCall = null;
+let localStream = null;
+
+// 1. Initialize Room ID from URL or generate a new one
+function initializeRoom() {
+    const urlParams = new URLSearchParams(window.location.search);
+    let roomId = urlParams.get('room');
+
+    if (!roomId) {
+        roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+        urlParams.set('room', roomId);
+        window.history.pushState({}, '', `${window.location.pathname}?${urlParams.toString()}`);
+    }
+
+    // Dynamic UI Update for Room status
+    const roomElements = document.querySelectorAll('[id*="Room"], .room-display'); 
+    roomElements.forEach(el => {
+        if (el.innerText.includes('----') || el.innerText.includes('Room:')) {
+            el.innerText = `Room: ${roomId}`;
+        }
+    });
+
+    return roomId;
+}
+
+// 2. Initialize PeerJS client configuration
+function initPeerJS(roomId) {
+    // Prefix separates your app traffic cleanly on the public cloud server
+    peer = new Peer(`samloco-${roomId}`);
+
+    peer.on('open', (id) => {
+        console.log('PeerJS server registration successful. Connection string:', id);
+        // Clear out any structural 'Connecting...' messages if necessary
+        const titleEl = document.getElementById("cTitle");
+        if (titleEl && titleEl.innerText === "Connecting...") {
+            titleEl.innerText = "Ready to Call";
+        }
+    });
+
+    // Handle Incoming Peer Connection Requests
+    peer.on('call', async (incomingCall) => {
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+            incomingCall.answer(localStream); 
+            handleCallStream(incomingCall);
+        } catch (err) {
+            console.error("Microphone hardware error on incoming connection:", err);
+            alert("Incoming business call missed. Please check microphone permissions.");
+        }
+    });
+
+    peer.on('error', (err) => {
+        console.error("PeerJS Core Error Notification:", err);
+    });
+}
+
+// 3. Initiate Outbound Call Triggers
+async function startVoiceCall() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('room');
+    
+    if (!roomId) {
+        alert("Active room context missing. Cannot route call.");
+        return;
+    }
+
+    // Update overlay status states 
+    const titleEl = document.getElementById("cTitle");
+    const modEl = document.getElementById("cMod");
+    if (modEl) modEl.classList.add("active");
+    if (titleEl) titleEl.innerText = "Dialing Business Voice Line...";
+
+    try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+        
+        const peerToCall = `samloco-${roomId}`;
+        const call = peer.call(peerToCall, localStream);
+        
+        handleCallStream(call);
+    } catch (err) {
+        console.error("Microphone access rejection:", err);
+        alert("Unable to open audio channel. Please confirm mic access is allowed.");
+        if (modEl) modEl.classList.remove("active");
+    }
+}
+
+// 4. Track Pipeline Processing
+function handleCallStream(call) {
+    currentCall = call;
+    
+    const titleEl = document.getElementById("cTitle");
+    if (titleEl) titleEl.innerText = "Voice Call Connected";
+
+    call.on('stream', (remoteStream) => {
+        let audioEl = document.getElementById("remoteAudio");
+        if (!audioEl) {
+            audioEl = document.createElement("audio");
+            audioEl.id = "remoteAudio";
+            audioEl.autoplay = true;
+            document.body.appendChild(audioEl);
+        }
+        audioEl.srcObject = remoteStream;
+    });
+
+    call.on('close', () => {
+        cleanUpCallState();
+    });
+}
+
+// 5. Connection Tear-Down Functions
+function cleanUpCallState() {
+    if (currentCall) {
+        currentCall.close();
+        currentCall = null;
+    }
+    if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+    }
+    const modEl = document.getElementById("cMod");
+    if (modEl) modEl.classList.remove("active");
+    
+    const titleEl = document.getElementById("cTitle");
+    if (titleEl) titleEl.innerText = "Call Disconnected";
+}
+
+// Execution block on page setup lifecycle
+const targetRoom = initializeRoom();
+if (targetRoom) {
+    initPeerJS(targetRoom);
+}
