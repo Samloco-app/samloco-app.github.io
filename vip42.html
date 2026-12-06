@@ -1,0 +1,166 @@
+<script>
+const qs=new URLSearchParams(location.search);
+let chatId=qs.get("chat")||localStorage.getItem("sl_chat");
+if(!chatId){chatId="vip_"+Math.random().toString(36).slice(2,10);}
+localStorage.setItem("sl_chat",chatId);
+if(!qs.get("chat")){const u=new URL(location.href);u.searchParams.set("chat",chatId);history.replaceState(null,"",u);}
+
+const RELAY="https://ntfy.sh_"+chatId;
+const STORE_KEY="sl_hist_"+chatId;
+const STAMP_KEY="sl_st_"+chatId;
+const UID=localStorage.getItem("sl_uid")||(()=>{const id=Math.random().toString(36).slice(2,9);localStorage.setItem("sl_uid",id);return id;})();
+
+let owner=qs.get("role")==="owner",st=+localStorage.getItem(STAMP_KEY)||0,historyList=JSON.parse(localStorage.getItem(STORE_KEY)||"[]"),seen=new Set(historyList.map(m=>m.id)),es,pc,stream,rec,chunks=[];
+
+function setAv(el){if(el.files&&el.files[0]){const r=new FileReader();r.onload=e=>{localStorage.setItem("sl_av",e.target.result);loadAv();};r.readAsDataURL(el.files[0]);}}
+function loadAv(){const s=localStorage.getItem("sl_av");if(s){document.getElementById("avImg").src=s;document.getElementById("avImg").style.display="block";document.getElementById("avTxt").style.display="none";}}
+function ui(){document.getElementById("rLbl").innerText=owner?"Mode: Shop Owner (Counter)":"Mode: Customer (No Number)";document.getElementById("ownBtns").classList.toggle("hide",!owner);}
+
+function flipRole(){
+  owner=!owner;
+  const u=new URL(location.href);
+  u.searchParams.set("role",owner?"owner":"customer");
+  u.searchParams.set("chat",chatId);
+  history.replaceState(null,"",u);
+  ui();
+}
+
+function shareChat(){
+  const u=new URL(location.href);
+  u.searchParams.set("role","customer");
+  u.searchParams.set("chat",chatId);
+  const link=u.toString();
+  if(navigator.share){navigator.share({title:"SAMLOCO VIP Private Chat",text:"Open our private VIP chat:",url:link}).catch(()=>{});}
+  else{navigator.clipboard?.writeText(link);alert("Private 1-on-1 Link copied! Send this to her:\n\n"+link);}
+}
+
+function goTab(t,el){
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("p-"+t).classList.add("active");
+  document.getElementById("cBar").classList.toggle("hide",t!=="chat");
+}
+
+function renderStamps(){
+  document.getElementById("cnt").innerText=st+" / 5 Stamps";
+  document.querySelectorAll(".st").forEach(el=>el.classList.toggle("on",+el.dataset.i<=st));
+  document.getElementById("sub").innerText=st>=5?"🎉 5/5 Unlocked! Show screen for free VIP reward":"Collect 5 stamps for your free VIP reward";
+}
+
+function saveHistory(){localStorage.setItem(STORE_KEY,JSON.stringify(historyList));}
+
+function drawMsg(m,save=true){
+  if(!m||!m.id||document.getElementById("m_"+m.id))return;
+  seen.add(m.id);
+  if(save&&!historyList.some(x=>x.id===m.id)){historyList.push(m);saveHistory();}
+  const d=document.createElement("div");
+  d.id="m_"+m.id;
+  if(m.type==="sys"){d.className="msg sys";d.innerText=m.text;}
+  else{
+    const mine=m.uid===UID;
+    d.className="msg "+(mine?"me":"them");
+    if(m.audio){d.innerHTML=`<div>🎤 VIP Voice Note</div><audio controls src="${m.audio}" style="max-width:210px;height:34px;margin-top:4px"></audio>`+(mine?`<span class="del">✕</span>`:"");}
+    else{d.innerText=m.text;if(mine){const sp=document.createElement("span");sp.className="del";sp.innerText="✕";d.appendChild(sp);}}
+    if(mine){d.onclick=()=>{if(confirm("Delete this message from both phones?")){removeMsg(m.id);pushEvent({type:"del",id:Date.now()+"_d",target:m.id,uid:UID});}};}
+  }
+  const box=document.getElementById("msgs");box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+
+function removeMsg(id){const el=document.getElementById("m_"+id);if(el)el.remove();historyList=historyList.filter(x=>x.id!==id);saveHistory();}
+async function pushEvent(payload){try{await fetch(RELAY,{method:"POST",body:JSON.stringify(payload)});}catch(e){console.error(e);}}
+
+function handlePayload(p){
+  if(!p||!p.id||seen.has(p.id))return;
+  seen.add(p.id);
+  if(p.type==="chat"||p.type==="sys"){drawMsg(p,true);}
+  else if(p.type==="del"){removeMsg(p.target);}
+  else if(p.type==="stamp"){st=p.val;localStorage.setItem(STAMP_KEY,st);renderStamps();drawMsg({id:p.id+"_s",type:"sys",text:p.note},true);}
+  else if(p.type==="rtc"&&p.uid!==UID){onRtc(p);}
+}
+
+function connectRelay(){
+  if(es)es.close();
+  es=new EventSource(RELAY+"/sse?since=all");
+  es.onopen=()=>{document.getElementById("dot").classList.add("live");document.getElementById("stTxt").innerText="Live & Saved (Offline Ready)";};
+  es.onmessage=e=>{try{const env=JSON.parse(e.data);if(env.event==="message"&&env.message)handlePayload(JSON.parse(env.message));}catch(_){}};
+  es.onerror=()=>{document.getElementById("dot").classList.remove("live");document.getElementById("stTxt").innerText="Reconnecting...";};
+}
+
+function send(){const inp=document.getElementById("inp"),txt=inp.value.trim();if(!txt)return;inp.value="";const msg={id:Date.now()+"_"+UID,type:"chat",uid:UID,text:txt};drawMsg(msg,true);pushEvent(msg);}
+
+function stamp(d){
+  if(!owner)return;
+  st=d===0?0:Math.min(5,st+1);
+  localStorage.setItem(STAMP_KEY,st);renderStamps();
+  const note=d===0?"🔄 VIP Stamp card reset to 0/5":`✦ +1 VIP Stamp added! (${st}/5)`;
+  const ev={id:Date.now()+"_st",type:"stamp",uid:UID,val:st,note};
+  seen.add(ev.id);drawMsg({id:ev.id+"_s",type:"sys",text:note},true);pushEvent(ev);
+}
+
+function sendBook(){
+  const n=document.getElementById("bName").value.trim(),t=document.getElementById("bTime").value.trim();
+  if(!n||!t)return alert("Please enter your name and preferred time.");
+  const msg={id:Date.now()+"_"+UID,type:"chat",uid:UID,text:`📅 VIP BOOKING: ${n} — ${t}`};
+  drawMsg(msg,true);pushEvent(msg);
+  document.getElementById("bName").value="";document.getElementById("bTime").value="";
+  goTab("chat",document.querySelector(".tab"));
+}
+
+async function toggleVoice(){
+  const btn=document.getElementById("micBtn");
+  if(rec&&rec.state==="recording"){rec.stop();btn.classList.remove("rec");return;}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[];rec=new MediaRecorder(s);
+    rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+    rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());const r=new FileReader();r.onload=()=>{const msg={id:Date.now()+"_"+UID,type:"chat",uid:UID,audio:r.result};drawMsg(msg,true);pushEvent(msg);};r.readAsDataURL(new Blob(chunks,{type:"audio/webm"}));};
+    rec.start();btn.classList.add("rec");
+  }catch(e){alert("Microphone permission needed for voice notes.");}
+}
+
+async function callPeer(video){
+  document.getElementById("cMod").classList.remove("hide");
+  document.getElementById("cTitle").innerText=video?"VIP Video Call...":"VIP Voice Call...";
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true,video});
+    document.getElementById("vLoc").srcObject=stream;setupPC();
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+    pushEvent({id:Date.now()+"_rtc",type:"rtc",uid:UID,sdp:offer,video});
+  }catch(e){alert("Camera/Mic access required for calls.");endCall();}
+}
+
+function setupPC(){
+  pc=new RTCPeerConnection({iceServers:[{urls:"stun:https://google.com"}]});
+  stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+  pc.ontrack=e=>{document.getElementById("vRem").srcObject=e.streams[0];document.getElementById("cTitle").innerText="Connected Live";};
+  pc.onicecandidate=e=>{if(e.candidate)pushEvent({id:Date.now()+"_ice",type:"rtc",uid:UID,ice:e.candidate});};
+}
+
+async function onRtc(p){
+  if(p.sdp&&p.sdp.type==="offer"){
+    if(!confirm("Incoming VIP "+(p.video?"Video":"Voice")+" Call! Answer now?"))return;
+    document.getElementById("cMod").classList.remove("hide");
+    stream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!p.video});
+    document.getElementById("vLoc").srcObject=stream;setupPC();
+    await pc.setRemoteDescription(new RTCSessionDescription(p.sdp));
+    const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+    pushEvent({id:Date.now()+"_ans",type:"rtc",uid:UID,sdp:ans});
+  }else if(p.sdp&&p.sdp.type==="answer"&&pc){await pc.setRemoteDescription(new RTCSessionDescription(p.sdp));}
+  else if(p.ice&&pc){try{await pc.addIceCandidate(new RTCIceCandidate(p.ice));}catch(_){}}
+  else if(p.bye){endCall(true);}
+}
+
+function endCall(remote){
+  if(!remote)pushEvent({id:Date.now()+"_bye",type:"rtc",uid:UID,bye:true});
+  if(pc){pc.close();pc=null;}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  document.getElementById("cMod").classList.add("hide");
+}
+
+loadAv();ui();renderStamps();
+historyList.forEach(m=>drawMsg(m,false));
+connectRelay();
+</script>
+</body>
+</html>
