@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SAMLOCO VIP</title>
+<script src="https://unpkg.com"></script>
+<style>
+:root{--bg:#0c0c0e;--card:#16161a;--b:#2c2618;--g:#f5b82e;--t:#f4f4f6;--m:#9a9aa2}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
+body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#111114;border-bottom:1px solid var(--b)}
+.av{width:44px;height:44px;border-radius:50%;background:var(--g);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;border:1.5px solid var(--g);flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover;display:none}
+.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;margin-right:5px}
+.dot.live{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.pill{padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid var(--g);cursor:pointer}
+.rb{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:#141418;border-bottom:1px solid var(--b);font-size:12px;gap:6px;flex-wrap:wrap}
+.rm{background:#221e14;color:var(--g);border:1px solid var(--g);padding:2px 8px;border-radius:10px;font-weight:800;cursor:pointer}
+.tabs{display:flex;background:#111114;border-bottom:1px solid var(--b)}
+.tab{flex:1;text-align:center;padding:10px;font-size:13px;font-weight:700;color:var(--m);cursor:pointer}
+.tab.active{color:var(--g);border-bottom:2px solid var(--g);background:rgba(245,184,46,.12)}
+.panel{display:none;flex:1;overflow-y:auto;padding:14px;flex-direction:column;gap:12px}
+.panel.active{display:flex}
+.box{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:14px}
+.row{display:flex;justify-content:space-between;gap:8px;margin:12px 0}
+.st{width:46px;height:46px;border-radius:50%;border:1.5px dashed #554b32;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--m);transition:.2s}
+.st.on{background:var(--g);color:#000;border:none;box-shadow:0 0 12px rgba(245,184,46,.5);transform:scale(1.05)}
+.msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:14px;word-break:break-word;position:relative}
+.me{align-self:flex-end;background:var(--g);color:#000;font-weight:500;cursor:pointer}
+.them{align-self:flex-start;background:#202026;border:1px solid #333}
+.sys{align-self:center;background:rgba(245,184,46,.15);color:var(--g);font-size:12px;font-weight:700;border-radius:20px;padding:6px 12px;text-align:center}
+.del{font-size:11px;opacity:.65;margin-left:8px;font-weight:800}
+.bar{display:flex;gap:8px;padding:10px 14px;background:#111114;border-top:1px solid var(--b);align-items:center}
+.bar input,.in{flex:1;background:#1c1c22;border:1px solid #333;border-radius:20px;padding:10px 14px;color:#fff;font-size:14px;outline:none;width:100%}
+.snd,.mic{width:40px;height:40px;border-radius:50%;border:none;font-weight:900;cursor:pointer;flex-shrink:0}
+.snd{background:var(--g);color:#000}
+.mic{background:#202026;color:var(--g);border:1px solid var(--g);font-size:16px}
+.mic.rec{background:#ef4444;color:#fff;border-color:#ef4444}
+.btn{width:100%;padding:11px;border-radius:10px;border:none;background:var(--g);color:#000;font-weight:800;cursor:pointer}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div style="display:flex;align-items:center;gap:10px">
+    <label class="av" title="Tap to set profile photo">
+      <img id="avImg" alt="VIP"><span id="avTxt">SL</span>
+      <input type="file" accept="image/*" hidden onchange="setAv(this)">
+    </label>
+    <div><div style="color:var(--g);font-weight:800;font-size:15px">SAMLOCO VIP</div><div style="font-size:12px;color:var(--m)"><span class="dot" id="dot"></span><span id="stTxt">Connecting...</span></div></div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="pill" style="background:#1c1c21;color:#fff" onclick="callPeer(false)">📞 Voice</button>
+    <button class="pill" style="background:var(--g);color:#000" onclick="callPeer(true)">📹 Video</button>
+  </div>
+</div>
+<div class="rb">
+  <span id="rLbl">Mode: Customer</span>
+  <span class="rm" id="rmBadge" onclick="setRoom()">Room: ----</span>
+  <div style="display:flex;gap:8px">
+    <span style="color:var(--g);text-decoration:underline;cursor:pointer" onclick="shareChat()">Share Link</span>
+    <span style="color:var(--m);text-decoration:underline;cursor:pointer" onclick="flipRole()">Role</span>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="goTab('chat',this)">✦ VIP Chat</div>
+  <div class="tab" onclick="goTab('shop',this)">🏪 Shop</div>
+  <div class="tab" onclick="goTab('book',this)">📅 Book</div>
+</div>
+<div class="panel active" id="p-chat">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--g)"><span>✦ VIP LOYALTY PASS</span><span id="cnt">0 / 5 Stamps</span></div>
+    <div class="row"><div class="st" data-i="1">1</div><div class="st" data-i="2">2</div><div class="st" data-i="3">3</div><div class="st" data-i="4">4</div><div class="st" data-i="5">🎁</div></div>
+    <div id="sub" style="text-align:center;font-size:12px;color:var(--m)">Collect 5 stamps for your free VIP reward</div>
+    <div id="ownBtns" class="hide" style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" onclick="stamp(1)">+1 Stamp</button>
+      <button class="btn" style="background:#25252b;color:#fff" onclick="stamp(0)">Reset</button>
+    </div>
+  </div>
+  <div class="msgs" id="msgs"><div class="msg sys">🔒 Private 1-on-1 VIP chat. Messages stay saved until tapped to delete.</div></div>
+</div>
+<div class="panel" id="p-shop">
+  <div class="box" style="border-color:var(--g)">
+    <div style="color:var(--g);font-size:11px;font-weight:800">✦ TODAY'S VIP OFFER</div>
+    <h3 style="margin:6px 0">5th Visit Complimentary Reward</h3>
+    <p style="font-size:13px;color:var(--m)">Tap our NFC counter stand at checkout to collect instant digital stamps—zero app downloads.</p>
+  </div>
+</div>
+<div class="panel" id="p-book">
+  <div class="box" style="display:flex;flex-direction:column;gap:10px">
+    <h3 style="color:var(--g);font-size:14px">📅 1-CLICK VIP BOOKING</h3>
+    <input class="in" id="bName" placeholder="Your Name">
+    <input class="in" id="bTime" placeholder="Service & Time (e.g. Haircut 18:00)">
+    <button class="btn" onclick="sendBook()">Send Booking to Owner</button>
+  </div>
+</div>
+<div class="bar" id="cBar">
+  <button class="mic" id="micBtn" onclick="toggleVoice()" title="Tap to record voice note">🎤</button>
+  <input id="inp" placeholder="Write or tap 🎤 to speak..." onkeypress="if(event.key==='Enter')send()">
+  <button class="snd" onclick="send()">➤</button>
+</div>
+<div id="cMod" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px">
+  <div style="color:var(--g);font-weight:800" id="cTitle">VIP Live Call</div>
+  <div style="display:flex;gap:10px;width:100%;max-width:400px"><video id="vLoc" autoplay muted playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video><video id="vRem" autoplay playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video></div>
+  <button class="btn" style="background:#ef4444;color:#fff;max-width:200px" onclick="endCall()">End Call</button>
+</div>
+<script>
+const qs=new URLSearchParams(location.search);
+let chatId=(qs.get("chat")||localStorage.getItem("sl_chat45")||Math.random().toString(36).slice(2,6)).toUpperCase();
+localStorage.setItem("sl_chat45",chatId);
+{const u=new URL(location.href);u.searchParams.set("chat",chatId);history.replaceState(null,"",u);}
+
+const BASE="samloco/vip45/"+chatId;
+const STORE_KEY="sl_hist45_"+chatId,STAMP_KEY="sl_st45_"+chatId;
+const UID=localStorage.getItem("sl_uid")||(()=>{const id=Math.random().toString(36).slice(2,9);localStorage.setItem("sl_uid",id);return id;})();
+
+let owner=qs.get("role")==="owner",st=+localStorage.getItem(STAMP_KEY)||0,historyList=JSON.parse(localStorage.getItem(STORE_KEY)||"[]"),seen=new Set(historyList.map(m=>m.id)),client,pc,stream,rec,chunks=[];
+
+function setAv(el){if(el.files&&el.files[0]){const r=new FileReader();r.onload=e=>{localStorage.setItem("sl_av",e.target.result);loadAv();};r.readAsDataURL(el.files[0]);}}
+function loadAv(){const s=localStorage.getItem("sl_av");if(s){document.getElementById("avImg").src=s;document.getElementById("avImg").style.display="block";document.getElementById("avTxt").style.display="none";}}
+function ui(){document.getElementById("rLbl").innerText=owner?"Mode: Owner":"Mode: Customer";document.getElementById("rmBadge").innerText="Room: "+chatId;document.getElementById("ownBtns").classList.toggle("hide",!owner);}
+
+function setRoom(){
+const c=prompt("Enter 4-letter Room Code to pair both phones:",chatId);
+if(c&&c.trim()){const clean=c.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");localStorage.setItem("sl_chat45",clean);const u=new URL(location.href);u.searchParams.set("chat",clean);location.href=u.toString();}
+}
+
+function flipRole(){owner=!owner;const u=new URL(location.href);u.searchParams.set("role",owner?"owner":"customer");u.searchParams.set("chat",chatId);history.replaceState(null,"",u);ui();}
+function shareChat(){const u=new URL(location.href);u.searchParams.set("role","customer");u.searchParams.set("chat",chatId);const link=u.toString();if(navigator.share)navigator.share({title:"SAMLOCO VIP",text:"Join Room "+chatId+":",url:link}).catch(()=>{});else{navigator.clipboard?.writeText(link);alert("Link copied (Room "+chatId+"):\n\n"+link);}}
+function goTab(t,el){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));el.classList.add("active");document.getElementById("p-"+t).classList.add("active");document.getElementById("cBar").classList.toggle("hide",t!=="chat");}
+
+function renderStamps(){document.getElementById("cnt").innerText=st+" / 5 Stamps";document.querySelectorAll(".st").forEach(el=>el.classList.toggle("on",+el.dataset.i<=st));document.getElementById("sub").innerText=st>=5?"🎉 5/5 Unlocked! Show screen for free VIP reward":"Collect 5 stamps for your free VIP reward";}
+function saveHistory(){localStorage.setItem(STORE_KEY,JSON.stringify(historyList.slice(-100)));}
+
+function drawMsg(m,save=true){
+if(!m||!m.id||document.getElementById("m_"+m.id))return;
+seen.add(m.id);
+if(save&&!historyList.some(x=>x.id===m.id)){historyList.push(m);saveHistory();}
+const d=document.createElement("div");d.id="m_"+m.id;
+if(m.type==="sys"){d.className="msg sys";d.innerText=m.text;}
+else{
+const mine=m.uid===UID;d.className="msg "+(mine?"me":"them");
+if(m.audio){d.innerHTML=`<div>🎤 VIP Voice Note</div><audio controls src="${m.audio}" style="max-width:210px;height:34px;margin-top:4px"></audio>`+(mine?`<span class="del">✕</span>`:"");}
+else{d.innerText=m.text;if(mine){const sp=document.createElement("span");sp.className="del";sp.innerText="✕";d.appendChild(sp);}}
+if(mine)d.onclick=()=>{if(confirm("Delete this message from both phones?")){removeMsg(m.id);pushEvent({type:"del",id:Date.now()+"_d",target:m.id,uid:UID});}};
+}
+const box=document.getElementById("msgs");box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+
+function removeMsg(id){const el=document.getElementById("m_"+id);if(el)el.remove();historyList=historyList.filter(x=>x.id!==id);saveHistory();if(client&&client.connected)client.publish(BASE+"/sync",JSON.stringify({st,list:historyList.slice(-30)}),{retain:true,qos:1});}
+
+function pushEvent(p){
+if(!client||!client.connected)return;
+client.publish(BASE+"/ev",JSON.stringify(p),{qos:1});
+if(p.type==="chat"||p.type==="stamp"||p.type==="sys"){
+client.publish(BASE+"/sync",JSON.stringify({st,list:historyList.slice(-30)}),{retain:true,qos:1});
+}
+}
+
+function handlePayload(p){
+if(!p||!p.id||seen.has(p.id))return;
+seen.add(p.id);
+if(p.type==="chat"||p.type==="sys")drawMsg(p,true);
+else if(p.type==="del")removeMsg(p.target);
+else if(p.type==="stamp"){st=p.val;localStorage.setItem(STAMP_KEY,st);renderStamps();drawMsg({id:p.id+"_s",type:"sys",text:p.note},true);}
+else if(p.type==="rtc"&&p.uid!==UID)onRtc(p);
+}
+
+function connectBroker(){
+client=mqtt.connect("wss://broker.emqx.io:8084/mqtt",{clientId:"sl_"+UID+"_"+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:2000});
+client.on("connect",()=>{
+document.getElementById("dot").classList.add("live");
+document.getElementById("stTxt").innerText="Live & Saved (Offline Ready)";
+client.subscribe([BASE+"/ev",BASE+"/sync"],{qos:1});
+});
+client.on("message",(topic,buf)=>{
+try{
+const data=JSON.parse(buf.toString());
+if(topic.endsWith("/sync")){
+if(typeof data.st==="number"){st=data.st;localStorage.setItem(STAMP_KEY,st);renderStamps();}
+if(Array.isArray(data.list))data.list.forEach(m=>drawMsg(m,true));
+}else{handlePayload(data);}
+}catch(_){}
+});
+client.on("close",()=>{document.getElementById("dot").classList.remove("live");document.getElementById("stTxt").innerText="Reconnecting...";});
+}
+
+function send(){const inp=document.getElementById("inp"),txt=inp.value.trim();if(!txt)return;inp.value="";const msg={id:Date.now()+"_"+UID,type:"chat",uid:UID,text:txt};drawMsg(msg,true);pushEvent(msg);}
+function stamp(d){if(!owner)return;st=d===0?0:Math.min(5,st+1);localStorage.setItem(STAMP_KEY,st);renderStamps();const note=d===0?"🔄 VIP Stamp card reset to 0/5":`✦ +1 VIP Stamp added! (${st}/5)`;const ev={id:Date.now()+"_st",type:"stamp",uid:UID,val:st,note};seen.add(ev.id);drawMsg({id:ev.id+"_s",type:"sys",text:note},true);pushEvent(ev);}
+function sendBook(){const n=document.getElementById("bName").value.trim(),t=document.getElementById("bTime").value.trim();if(!n||!t)return alert("Enter name & time.");const msg={id:Date.now()+"_"+UID,type:"chat",uid:UID,text:`📅 VIP BOOKING: ${n} — ${t}`};drawMsg(msg,true);pushEvent(msg);document.getElementById("bName").value="";document.getElementById("bTime").value="";goTab("chat",document.querySelector(".tab"));}
+
+async function toggleVoice(){
+const btn=document.getElementById("micBtn");
+if(rec&&rec.state==="recording"){rec.stop();btn.classList.remove("rec");return;}
+try{
+const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];rec=new MediaRecorder(s);
+rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());const r=new FileReader();r.onload=()=>{const msg={id:Date.now()+"_"+UID,type:"chat",uid:UID,audio:r.result};drawMsg(msg,true);pushEvent(msg);};r.readAsDataURL(new Blob(chunks,{type:"audio/webm"}));};
+rec.start();btn.classList.add("rec");
+}catch(e){alert("Mic permission needed.");}
+}
+
+async function callPeer(video){
+document.getElementById("cMod").classList.remove("hide");document.getElementById("cTitle").innerText=video?"VIP Video Call...":"VIP Voice Call...";
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true,video});document.getElementById("vLoc").srcObject=stream;setupPC();const offer=await pc.createOffer();await pc.setLocalDescription(offer);pushEvent({id:Date.now()+"_rtc",type:"rtc",uid:UID,sdp:offer,video});}catch(e){alert("Camera/Mic needed.");endCall();}
+}
+function setupPC(){pc=new RTCPeerConnection({iceServers:[{urls:"stun:https://google.com"}]});stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>{document.getElementById("vRem").srcObject=e.streams[0];document.getElementById("cTitle").innerText="Connected Live";};pc.onicecandidate=e=>{if(e.candidate)pushEvent({id:Date.now()+"_ice",type:"rtc",uid:UID,ice:e.candidate});};}
+async function onRtc(p){
+if(p.sdp&&p.sdp.type==="offer"){if(!confirm("Incoming VIP "+(p.video?"Video":"Voice")+" Call! Answer?"))return;document.getElementById("cMod").classList.remove("hide");stream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!p.video});document.getElementById("vLoc").srcObject=stream;setupPC();await pc.setRemoteDescription(new RTCSessionDescription(p.sdp));const ans=await pc.createAnswer();await pc.setLocalDescription(ans);pushEvent({id:Date.now()+"_ans",type:"rtc",uid:UID,sdp:ans});}
+else if(p.sdp&&p.sdp.type==="answer"&&pc)await pc.setRemoteDescription(new RTCSessionDescription(p.sdp));
+else if(p.ice&&pc){try{await pc.addIceCandidate(new RTCIceCandidate(p.ice));}catch(_){}}
+else if(p.bye)endCall(true);
+}
+function endCall(remote){if(!remote)pushEvent({id:Date.now()+"_bye",type:"rtc",uid:UID,bye:true});if(pc){pc.close();pc=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}document.getElementById("cMod").classList.add("hide");}
+
+loadAv();ui();renderStamps();historyList.forEach(m=>drawMsg(m,false));connectBroker();
+</script>
+</body>
+</html>
