@@ -107,6 +107,7 @@ const qs=new URLSearchParams(location.search);
 let chatId=qs.get("chat")||localStorage.getItem("sl_chat")||("vip_"+Math.random().toString(36).slice(2,10));
 localStorage.setItem("sl_chat",chatId);
 if(!qs.get("chat")){const u=new URL(location.href);u.searchParams.set("chat",chatId);history.replaceState(null,"",u);}
+const RELAY = "https://ntfy.sh" + "/samloco_vip_v43_" + chatId;
 
 const RELAY="https://ntfy.sh_"+chatId;
 const STORE_KEY="sl_hist_"+chatId,STAMP_KEY="sl_st_"+chatId;
