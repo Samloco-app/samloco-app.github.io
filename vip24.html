@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SAMLOCO VIP</title>
-<script src="https://unpkg.com"></script>
+
 <style>
 :root{--bg:#0c0c0e;--card:#16161a;--b:#2c2618;--g:#f5b82e;--t:#f4f4f6;--m:#9a9aa2}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
@@ -85,7 +85,14 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
   <div style="display:flex;gap:10px;width:100%;max-width:400px"><video id="vLoc" autoplay muted playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video><video id="vRem" autoplay playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video></div>
   <button class="btn" style="background:#ef4444;color:#fff;max-width:200px" onclick="endCall()">End Call</button>
 </div>
-<script>
+<script>function loadPeer(urls,cb){
+  if(!urls.length)return cb();
+  const s=document.createElement("script");
+  s.src="https://"+urls[0];
+  s.onload=cb;s.onerror=()=>loadPeer(urls.slice(1),cb);
+  document.head.appendChild(s);
+}
+
 const OID="samloco-vip-moscow-2026";
 let owner=new URLSearchParams(location.search).get("role")==="owner",st=+localStorage.getItem("sl_st")||0,peer,conn,call,stream,tmr;
 function ui(){document.getElementById("rLbl").innerText=owner?"Mode: Shop Owner (Counter)":"Mode: Customer (No Number)";document.getElementById("ownBtns").classList.toggle("hide",!owner);}
