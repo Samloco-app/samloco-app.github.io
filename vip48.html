@@ -260,6 +260,68 @@ if(pc){pc.close();pc=null;}
 if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
 document.getElementById("cMod").classList.add("hide");
 }
+// 1. Add the PeerJS cloud signaling engine if it isn't in your HTML head yetsetupVoiceEngine(room, role); 
+
+// <script src="https://unpkg.com"></script>
+
+let peer = null;
+let currentCall = null;
+let localStream = null;
+
+// 2. Run this function right after your page sets the "Room: RQJW" code
+function setupVoiceEngine(roomId, userRole) {
+    // Dynamically tracks if this device is 'owner' or 'customer' to avoid collisions
+    const myRole = userRole || "owner"; 
+    peer = new Peer(`samloco-${roomId}-${myRole}`);
+
+    peer.on('open', (id) => {
+        console.log("Voice channel registered successfully on network:", id);
+    });
+
+    // Handle Incoming Business Calls
+    peer.on('call', async (incomingCall) => {
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+            incomingCall.answer(localStream);
+            handleIncomingVoice(incomingCall);
+        } catch (err) {
+            console.error("Microphone hardware connection failed:", err);
+        }
+    });
+}
+
+// 3. Connect this directly to your top "Voice" button's onclick attribute
+async function triggerVoiceCall() {
+    // Grabs the room code dynamically from your "Room: RQJW" text element
+    const roomText = document.querySelector('.room-tag, [id*="Room"]').innerText;
+    const roomId = roomText.replace('Room: ', '').trim();
+    
+    // Figures out the opposite role to call
+    const currentMode = document.body.innerText.includes("Mode: Owner") ? "owner" : "customer";
+    const targetRole = currentMode === "owner" ? "customer" : "owner";
+
+    try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+        const call = peer.call(`samloco-${roomId}-${targetRole}`, localStream);
+        handleIncomingVoice(call);
+    } catch (err) {
+        alert("Please enable microphone permissions to initiate the call.");
+    }
+}
+
+function handleIncomingVoice(call) {
+    currentCall = call;
+    call.on('stream', (remoteStream) => {
+        let audioEl = document.getElementById("remoteAudio");
+        if (!audioEl) {
+            audioEl = document.createElement("audio");
+            audioEl.id = "remoteAudio";
+            audioEl.autoplay = true;
+            document.body.appendChild(audioEl);
+        }
+        audioEl.srcObject = remoteStream;
+    });
+}
 
 loadAv();ui();renderStamps();historyList.forEach(m=>drawMsg(m,false));connectRelay();
 </script>
