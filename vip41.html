@@ -1,0 +1,87 @@
+<script>
+const ROOM="samloco-vip-moscow-2026-v41",UID=Math.random().toString(36).slice(2,9);
+let owner=new URLSearchParams(location.search).get("role")==="owner",st=+localStorage.getItem("sl_st")||0,ws,pc,stream,hb,ready=false,queue=[],seen=new Set(),rtmr,rec,chunks=[],recTmr;
+
+function setAv(el){if(el.files&&el.files[0]){const r=new FileReader();r.onload=e=>{localStorage.setItem("sl_av",e.target.result);loadAv();};r.readAsDataURL(el.files[0]);}}
+function loadAv(){const s=localStorage.getItem("sl_av");if(s){document.getElementById("avImg").src=s;document.getElementById("avImg").style.display="block";document.getElementById("avTxt").style.display="none";}}
+function ui(){document.getElementById("rLbl").innerText=owner?"Mode: Shop Owner (Counter)":"Mode: Customer (No Number)";document.getElementById("ownBtns").classList.toggle("hide",!owner);}
+function drawSt(){document.getElementById("cnt").innerText=st+" / 5 Stamps";document.querySelectorAll(".st").forEach(e=>e.classList.toggle("on",+e.dataset.i<=st));document.getElementById("sub").innerText=st<5?`Collect ${5-st} more stamps for your free VIP reward`:"🎉 VIP Reward Unlocked!";}
+function stat(ok,t){document.getElementById("dot").classList.toggle("live",ok);document.getElementById("stTxt").innerText=t;}
+
+function addMsg(t,c,id,aud){
+  if(id&&seen.has(id))return;if(id)seen.add(id);
+  const b=document.getElementById("msgs"),d=document.createElement("div");d.className="msg "+c;if(id)d.dataset.mid=id;
+  if(aud){const a=document.createElement("audio");a.controls=true;a.playsInline=true;a.src=aud;a.style.maxWidth="210px";a.style.height="34px";d.appendChild(a);}
+  else{const sp=document.createElement("span");sp.innerText=t;d.appendChild(sp);}
+  if(c==="me"&&id){const x=document.createElement("span");x.className="del";x.innerText=" ✕";d.appendChild(x);x.onclick=e=>{e.stopPropagation();if(confirm("Delete for both phones?")){d.remove();tx({k:"del",id});}};if(!aud)d.onclick=()=>{if(confirm("Delete for both phones?")){d.remove();tx({k:"del",id});}};}
+  b.appendChild(d);b.scrollTop=b.scrollHeight;
+}
+function delMsg(id){const el=document.querySelector(`[data-mid="${id}"]`);if(el)el.remove();}
+
+function encStr(s){const b=new TextEncoder().encode(s);return new Uint8Array([b.length>>8,b.length&255,...b]);}
+function varLen(x){const a=[];do{let d=x%128;x=Math.floor(x/128);if(x>0)d|=128;a.push(d);}while(x>0);return a;}
+function mqttConnect(id){const p=new Uint8Array([0,4,77,81,84,84,4,2,0,30]),c=encStr(id);return new Uint8Array([0x10,...varLen(p.length+c.length),...p,...c]);}
+function mqttSub(t){const tb=encStr(t);return new Uint8Array([0x82,...varLen(2+tb.length+1),0,1,...tb,0]);}
+function mqttPub(t,m){const tb=encStr(t),mb=new TextEncoder().encode("<<<"+m+">>>");return new Uint8Array([0x30,...varLen(tb.length+mb.length),...tb,...mb]);}
+
+function tx(obj){
+  const payload=JSON.stringify({...obj,u:UID});
+  if(ws&&ws.readyState===1&&ready){ws.send(mqttPub(ROOM,payload));return true;}
+  if(queue.length<20)queue.push(payload);if(!ws||ws.readyState>1)boot();return false;
+}
+
+function boot(){
+  clearInterval(hb);clearTimeout(rtmr);ready=false;
+  if(ws){ws.onclose=null;ws.onerror=null;try{ws.close();}catch(e){}}
+  stat(false,"Connecting...");
+  ws=new WebSocket("wss://test.mosquitto.org:8081","mqtt");ws.binaryType="arraybuffer";
+  ws.onopen=()=>{ws.send(mqttConnect("sl_"+UID+"_"+Date.now()));};
+  ws.onmessage=ev=>{
+    const buf=new Uint8Array(ev.data);
+    if(buf[0]===0x20){ws.send(mqttSub(ROOM));ready=true;stat(true,"Live & Ready (VPN-Free)");tx({k:"hi",owner,st});while(queue.length&&ws.readyState===1)ws.send(mqttPub(ROOM,queue.shift()));hb=setInterval(()=>{if(ws&&ws.readyState===1)ws.send(new Uint8Array([0xc0,0x00]));},12000);return;}
+    const parts=new TextDecoder().decode(buf).split("<<<");
+    for(let i=1;i<parts.length;i++){
+      const end=parts[i].indexOf(">>>");
+      if(end===-1)continue;
+      try{
+        const d=JSON.parse(parts[i].slice(0,end));if(d.u===UID)continue;
+        if(d.k==="hi"){stat(true,"Connected (2 Phones Live!)");if(owner)tx({k:"st",st});else tx({k:"ack"});}
+        if(d.k==="ack")stat(true,"Connected (2 Phones Live!)");
+        if(d.k==="m")addMsg(d.t,"them",d.id);
+        if(d.k==="v")addMsg("","them",d.id,d.a);
+        if(d.k==="del")delMsg(d.id);
+        if(d.k==="st"){st=d.st;localStorage.setItem("sl_st",st);drawSt();if(d.n)addMsg(st?`⭐ +1 VIP Stamp added! (${st}/5)`:"🔄 Loyalty pass reset","sys");}
+        if(d.k==="rtc")handleRtc(d);
+        if(d.k==="bye")endCall(true);
+      }catch(err){}
+    }
+  };
+  ws.onerror=()=>{};ws.onclose=()=>{ready=false;stat(false,"Reconnecting...");rtmr=setTimeout(boot,2000);};
+}
+
+function flipRole(){owner=!owner;const u=new URL(location.href);if(owner)u.searchParams.set("role","owner");else u.searchParams.delete("role");history.replaceState(null,"",u);ui();tx({k:"hi",owner,st});}
+function goTab(id,el){document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));el.classList.add("active");document.getElementById("p-"+id).classList.add("active");document.getElementById("cBar").classList.toggle("hide",id!=="chat");}
+function send(){const inp=document.getElementById("inp"),t=inp.value.trim();if(!t)return;const id="m_"+Date.now()+"_"+Math.random().toString(36).slice(2,5);addMsg(t,"me",id);inp.value="";tx({k:"m",t,id});}
+function stopRec(){clearTimeout(recTmr);const btn=document.getElementById("micBtn");if(rec&&rec.state==="recording")rec.stop();btn.classList.remove("rec");btn.innerText="🎤";}
+async function toggleVoice(){
+  if(rec&&rec.state==="recording"){stopRec();return;}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];
+    try{rec=new MediaRecorder(s,{audioBitsPerSecond:8000});}catch(e){rec=new MediaRecorder(s);}
+    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:rec.mimeType||"audio/mp4"});if(blob.size>24000){addMsg("⚠️ Keep voice note under 4s","sys");return;}const r=new FileReader();r.onload=()=>{const id="v_"+Date.now();addMsg("","me",id,r.result);tx({k:"v",a:r.result,id});};r.readAsDataURL(blob);};
+    rec.start();const btn=document.getElementById("micBtn");btn.classList.add("rec");btn.innerText="⏹️";recTmr=setTimeout(stopRec,4000);
+  }catch(e){addMsg("⚠️ Allow microphone to send voice note","sys");}
+}
+function stamp(v){st=v?Math.min(5,st+1):0;localStorage.setItem("sl_st",st);drawSt();addMsg(v?`⭐ +1 VIP Stamp added! (${st}/5)`:"🔄 Loyalty pass reset","sys");tx({k:"st",st,n:1});}
+function sendBook(){const n=document.getElementById("bName").value.trim(),tm=document.getElementById("bTime").value.trim();if(!n||!tm)return;const txt=`📅 VIP Booking: ${n} — ${tm}`,id="m_"+Date.now();goTab("chat",document.querySelector(".tab"));addMsg(txt,"me",id);tx({k:"m",t:txt,id});}
+function mkPc(){if(pc)try{pc.close();}catch(e){}pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.yandex.ru:3478"},{urls:"stun:stun.sipnet.ru:3478"},{urls:"stun:stun.ekiga.net"}]});pc.onicecandidate=e=>{if(e.candidate)tx({k:"rtc",ice:e.candidate});};pc.ontrack=e=>{const rem=document.getElementById("vRem");if(rem.srcObject!==e.streams[0])rem.srcObject=e.streams[0];rem.play().catch(()=>{});document.getElementById("cTitle").innerText="VIP Live Call (Connected!)";};}
+async function callPeer(video){try{stream=await navigator.mediaDevices.getUserMedia({video,audio:true});document.getElementById("vLoc").srcObject=stream;document.getElementById("cTitle").innerText="Ringing...";document.getElementById("cMod").classList.remove("hide");mkPc();stream.getTracks().forEach(t=>pc.addTrack(t,stream));const off=await pc.createOffer();await pc.setLocalDescription(off);setTimeout(()=>tx({k:"rtc",sdp:off,vid:video}),600);}catch(e){addMsg("⚠️ Allow camera/mic access to call","sys");}}
+async function handleRtc(d){if(d.sdp&&d.sdp.type==="offer"){try{stream=await navigator.mediaDevices.getUserMedia({video:!!d.vid,audio:true});document.getElementById("vLoc").srcObject=stream;document.getElementById("cTitle").innerText="VIP Live Call (Connected!)";document.getElementById("cMod").classList.remove("hide");mkPc();stream.getTracks().forEach(t=>pc.addTrack(t,stream));await pc.setRemoteDescription(d.sdp);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);tx({k:"rtc",sdp:ans});}catch(e){addMsg("⚠️ Allow mic/cam to answer call","sys");}}else if(d.sdp&&d.sdp.type==="answer"&&pc){await pc.setRemoteDescription(d.sdp);}else if(d.ice&&pc){try{await pc.addIceCandidate(d.ice);}catch(e){}}}
+function endCall(remote){if(!remote)tx({k:"bye"});if(pc){try{pc.close();}catch(e){}pc=null;}if(stream)stream.getTracks().forEach(t=>t.stop());document.getElementById("cMod").classList.add("hide");}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!ws||ws.readyState!==1))boot();});
+window.addEventListener("online",()=>{if(!ws||ws.readyState!==1)boot();});
+loadAv();ui();drawSt();boot();
+</script>
+</body>
+</html>
