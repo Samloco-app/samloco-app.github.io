@@ -107,7 +107,7 @@ audio{height:34px;max-width:220px;margin-top:4px;display:block}
   <div style="display:flex;gap:10px;width:100%;max-width:400px"><video id="vLoc" autoplay muted playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video><video id="vRem" autoplay playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video></div>
   <button class="btn" style="background:#ef4444;color:#fff;max-width:200px" onclick="endCall()">End Call</button>
 </div
-<script>
+ <script>
 const q=new URLSearchParams(location.search),HOST=["ntfy","sh"].join(".");
 let UID=localStorage.getItem("sl_uid");if(!UID){UID=Math.random().toString(36).slice(2,10);localStorage.setItem("sl_uid",UID);}
 let shop=(q.get("shop")||localStorage.getItem("sl_shop")||"MOSCOW").toUpperCase().replace(/[^A-Z0-9_-]/g,"");
