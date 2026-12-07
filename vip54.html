@@ -122,6 +122,19 @@ function loadAv(){const s=localStorage.getItem("sl_av");if(s){document.getElemen
 function ui(){
   localStorage.setItem("sl_rm",ROOM);localStorage.setItem("sl_rl",owner?"owner":"customer");
   history.replaceState({},"",`${location.pathname}?room=${ROOM}&role=${owner?"owner":"customer"}`);
+  <script>
+const q=new URLSearchParams(location.search),UID=Math.random().toString(36).slice(2,9);
+let ROOM=(q.get("room")||localStorage.getItem("sl_rm")||"MOSCOW").toUpperCase();
+let owner=(q.get("role")==="owner")?true:(q.get("role")==="customer"?false:(localStorage.getItem("sl_rl")==="owner"));
+let st=+localStorage.getItem("sl_st_"+ROOM)||0,ws,pc,stream,seen=new Set(),rec,chunks=new Array();
+const GOODS=[{n:"SAMLOCO Matte Clay",p:"1800 ₽"},{n:"24K Beard Elixir",p:"2200 ₽"},{n:"VIP Express Refresh",p:"1500 ₽"}];
+const NTFY=["ntfy","sh"].join(".");
+
+function setAv(el){if(el.files&&el.files[0]){const r=new FileReader();r.onload=e=>{localStorage.setItem("sl_av",e.target.result);loadAv();};r.readAsDataURL(el.files[0]);}}
+function loadAv(){const s=localStorage.getItem("sl_av");if(s){document.getElementById("avImg").src=s;document.getElementById("avImg").style.display="block";document.getElementById("avTxt").style.display="none";}}
+function ui(){
+  localStorage.setItem("sl_rm",ROOM);localStorage.setItem("sl_rl",owner?"owner":"customer");
+  history.replaceState({},"",`${location.pathname}?room=${ROOM}&role=${owner?"owner":"customer"}`);
   document.getElementById("rmTag").innerText="Room: "+ROOM;
   document.getElementById("rLbl").innerText=owner?"Mode: Shop Owner":"Mode: Customer";
   document.getElementById("ownBtns").classList.toggle("hide",!owner);
@@ -129,22 +142,23 @@ function ui(){
 function flipRole(){owner=!owner;ui();sys(owner?"Switched to Shop Owner":"Switched to Customer");}
 function changeRoom(){const r=prompt("Enter Shop Room ID:",ROOM);if(!r)return;ROOM=r.trim().toUpperCase().slice(0,12);st=+localStorage.getItem("sl_st_"+ROOM)||0;drawSt();ui();connect();}
 function sys(t){const d=document.createElement("div");d.className="msg sys";d.textContent=t;const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
 function addMsg(t,me,id){
   if(id&&seen.has(id))return;if(id)seen.add(id);
-  const d=document.createElement("div");d.className="msg "+(me?"me":"them");d.textContent=t;
-  if(me)d.onclick=()=>{if(confirm("Delete message?"))d.remove();};
+  const d=document.createElement("div");d.className="msg "+(me?"me":"them");
+  d.innerHTML=esc(t)+`<span style="margin-left:8px;font-weight:900;opacity:.7;cursor:pointer" onclick="this.parentElement.remove()">✕</span>`;
   const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;
 }
 function addAud(src,me,id){
   if(id&&seen.has(id))return;if(id)seen.add(id);
   const d=document.createElement("div");d.className="msg "+(me?"me":"them");
-  d.innerHTML=`🎤 Voice Note<br><audio controls src="${src}" style="width:200px;height:34px;margin-top:4px"></audio>`;
+  d.innerHTML=`🎤 Voice Note <span style="margin-left:8px;font-weight:900;opacity:.7;cursor:pointer" onclick="this.parentElement.remove()">✕</span><br><audio controls src="${src}" style="width:200px;height:34px;margin-top:4px"></audio>`;
   const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;
 }
 function connect(){
   if(ws)try{ws.close();}catch(e){}
   const topic="samloco-vip-"+ROOM.toLowerCase();
-  ws=new WebSocket("wss://ntfy.sh/"+topic+"/ws");
+  ws=new WebSocket("wss://"+NTFY+"/"+topic+"/ws");
   ws.onopen=()=>{document.getElementById("dot").classList.add("live");document.getElementById("stTxt").innerText="Live Connected";};
   ws.onclose=()=>{document.getElementById("dot").classList.remove("live");document.getElementById("stTxt").innerText="Reconnecting...";setTimeout(connect,2500);};
   ws.onmessage=e=>{
@@ -160,7 +174,8 @@ function connect(){
 }
 function pub(obj){
   obj.u=UID;obj.id=obj.id||Math.random().toString(36).slice(2,9);seen.add(obj.id);
-  fetch("https://ntfy.sh"+ROOM.toLowerCase(),{method:"POST",body:JSON.stringify(obj)}).catch(()=>{});
+  const topic="samloco-vip-"+ROOM.toLowerCase();
+  fetch("https://"+NTFY+"/"+topic,{method:"POST",body:JSON.stringify(obj)}).catch(()=>{});
 }
 function send(){const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;const id=Math.random().toString(36).slice(2,9);addMsg(t,true,id);pub({t:"msg",x:t,id});i.value="";}
 function stamp(n){st=n===0?0:Math.min(5,st+n);localStorage.setItem("sl_st_"+ROOM,st);drawSt();pub({t:"st",c:st});sys(st===5?"🎉 5/5 Stamps! Free VIP Reward!":"Stamped ("+st+"/5)");}
@@ -170,7 +185,9 @@ function openQR(){
   const u=qrLink();
   document.getElementById("qrHint").innerText="Scan to join Room "+ROOM+" as "+(owner?"Customer":"Shop Owner");
   document.getElementById("qrUrl").innerText=u;
-  document.getElementById("qrImg").src="https://qrserver.com"+encodeURIComponent(u);
+  const host=["api","qrserver","com"].join(".");
+  const path=["","v1","create-qr-code",""].join("/");
+  document.getElementById("qrImg").src="https://"+host+path+"?size=220x220&margin=10&ecc=H&data="+encodeURIComponent(u);
   document.getElementById("qrMod").classList.remove("hide");
 }
 function copyQr(){navigator.clipboard.writeText(qrLink()).then(()=>alert("Invite link copied!"));}
@@ -186,3 +203,5 @@ loadAv();ui();drawSt();renderShop();connect();
 </script>
 </body>
 </html>
+
+  
