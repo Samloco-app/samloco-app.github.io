@@ -33,7 +33,7 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
 .sys{align-self:center;background:rgba(245,184,46,.15);color:var(--g);font-size:12px;font-weight:700;border-radius:20px;padding:6px 12px;text-align:center}
 .del{font-size:11px;opacity:.65;margin-left:8px;font-weight:800;cursor:pointer}
 .vn-label{font-size:11px;font-weight:800;margin-bottom:4px;opacity:.85}
-audio.vn-player{width:210px;height:34px;border-radius:8px;display:block}
+audio.vn-player{width:210px;height:36px;border-radius:8px;display:block}
 .bar{display:flex;gap:8px;padding:10px 14px;background:#111114;border-top:1px solid var(--b);align-items:center}
 .bar input,.in{flex:1;background:#1c1c22;border:1px solid #333;border-radius:20px;padding:10px 14px;color:#fff;font-size:14px;outline:none;width:100%}
 .snd,.mic{width:42px;height:42px;border-radius:50%;border:none;font-weight:900;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
@@ -126,7 +126,6 @@ audio.vn-player{width:210px;height:34px;border-radius:8px;display:block}
   <button class="snd" onclick="send()">➤</button>
 </div>
 
-<!-- QR Modal -->
 <div id="qrMod" class="modal hide">
   <div style="color:var(--g);font-weight:800;font-size:16px">✦ SCAN TO JOIN PRIVATE VIP CHAT</div>
   <div style="background:#fff;padding:12px;border-radius:16px"><img id="qrImg" alt="VIP QR" style="width:220px;height:220px;display:block"></div>
@@ -137,7 +136,6 @@ audio.vn-player{width:210px;height:34px;border-radius:8px;display:block}
   </div>
 </div>
 
-<!-- Incoming Call Ring Modal (Required for iOS Audio/Camera Permission) -->
 <div id="ringMod" class="modal hide">
   <div style="color:var(--g);font-weight:900;font-size:20px" id="ringTitle">📞 Incoming VIP Call...</div>
   <div style="font-size:13px;color:var(--m)">Tap Answer to connect audio/video</div>
@@ -147,7 +145,6 @@ audio.vn-player{width:210px;height:34px;border-radius:8px;display:block}
   </div>
 </div>
 
-<!-- Active Call Modal -->
 <div id="cMod" class="modal hide">
   <div style="color:var(--g);font-weight:800;font-size:16px" id="cTitle">VIP Live Call</div>
   <div id="cSub" style="font-size:12px;color:var(--m)">Connecting...</div>
@@ -158,3 +155,7 @@ audio.vn-player{width:210px;height:34px;border-radius:8px;display:block}
   <button class="btn" style="background:#ef4444;color:#fff;max-width:220px" onclick="endCall()">End Call</button>
 </div>
 
+<audio id="aRem" autoplay playsinline></audio>
+
+<script>
+const qs = new URLSearchParams(location.search);
