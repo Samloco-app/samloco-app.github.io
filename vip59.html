@@ -8,15 +8,15 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
 body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden}
 .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#111114;border-bottom:1px solid var(--b)}
-.av{width:40px;height:40px;border-radius:50%;background:var(--g);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.av{width:40px;height:40px;border-radius:50%;background:var(--g);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;flex-shrink:0}
 .av img{width:100%;height:100%;object-fit:cover;display:none}
 .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;margin-right:5px}
 .dot.live{background:#22c55e;box-shadow:0 0 8px #22c55e}
 .pill{padding:6px 11px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid var(--g);cursor:pointer}
-.rb{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:#141418;border-bottom:1px solid var(--b);font-size:12px}
-.rm{background:#221e14;color:var(--g);border:1px solid var(--g);padding:2px 8px;border-radius:10px;font-weight:800;cursor:pointer}
+.rb{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:#141418;border-bottom:1px solid var(--b);font-size:12px;gap:6px}
+.rm{background:#221e14;color:var(--g);border:1px solid var(--g);padding:2px 8px;border-radius:10px;font-weight:800;cursor:pointer;white-space:nowrap}
 .tabs{display:flex;background:#111114;border-bottom:1px solid var(--b)}
-.tab{flex:1;text-align:center;padding:10px;font-size:13px;font-weight:700;color:var(--m);cursor:pointer}
+.tab{flex:1;text-align:center;padding:10px 4px;font-size:12px;font-weight:700;color:var(--m);cursor:pointer}
 .tab.active{color:var(--g);border-bottom:2px solid var(--g);background:rgba(245,184,46,.12)}
 .panel{display:none;flex:1;overflow-y:auto;padding:12px;flex-direction:column;gap:10px}
 .panel.active{display:flex}
@@ -24,6 +24,9 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
 .row{display:flex;justify-content:space-between;gap:8px;margin:10px 0}
 .st{width:42px;height:42px;border-radius:50%;border:1.5px dashed #554b32;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--m)}
 .st.on{background:var(--g);color:#000;border:none}
+.inbox{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{padding:6px 12px;border-radius:16px;background:#1c1c22;border:1px solid #333;color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.chip.active{background:var(--g);color:#000;border-color:var(--g)}
 .msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 .msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:14px;word-break:break-word}
 .me{align-self:flex-end;background:var(--g);color:#000;font-weight:500}
@@ -37,6 +40,8 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
 .mic.rec{background:#ef4444;color:#fff}
 .btn{width:100%;padding:11px;border-radius:10px;border:none;background:var(--g);color:#000;font-weight:800;cursor:pointer}
 .shop-item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px}
+.story-card{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden}
+.story-card img{width:100%;max-height:280px;object-fit:cover;display:block}
 .hide{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
 </style>
@@ -45,38 +50,63 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
 <div class="hd">
   <div style="display:flex;align-items:center;gap:10px">
     <label class="av"><img id="avImg"><span id="avTxt">SL</span><input type="file" accept="image/*" hidden onchange="setAv(this)"></label>
-    <div><div style="color:var(--g);font-weight:800;font-size:15px">SAMLOCO VIP</div><div style="font-size:11px;color:var(--m)"><span class="dot" id="dot"></span><span id="stTxt">Connecting...</span></div></div>
+    <div>
+      <div id="bizTitle" style="color:var(--g);font-weight:800;font-size:15px">SAMLOCO VIP</div>
+      <div style="font-size:11px;color:var(--m)"><span class="dot" id="dot"></span><span id="stTxt">Connecting...</span></div>
+    </div>
   </div>
   <div style="display:flex;gap:6px">
     <button class="pill" style="background:#1c1c21;color:#fff" onclick="callPeer(false)">📞 Voice</button>
     <button class="pill" style="background:var(--g);color:#000" onclick="callPeer(true)">📹 Video</button>
   </div>
 </div>
+
 <div class="rb">
-  <span id="rLbl">Mode: Customer</span>
+  <span id="rLbl">Customer</span>
   <span class="rm" id="rmTag" onclick="changeShop()">Shop: MOSCOW</span>
   <div style="display:flex;gap:8px">
-    <span style="color:var(--g);font-weight:800;text-decoration:underline;cursor:pointer" onclick="openQR()">Show QR</span>
-    <span style="color:var(--m);text-decoration:underline;cursor:pointer" onclick="flipRole()">Role</span>
+    <span style="color:var(--g);font-weight:800;text-decoration:underline;cursor:pointer" onclick="openQR()">QR</span>
+    <span style="color:var(--m);text-decoration:underline;cursor:pointer" onclick="flipRole()">Owner</span>
   </div>
 </div>
+
 <div class="tabs">
-  <div class="tab active" id="t-chat" onclick="goTab('chat',this)">✦ Private Chat</div>
+  <div class="tab active" id="t-chat" onclick="goTab('chat',this)">✦ Chat</div>
+  <div class="tab" id="t-story" onclick="goTab('story',this)">📸 Story</div>
   <div class="tab" id="t-shop" onclick="goTab('shop',this)">🏪 Shop</div>
   <div class="tab" id="t-book" onclick="goTab('book',this)">📅 Book</div>
 </div>
+
 <div class="panel active" id="p-chat">
+  <div id="ownerInboxBox" class="box hide" style="padding:8px 10px">
+    <div style="font-size:11px;color:var(--g);font-weight:800;margin-bottom:6px">👥 PRIVATE CUSTOMER THREADS (ONLY YOU SEE ALL)</div>
+    <div class="inbox" id="inboxList"></div>
+  </div>
+
   <div class="box">
-    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--g)"><span>✦ VIP LOYALTY PASS</span><span id="cnt">0 / 5 Stamps</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--g)"><span id="passLbl">✦ VIP LOYALTY PASS</span><span id="cnt">0 / 5 Stamps</span></div>
     <div class="row"><div class="st" data-i="1">1</div><div class="st" data-i="2">2</div><div class="st" data-i="3">3</div><div class="st" data-i="4">4</div><div class="st" data-i="5">🎁</div></div>
     <div id="ownBtns" class="hide" style="display:flex;gap:8px;margin-top:8px">
       <button class="btn" onclick="stamp(1)">+1 Stamp</button>
       <button class="btn" style="background:#25252b;color:#fff" onclick="stamp(0)">Reset</button>
     </div>
   </div>
-  <div class="msgs" id="msgs"><div class="msg sys">🔒 1-to-1 Private Chat, Voice Notes & Calls.</div></div>
+
+  <div class="msgs" id="msgs"><div class="msg sys">🔒 1-to-1 Private Chat with Business Owner.</div></div>
 </div>
+
+<div class="panel" id="p-story">
+  <div id="storyPostBox" class="box hide" style="display:flex;flex-direction:column;gap:8px">
+    <div style="color:var(--g);font-size:13px;font-weight:800">📸 POST SALON ACTIVITY TO STORY</div>
+    <input type="file" id="stFile" accept="image/*" style="font-size:12px;color:var(--m)">
+    <input class="in" id="stCap" placeholder="Caption (e.g. Fresh fade or promo today!)">
+    <button class="btn" onclick="postStory()">Publish to Story</button>
+  </div>
+  <div id="storyFeed" style="display:flex;flex-direction:column;gap:12px"></div>
+</div>
+
 <div class="panel" id="p-shop"><div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div></div>
+
 <div class="panel" id="p-book">
   <div class="box" style="display:flex;flex-direction:column;gap:10px">
     <h3 style="color:var(--g);font-size:14px">📅 1-CLICK VIP BOOKING</h3>
@@ -86,59 +116,37 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
     <button class="btn" onclick="sendBook()">Send Booking</button>
   </div>
 </div>
+
 <div class="bar" id="cBar">
   <button class="mic" id="micBtn" onclick="toggleVoice()">🎤</button>
   <input id="inp" placeholder="Private message or 🎤..." onkeypress="if(event.key==='Enter')send()">
   <button class="snd" onclick="send()">➤</button>
 </div>
+
 <div id="qrMod" class="modal hide">
-  <div style="color:var(--g);font-weight:900;font-size:18px">PRINTABLE TABLE QR</div>
+  <div style="color:var(--g);font-weight:900;font-size:18px" id="qrTitle">PRINTABLE TABLE QR</div>
   <div id="qrHint" style="font-size:13px;color:var(--m)"></div>
-  <div style="background:#fff;padding:16px;border-radius:14px"><img id="qrImg" width="230" height="230"></div>
+  <div style="background:#fff;padding:18px;border-radius:14px"><img id="qrImg" width="230" height="230"></div>
   <div id="qrUrl" style="font-size:11px;color:var(--g);word-break:break-all;max-width:300px"></div>
   <div style="display:flex;gap:10px;width:100%;max-width:300px">
     <button class="btn" onclick="copyQr()">Copy Link</button>
     <button class="btn" style="background:#25252b;color:#fff" onclick="document.getElementById('qrMod').classList.add('hide')">Close</button>
   </div>
 </div>
-<div id="cMod" class="modal hide">
-  <div style="color:var(--g);font-weight:900;font-size:18px" id="callTitle">VIP Live Call</div>
-  <div style="display:flex;gap:10px;width:100%;max-width:400px"><video id="vLoc" autoplay muted playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video><video id="vRem" autoplay playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video></div>
-  <button class="btn" style="background:#ef4444;color:#fff;max-width:200px" onclick="endCall(true)">End Call</button>
-</div>
-<script>
-const q=new URLSearchParams(location.search),HOST=["ntfy","sh"].join(".");
-let UID=localStorage.getItem("sl_uid");if(!UID){UID=Math.random().toString(36).slice(2,10);localStorage.setItem("sl_uid",UID);}
-let ROOM=(q.get("shop")||localStorage.getItem("sl_rm")||"MOSCOW").toUpperCase();
-let owner=q.get("role")==="owner"||(q.get("role")!=="customer"&&localStorage.getItem("sl_is_owner")==="1");
-let st=+localStorage.getItem("sl_st_"+ROOM)||0,ws,pc,stream,rec,chunks=[],iceQ=[];
-const seen=new Set();let delIds=new Set();
-const GOODS=[{n:"✂️ VIP Haircut",p:"2500 ₽"},{n:"🧔 Haircut + Beard",p:"3500 ₽"},{n:"✨ Royal Spa & Facial",p:"3000 ₽"},{n:"🧴 SAMLOCO Hair Clay",p:"1800 ₽"}];
-const chatKey=()=>"sl_chat_"+ROOM,delKey=()=>"sl_del_"+ROOM;
-const ICE={iceServers:[{urls:"stun:https://google.com"},{urls:"stun:https://google.com"}]};
 
-function loadHist(){
-  seen.clear();
-  delIds=new Set(JSON.parse(localStorage.getItem(delKey())||"[]"));
-  const m=document.getElementById("msgs");
-  m.innerHTML='<div class="msg sys">🔒 1-to-1 Private Chat, Voice Notes & Calls.</div>';
-  const list=JSON.parse(localStorage.getItem(chatKey())||"[]");
-  list.forEach(item=>{
-    if(delIds.has(item.id))return;
-    if(item.t==="msg")renderMsg(item.x,item.u===UID,item.id);
-    if(item.t==="aud")renderAud(item.x,item.u===UID,item.id);
-  });
-}
-function saveItem(item){
-  if(delIds.has(item.id))return;
-  const list=JSON.parse(localStorage.getItem(chatKey())||"[]");
-  if(!list.some(x=>x.id===item.id)){
-    list.push(item);
-    localStorage.setItem(chatKey(),JSON.stringify(list.slice(-100)));
-  }
-}
-function delMsg(id,broadcast){
-  delIds.add(id);
-  localStorage.setItem(delKey(),JSON.stringify([...delIds].slice(-200)));
-  const list=JSON.parse(localStorage.getItem(chatKey())||"[]").filter(x=>x.id!==id);
-  localStorage.setItem(chatKey
+<div id="ringMod" class="modal hide">
+  <div style="color:var(--g);font-weight:900;font-size:20px" id="ringTxt">📞 Incoming VIP Call...</div>
+  <div style="display:flex;gap:12px;width:100%;max-width:300px">
+    <button class="btn" style="background:#22c55e;color:#000" onclick="acceptCall()">Accept</button>
+    <button class="btn" style="background:#ef4444;color:#fff" onclick="declineCall()">Decline</button>
+  </div>
+</div>
+
+<div id="cMod" class="modal hide">
+  <div style="color:var(--g);font-weight:900;font-size:18px" id="callStatus">VIP Live Call</div>
+  <div style="display:flex;gap:10px;width:100%;max-width:400px">
+    <video id="vLoc" autoplay muted playsinline style="width:48%;border-radius:12px;border:1px solid var(--g);background:#111"></video>
+    <video id="vRem" autoplay playsinline style="width:48%;border-radius:12px;border:1px solid var(--g);background:#111"></video>
+  </div>
+  <button class="btn" style="background:#ef4444;color:#fff;max-width:200px" onclick="endCall(true)">End Call</button>
+ <script>
