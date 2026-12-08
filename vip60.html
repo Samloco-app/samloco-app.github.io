@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>SAMLOCO VIP</title>
+  <!-- Keep your working qrcode.min.js and mqtt.min.js script tags from vip57.html here -->
+  <script src="https://cloudflare.com"></script>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root{--bg:#0c0c0e;--card:#16161a;--b:#26262e;--g:#f5b82e;--g2:#3b2e12;--t:#f4f4f6;--m:#8e8e98;--gr:#22c55e;--rd:#ef4444}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:var(--bg);color:var(--t);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+    .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--b)}
+    .av{width:42px;height:42px;border-radius:50%;background:var(--g);color:#000;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex-shrink:0}
+    .pill{border:1px solid var(--g);color:var(--t);background:#181611;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+    .pill.vid{background:var(--g);color:#000}
+    .rb{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#111114;border-bottom:1px solid var(--b);font-size:12px;font-weight:700}
+    .rm{background:var(--g2);border:1px solid var(--g);color:var(--g);padding:3px 12px;border-radius:999px;cursor:pointer}
+    .tabs{display:flex;background:var(--bg);border-bottom:1px solid var(--b)}
+    .tab{flex:1;padding:11px 4px;text-align:center;font-size:13px;font-weight:700;color:var(--m);cursor:pointer;border-bottom:2px solid transparent}
+    .tab.act{color:var(--g);border-bottom-color:var(--g)}
+    .panel{flex:1;display:none;flex-direction:column;overflow-y:auto;padding:12px 14px;gap:12px}
+    .panel.act{display:flex}
+    .box{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:14px}
+    .stamps{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+    .stp{width:46px;height:46px;border-radius:50%;border:1.5px dashed #3a3a44;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--m);cursor:pointer;transition:.15s}
+    .stp.on{background:var(--g);color:#000;border:none;box-shadow:0 0 12px rgba(245,184,46,.35)}
+    .priv-banner{background:var(--g2);border:1px solid #5c4618;color:var(--g);padding:10px 14px;border-radius:12px;text-align:center;font-size:12px;font-weight:700;line-height:1.4}
+    .msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:8px;min-height:140px}
+    .msg{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-break:break-word}
+    .msg.me{align-self:flex-end;background:var(--g);color:#000;border-bottom-right-radius:4px;font-weight:500}
+    .msg.ot{align-self:flex-start;background:var(--card);border:1px solid var(--b);color:var(--t);border-bottom-left-radius:4px}
+    .msg-t{font-size:10px;opacity:.65;margin-top:4px;text-align:right}
+    audio{max-width:215px;height:34px;margin-top:4px}
+    .bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-top:1px solid var(--b);flex-shrink:0}
+    .mic{width:42px;height:42px;border-radius:50%;border:1px solid var(--g);background:#181611;color:var(--g);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+    .mic.rec{background:var(--rd);border-color:var(--rd);color:#fff;animation:pulse 1s infinite}
+    #inp{flex:1;background:var(--card);border:1px solid var(--b);color:var(--t);padding:11px 15px;border-radius:999px;font-size:14px;outline:none}
+    .snd{width:42px;height:42px;border-radius:50%;border:none;background:var(--g);color:#000;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+    .in{width:100%;background:var(--bg);border:1px solid var(--b);color:var(--t);padding:10px 12px;border-radius:10px;font-size:13px;outline:none}
+    .btn{background:var(--g);color:#000;border:none;padding:10px 14px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;text-align:center}
+    .cust-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+    .cust-chip{background:var(--card);border:1px solid var(--b);color:var(--t);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+    .cust-chip.act{background:var(--g);color:#000;border-color:var(--g)}
+    .story-card{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden}
+    .story-card img{width:100%;max-height:280px;object-fit:cover;display:block}
+    .hide{display:none!important}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+    .mcard{background:var(--card);border:1px solid var(--g);border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:12px}
+    .qr-frame{background:#ffffff;color:#000000;padding:18px;border-radius:14px;border:4px solid var(--g);margin:0 auto;display:inline-block}
+    #qrBox{padding:16px;background:#ffffff;display:flex;justify-content:center;align-items:center}
+    video{width:100%;border-radius:12px;background:#000;max-height:210px;object-fit:cover}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  </style>
+</head>
+<body>  <div class="hd">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="av" onclick="editName()"><span id="avTxt">SL</span></div>
+      <div>
+        <div id="bizTitle" style="color:var(--t);font-weight:900;font-size:15px;line-height:1.1">SAMLOCO<br>VIP</div>
+        <div style="font-size:11px;color:var(--m);margin-top:2px;display:flex;align-items:center;gap:5px">
+          <span id="dot" style="width:7px;height:7px;border-radius:50%;background:var(--g);display:inline-block"></span>
+          <span id="stTxt">Connecting...</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="pill" onclick="startCall(false)">📞 Voice</button>
+      <button class="pill vid" onclick="startCall(true)">📹 Video</button>
+    </div>
+  </div>
+
+  <div class="rb">
+    <span id="rLbl">Customer</span>
+    <span class="rm" id="rmTag" onclick="changeShop()">Shop: MOSCOW</span>
+    <div style="display:flex;gap:10px">
+      <span style="color:var(--g);cursor:pointer;text-decoration:underline" onclick="openQR()">QR</span>
+      <span id="roleToggle" style="color:var(--m);cursor:pointer;text-decoration:underline" onclick="toggleRole()">Owner</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab act" id="t-chat" onclick="swTab('chat')">✦ Chat</div>
+    <div class="tab" id="t-story" onclick="swTab('story')">📸 Story</div>
+    <div class="tab" id="t-shop" onclick="swTab('shop')">🛍️ Shop</div>
+    <div class="tab" id="t-book" onclick="swTab('book')">📅 Book</div>
+  </div>
+
+  <div class="panel act" id="p-chat">
+    <div id="ownerThreadBar" class="hide">
+      <div style="font-size:11px;color:var(--g);font-weight:800;margin-bottom:6px">PRIVATE GUEST THREADS:</div>
+      <div class="cust-strip" id="custList"></div>
+    </div>
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--g);font-weight:800;font-size:12px;letter-spacing:.5px">✦ VIP LOYALTY PASS</span>
+        <span id="stCnt" style="color:var(--m);font-size:12px;font-weight:700">0 / 5 Stamps</span>
+      </div>
+      <div class="stamps" id="stRow"></div>
+    </div>
+    <div class="priv-banner" id="privBanner">🔒 1-to-1 Private Chat with Business Owner.</div>
+    <div class="msgs" id="msgList"></div>
+  </div>
+
+  <div class="panel" id="p-story">
+    <div class="box hide" id="storyComposer" style="display:flex;flex-direction:column;gap:8px">
+      <div style="color:var(--g);font-weight:800;font-size:12px">POST NEW SALON STORY</div>
+      <input class="in" id="storyCaption" placeholder="Write update or special offer...">
+      <input type="file" id="storyFile" accept="image/*" style="font-size:12px;color:var(--m)">
+      <button class="btn" onclick="postStory()">Publish Story</button>
+    </div>
+    <div id="storyFeed" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+
+  <div class="panel" id="p-shop">
+    <div class="box" style="display:flex;flex-direction:column;gap:10px">
+      <h3 style="color:var(--g);font-size:15px">SAMLOCO VIP Store</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--b);padding-top:10px">
+        <div><div style="font-weight:700;font-size:14px">VIP Beard & Hair Elixir</div><div style="font-size:12px;color:var(--m)">In-salon pickup</div></div>
+        <button class="btn" onclick="quickOrder('VIP Beard & Hair Elixir')">Order</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--b);padding-top:10px">
+        <div><div style="font-weight:700;font-size:14px">Matte Clay Styling Pomade</div><div style="font-size:12px;color:var(--m)">Strong hold finish</div></div>
+        <button class="btn" onclick="quickOrder('Matte Clay Styling Pomade')">Order</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-book">
+    <div class="box" style="display:flex;flex-direction:column;gap:10px">
+      <h3 style="color:var(--g);font-size:15px">Book VIP Appointment</h3>
+      <input class="in" id="bName" placeholder="Your Name">
+      <select class="in" id="bService">
+        <option>VIP Haircut & Styling</option>
+        <option>Royal Beard Sculpt & Hot Towel</option>
+        <option>Full VIP Executive Package</option>
+      </select>
+      <input class="in" id="bTime" placeholder="Preferred Day & Time (e.g. Today 18:00)">
+      <button class="btn" onclick="sendBooking()">Send Private Booking Request</button>
+    </div>
+  </div>
+
+  <div class="bar" id="chatBar">
+    <button class="mic" id="micBtn" onclick="toggleRecord()">🎤</button>
+    <input id="inp" placeholder="Message SAMLOCO VIP..." autocomplete="off">
+    <button class="snd" onclick="sendText()">➤</button>
+  </div>
+
+  <div class="modal hide" id="qrModal">
+    <div class="mcard">
+      <h3 style="color:var(--g)">SAMLOCO VIP Stand QR</h3>
+      <p style="font-size:12px;color:var(--m)">ECC=M • 16px Quiet Zone • Fast Android Scan</p>
+      <div class="qr-frame">
+        <div style="font-weight:900;font-size:16px;margin-bottom:4px">SAMLOCO VIP</div>
+        <div id="qrBox"></div>
+        <div style="font-size:11px;font-weight:700;margin-top:6px">SCAN FOR PRIVATE 1-ON-1 CHAT</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn" onclick="downloadQR()">Download PNG</button>
+        <button class="btn" style="background:var(--b);color:var(--t)" onclick="closeModal('qrModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hide" id="callModal">
+    <div class="mcard">
+      <h3 id="callTitle" style="color:var(--g)">Calling...</h3>
+      <video id="remoteVid" autoplay playsinline></video>
+      <video id="localVid" autoplay playsinline muted style="max-height:100px"></video>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn hide" id="ansBtn" style="background:var(--gr)" onclick="acceptCall()">Answer</button>
+        <button class="btn" style="background:var(--rd);color:#fff" onclick="endCall()">End Call</button>
+      </div>
+    </div>
+  </div>  <script>
+    let SHOP = localStorage.getItem("sl_shop") || "MOSCOW";
+    let isOwner = new URLSearchParams(location.search).get("mode") === "owner";
+    let CID = localStorage.getItem("sl_cid");
+    if (!CID) {
+      CID = "guest_" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      localStorage.setItem("sl_cid", CID);
+    }
+    let guestName = localStorage.getItem("sl_name") || ("Guest " + CID.slice(-4));
+    let activeCust = isOwner ? null : CID;
+    let threads = JSON.parse(localStorage.getItem("sl_threads_" + SHOP) || "{}");
+    let stories = JSON.parse(localStorage.getItem("sl_stories_" + SHOP) || "[]");
+    let client = null;
+
+    const brokers = ["wss://broker.emqx.io:8084/mqtt", "wss://https://hivemq.com"];
+    let brokerIdx = 0;
+
+    function connectBroker() {
+      setStatus("Connecting...", false);
+      client = mqtt.connect(brokers[brokerIdx], {
+        clientId: "sl_" + CID + "_" + Math.random().toString(16).slice(2, 6),
+        clean: true,
+        connectTimeout: 8000,
+        reconnectPeriod: 3000
+      });
+      client.on("connect", () => {
+        setStatus("Live Connected", true);
+        subscribeTopics();
+        if (!isOwner) announcePresence();
+      });
+      client.on("error", () => { brokerIdx = (brokerIdx + 1) % brokers.length; });
+      client.on("offline", () => setStatus("Reconnecting...", false));
+      client.on("message", (topic, payload) => {
+        try { handleIncoming(topic, JSON.parse(payload.toString())); } catch (e) {}
+      });
+    }
+
+    function setStatus(txt, ok) {
+      document.getElementById("stTxt").textContent = txt;
+      document.getElementById("dot").style.background = ok ? "var(--gr)" : "var(--g)";
+    }
+
+    function baseTopic() { return "samloco/vip/" + SHOP.toLowerCase(); }
+
+    function subscribeTopics() {
+      if (!client) return;
+      client.subscribe(baseTopic() + "/stories");
+      if (isOwner) {
+        client.subscribe(baseTopic() + "/private/#");
+        client.subscribe(baseTopic() + "/presence");
+      } else {
+        client.subscribe(baseTopic() + "/private/" + CID + "/#");
+      }
+    }
+
+    function announcePresence() {
+      if (client && client.connected) {
+        client.publish(baseTopic() + "/presence", JSON.stringify({ cid: CID, name: guestName, ts: Date.now() }));
+      }
+    }
+
+    function ensureThread(cid, name) {
+      if (!threads[cid]) threads[cid] = { name: name || ("Guest " + cid.slice(-4)), stamps: 0, msgs: [] };
+      if (name) threads[cid].name = name;
+    }
+
+    function saveThreads() { localStorage.setItem("sl_threads_" + SHOP, JSON.stringify(threads)); }
+
+    function handleIncoming(topic, data) {
+      if (topic.endsWith("/stories")) {
+        if (!stories.some(s => s.id === data.id)) {
+          stories.unshift(data);
+          localStorage.setItem("sl_stories_" + SHOP, JSON.stringify(stories.slice(0, 20)));
+          renderStories();
+        }
+        return;
+      }
+      if (topic.endsWith("/presence") && isOwner) {
+        ensureThread(data.cid, data.name);
+        if (!activeCust) activeCust = data.cid;
+        saveThreads();
+        renderOwnerChips();
+        renderChat();
+        return;
+      }
+      const parts = topic.split("/");
+      const idx = parts.indexOf("private");
+      if (idx === -1) return;
+      const msgCid = parts[idx + 1];
+      const channel = parts[idx + 2];
+      if (!isOwner && msgCid !== CID) return;
+      ensureThread(msgCid, data.senderName);
+
+      if (channel === "chat") {
+        if (!threads[msgCid].msgs.some(m => m.id === data.id)) {
+          threads[msgCid].msgs.push(data);
+          saveThreads();
+          if (isOwner) {
+            if (!activeCust) activeCust = msgCid;
+            renderOwnerChips();
+          }
+          if (activeCust === msgCid) renderChat();
+        }
+      } else if (channel === "stamps") {
+        threads[msgCid].stamps = data.stamps;
+        saveThreads();
+        if (activeCust === msgCid) renderStamps();
+      } else if (channel === "rtc") {
+        handleRtcSignal(msgCid, data);
+      }
+    }
+
+    function updateRoleUI() {
+      document.getElementById("rmTag").textContent = "Shop: " + SHOP;
+      document.getElementById("rLbl").textContent = isOwner ? "Shop Owner" : guestName;
+      document.getElementById("roleToggle").textContent = isOwner ? "Exit Owner" : "Owner";
+      document.getElementById("ownerThreadBar").classList.toggle("hide", !isOwner);
+      document.getElementById("storyComposer").classList.toggle("hide", !isOwner);
+      document.getElementById("privBanner").textContent = isOwner
+        ? (activeCust ? "Private Thread: " + (threads[activeCust]?.name || activeCust) : "Waiting for a customer scan...")
+        : "🔒 1-to-1 Private Chat with Business Owner.";
+      if (!isOwner) activeCust = CID;
+      ensureThread(activeCust || CID, guestName);
+      renderOwnerChips();
+      renderChat();
+      renderStories();
+    }
+
+    function toggleRole() {
+      if (!isOwner) {
+        const pin = prompt("Enter Shop Owner PIN (default: 7777):");
+        if (pin !== "7777") return alert("Incorrect PIN");
+        isOwner = true;
+      } else {
+        isOwner = false;
+        activeCust = CID;
+      }
+      if (client && client.connected) subscribeTopics();
+      updateRoleUI();
+    }
+
+    function editName() {
+      if (isOwner) return;
+      const n = prompt("Your Name for VIP Concierge:", guestName);
+      if (n && n.trim()) {
+        guestName = n.trim();
+        localStorage.setItem("sl_name", guestName);
+        announcePresence();
+        updateRoleUI();
+      }
+    }
+
+    function changeShop() {
+      const s = prompt("Enter Shop Room Name:", SHOP);
+      if (s && s.trim()) {
+        SHOP = s.trim().toUpperCase();
+        localStorage.setItem("sl_shop", SHOP);
+        threads = JSON.parse(localStorage.getItem("sl_threads_" + SHOP) || "{}");
+        stories = JSON.parse(localStorage.getItem("sl_stories_" + SHOP) || "[]");
+        if (client && client.connected) subscribeTopics();
+        updateRoleUI();
+      }
+    }
+
+    function swTab(tab) {
+      ["chat", "story", "shop", "book"].forEach(t => {
+        document.getElementById("t-" + t).classList.toggle("act", t === tab);
+        document.getElementById("p-" + t).classList.toggle("act", t === tab);
+      });
+      document.getElementById("chatBar").classList.toggle("hide", tab !== "chat");
+    }
+
+    function renderOwnerChips() {
+      if (!isOwner) return;
+      const box = document.getElementById("custList");
+      box.innerHTML = "";
+      const keys = Object.keys(threads);
+      if (keys.length === 0) {
+        box.innerHTML = `<span style="font-size:12px;color:var(--m)">No guests connected yet</span>`;
+        return;
+      }
+      keys.forEach(cid => {
+        const chip = document.createElement("div");
+        chip.className = "cust-chip" + (cid === activeCust ? " act" : "");
+        chip.textContent = threads[cid].name || cid;
+        chip.onclick = () => { activeCust = cid; updateRoleUI(); };
+        box.appendChild(chip);
+      });
+    }
+
+    function renderStamps() {
+      const row = document.getElementById("stRow");
+      const target = activeCust || CID;
+      ensureThread(target);
+      const count = threads[target].stamps || 0;
+      document.getElementById("stCnt").textContent = count + " / 5 Stamps";
+      row.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const d = document.createElement("div");
+        d.className = "stp" + (i <= count ? " on" : "");
+        d.textContent = i === 5 ? "🎁" : i;
+        d.onclick = () => {
+          if (!isOwner) return;
+          threads[target].stamps = (count === i) ? i - 1 : i;
+          saveThreads();
+          renderStamps();
+          if (client && client.connected) {
+            client.publish(baseTopic() + "/private/" + target + "/stamps", JSON.stringify({ stamps: threads[target].stamps }));
+          }
+        };
+        row.appendChild(d);
+      }
+    }
+
+    function renderChat() {
+      renderStamps();
+      const list = document.getElementById("msgList");
+      list.innerHTML = "";
+      const target = activeCust || CID;
+      if (!target || !threads[target]) return;
+      threads[target].msgs.forEach(m => {
+        const mine = (isOwner && m.from === "owner") || (!isOwner && m.from === "customer");
+        const div = document.createElement("div");
+        div.className = "msg " + (mine ? "me" : "ot");
+        const time = new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        if (m.type === "audio") {
+          div.innerHTML = `<div>🎤 Voice Note</div><audio controls playsinline src="${m.audio}"></audio><div class="msg-t">${time}</div>`;
+        } else {
+          div.innerHTML = `<div>${esc(m.text)}</div><div class="msg-t">${time}</div>`;
+        }
+        list.appendChild(div);
+      });
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function publishMessage(payload) {
+      const target = isOwner ? activeCust : CID;
+      if (!target) return alert("Select a customer thread first.");
+      ensureThread(target, guestName);
+      threads[target].msgs.push(payload);
+      saveThreads();
+      renderChat();
+      if (client && client.connected) {
+        client.publish(baseTopic() + "/private/" + target + "/chat", JSON.stringify(payload));
+      }
+    }
+
+    function sendText() {
+      const inp = document.getElementById("inp");
+      const text = inp.value.trim();
+      if (!text) return;
+      publishMessage({
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        from: isOwner ? "owner" : "customer",
+        senderName: isOwner ? "Shop Owner" : guestName,
+        type: "text",
+        text,
+        ts: Date.now()
+      });
+      inp.value = "";
+    }
+
+    document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") sendText(); });
+
+    function quickOrder(item) {
+      swTab("chat");
+      document.getElementById("inp").value = "🛍️ Order Request: " + item;
+      sendText();
+    }
+
+    function sendBooking() {
+      const name = document.getElementById("bName").value.trim() || guestName;
+      const srv = document.getElementById("bService").value;
+      const tm = document.getElementById("bTime").value.trim() || "Next Available";
+      swTab("chat");
+      document.getElementById("inp").value = `📅 Booking: ${srv} — ${name} (${tm})`;
+      sendText();
+    }
+
+    function postStory() {
+      const cap = document.getElementById("storyCaption").value.trim();
+      const file = document.getElementById("storyFile").files[0];
+      if (!cap && !file) return;
+      const finish = (imgData) => {
+        const story = { id: "st_" + Date.now(), caption: cap, img: imgData, ts: Date.now() };
+        stories.unshift(story);
+        localStorage.setItem("sl_stories_" + SHOP, JSON.stringify(stories.slice(0, 20)));
+        renderStories();
+        if (client && client.connected) {
+          client.publish(baseTopic() + "/stories", JSON.stringify(story), { retain: true });
+        }
+        document.getElementById("storyCaption").value = "";
+        document.getElementById("storyFile").value = "";
+      };
+      if (file) {
+        const r = new FileReader();
+        r.onload = () => finish(r.result);
+        r.readAsDataURL(file);
+      } else {
+        finish(null);
+      }
+    }
+
+    function renderStories() {
+      const feed = document.getElementById("storyFeed");
+      feed.innerHTML = "";
+      if (stories.length === 0) {
+        feed.innerHTML = `<div class="box" style="text-align:center;color:var(--m);font-size:13px">No salon stories posted yet.</div>`;
+        return;
+      }
+      stories.forEach(s => {
+        const card = document.createElement("div");
+        card.className = "story-card";
+        card.innerHTML = `${s.img ? `<img src="${s.img}">` : ""}<div style="padding:12px"><div style="font-size:14px">${esc(s.caption || "")}</div><div style="font-size:11px;color:var(--m);margin-top:4px">${new Date(s.ts).toLocaleString()}</div></div>`;
+        feed.appendChild(card);
+      });
+    }
+
+    let recorder = null, chunks = [], recording = false;
+
+    function pickAudioMime() {
+      const list = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+      for (const m of list) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+      }
+      return "";
+    }
+
+    async function toggleRecord() {
+      const btn = document.getElementById("micBtn");
+      if (!recording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mime = pickAudioMime();
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          chunks = [];
+          recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: recorder.mimeType || mime || "audio/mp4" });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              publishMessage({
+                id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                from: isOwner ? "owner" : "customer",
+                senderName: isOwner ? "Shop Owner" : guestName,
+                type: "audio",
+                audio: reader.result,
+                ts: Date.now()
+              });
+            };
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          recorder.start();
+          recording = true;
+          btn.classList.add("rec");
+          btn.textContent = "⏹";
+        } catch (err) {
+          alert("Mic permission required: " + err.message);
+        }
+      } else {
+        recorder.stop();
+        recording = false;
+        btn.classList.remove("rec");
+        btn.textContent = "🎤";
+      }
+    }
+
+    const rtcCfg = {
+      iceServers: [
+        { urls: "stun:https://google.com" },
+        { urls: "stun:https://google.com" }
+      ]
+    };
+    let pc = null, localStream = null, iceQueue = [], remoteSet = false, incomingOffer = null, callCid = null;
+
+    function sendRtc(cid, data) {
+      if (client && client.connected) {
+        client.publish(baseTopic() + "/private/" + cid + "/rtc", JSON.stringify({ ...data, sender: isOwner ? "owner" : "customer" }));
+      }
+    }
+
+    function setupPeer(cid) {
+      pc = new RTCPeerConnection(rtcCfg);
+      iceQueue = [];
+      remoteSet = false;
+      pc.onicecandidate = e => { if (e.candidate) sendRtc(cid, { kind: "ice", candidate: e.candidate.toJSON() }); };
+      pc.ontrack = e => { document.getElementById("remoteVid").srcObject = e.streams[0]; };
+    }
+
+    async function flushIce() {
+      remoteSet = true;
+      while (iceQueue.length) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(iceQueue.shift())); } catch (e) {}
+      }
+    }
+
+    async function startCall(video) {
+      const target = isOwner ? activeCust : CID;
+      if (!target) return alert("Select a customer thread first.");
+      callCid = target;
+      document.getElementById("callModal").classList.remove("hide");
+      document.getElementById("ansBtn").classList.add("hide");
+      document.getElementById("callTitle").textContent = video ? "Calling (Video)..." : "Calling (Voice)...";
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+      document.getElementById("localVid").srcObject = localStream;
+      setupPeer(target);
+      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      sendRtc(target, { kind: "offer", sdp: offer, video });
+    }
+
+    async function handleRtcSignal(cid, data) {
+      const me = isOwner ? "owner" : "customer";
+      if (data.sender === me) return;
+      if (data.kind === "offer") {
+        callCid = cid;
+        incomingOffer = data;
+        if (isOwner) { activeCust = cid; updateRoleUI(); }
+        document.getElementById("callModal").classList.remove("hide");
+        document.getElementById("ansBtn").classList.remove("hide");
+        document.getElementById("callTitle").textContent = data.video ? "Incoming Video Call..." : "Incoming Voice Call...";
+      } else if (data.kind === "answer" && pc) {
+        document.getElementById("callTitle").textContent = "Connected";
+        await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+        await flushIce();
+      } else if (data.kind === "ice" && pc) {
+        if (remoteSet) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch (e) {}
+        } else {
+          iceQueue.push(data.candidate);
+        }
+      } else if (data.kind === "hangup") {
+        cleanupCall();
+      }
+    }
+
+    async function acceptCall() {
+      if (!incomingOffer || !callCid) return;
+      document.getElementById("ansBtn").classList.add("hide");
+      document.getElementById("callTitle").textContent = "Connected";
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!incomingOffer.video });
+      document.getElementById("localVid").srcObject = localStream;
+      setupPeer(callCid);
+      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      await pc.setRemoteDescription(new RTCSessionDescription(incomingOffer.sdp));
+      await flushIce();
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      sendRtc(callCid, { kind: "answer", sdp: ans });
+    }
+
+    function endCall() {
+      if (callCid) sendRtc(callCid, { kind: "hangup" });
+      cleanupCall();
+    }
+
+    function cleanupCall() {
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+      incomingOffer = null;
+      closeModal("callModal");
+    }
+
+    function openQR() {
+      const box = document.getElementById("qrBox");
+      box.innerHTML = "";
+      const cleanUrl = location.origin + location.pathname;
+      new QRCode(box, {
+        text: cleanUrl,
+        width: 210,
+        height: 210,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      document.getElementById("qrModal").classList.remove("hide");
+    }
+
+    function downloadQR() {
+      const c = document.querySelector("#qrBox canvas");
+      if (!c) return;
+      const out = document.createElement("canvas");
+      out.width = c.width + 64;
+      out.height = c.height + 110;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.strokeStyle = "#f5b82e";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, out.width - 8, out.height - 8);
+      ctx.fillStyle = "#000000";
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("SAMLOCO VIP", out.width / 2, 34);
+      ctx.drawImage(c, 32, 48);
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText("SCAN FOR PRIVATE CONCIERGE", out.width / 2, out.height - 20);
+      const a = document.createElement("a");
+      a.download = "SAMLOCO-VIP-QR.png";
+      a.href = out.toDataURL("image/png");
+      a.click();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add("hide"); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+    updateRoleUI();
+    connectBroker();
+  </script>
+</body>
+</html>
