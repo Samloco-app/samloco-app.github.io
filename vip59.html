@@ -157,6 +157,7 @@ let ROOM=(q.get("shop")||localStorage.getItem("sl_rm")||"MOSCOW").toUpperCase();
 let owner=q.get("role")==="customer"?false:(q.get("role")==="owner"||localStorage.getItem("sl_is_owner")==="1");
 let MY_NAME=localStorage.getItem("sl_name")||(owner?"Shop Owner":"Guest");
 let activeCust=UID,custMap={},st=0,ws=null,pc=null,stream=null,rec=null,chunks=[],iceQ=[],pendOffer=null,seen=new Set(),delIds=new Set();
+let CUR_C=UID;
 
 const GOODS=[{n:"✂️ VIP Haircut",p:"2500 ₽"},{n:"🧔 Haircut + Beard",p:"3500 ₽"},{n:"✨ Royal Spa",p:"3000 ₽"}];
 const thId=()=>owner?activeCust:UID;
@@ -211,7 +212,7 @@ function drawCustBar(){
     return`<button onclick="pickCust('${cid}')" style="padding:5px 10px;border-radius:14px;border:1px solid var(--g);background:${act?'var(--g)':'#1c1c22'};color:${act?'#000':'#fff'};font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer">${esc(c.name||cid.slice(0,6))}${c.unread?' •':''}</button>`;
   }).join("");
 }
-function pickCust(cid){activeCust=cid;if(custMap[cid])custMap[cid].unread=false;drawCustBar();loadHist();}
+function pickCust(cid){ CUR_C=cid;activeCust=cid;if(custMap[cid])custMap[cid].unread=false;drawCustBar();loadHist();}
 
 function loadHist(){
   seen.clear();
