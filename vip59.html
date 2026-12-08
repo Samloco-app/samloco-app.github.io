@@ -1,357 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SAMLOCO VIP</title>
-<style>
-:root{--bg:#0c0c0e;--card:#16161a;--b:#2c2618;--g:#f5b82e;--t:#f4f4f6;--m:#9a9aa2}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
-body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden}
-.hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#111114;border-bottom:1px solid var(--b)}
-.av{width:40px;height:40px;border-radius:50%;background:var(--g);color:#000;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;flex-shrink:0}
-.av img{width:100%;height:100%;object-fit:cover;display:none}
-.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block;margin-right:5px}
-.dot.live{background:#22c55e;box-shadow:0 0 8px #22c55e}
-.pill{padding:6px 11px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid var(--g);cursor:pointer}
-.rb{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:#141418;border-bottom:1px solid var(--b);font-size:12px;gap:6px}
-.rm{background:#221e14;color:var(--g);border:1px solid var(--g);padding:2px 8px;border-radius:10px;font-weight:800;cursor:pointer;white-space:nowrap}
-.tabs{display:flex;background:#111114;border-bottom:1px solid var(--b)}
-.tab{flex:1;text-align:center;padding:10px 4px;font-size:12px;font-weight:700;color:var(--m);cursor:pointer}
-.tab.active{color:var(--g);border-bottom:2px solid var(--g);background:rgba(245,184,46,.12)}
-.panel{display:none;flex:1;overflow-y:auto;padding:12px;flex-direction:column;gap:10px}
-.panel.active{display:flex}
-.box{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:12px}
-.row{display:flex;justify-content:space-between;gap:8px;margin:10px 0}
-.st{width:42px;height:42px;border-radius:50%;border:1.5px dashed #554b32;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--m)}
-.st.on{background:var(--g);color:#000;border:none}
-.inbox{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.chip{padding:6px 12px;border-radius:16px;background:#1c1c22;border:1px solid #333;color:#fff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.chip.active{background:var(--g);color:#000;border-color:var(--g)}
-.msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
-.msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:14px;word-break:break-word}
-.me{align-self:flex-end;background:var(--g);color:#000;font-weight:500}
-.them{align-self:flex-start;background:#202026;border:1px solid #333}
-.sys{align-self:center;background:rgba(245,184,46,.15);color:var(--g);font-size:12px;font-weight:700;border-radius:20px;padding:6px 12px;text-align:center}
-.bar{display:flex;gap:8px;padding:10px 14px;background:#111114;border-top:1px solid var(--b);align-items:center}
-.bar input,.in,select.in{flex:1;background:#1c1c22;border:1px solid #333;border-radius:20px;padding:10px 14px;color:#fff;font-size:14px;outline:none;width:100%}
-.snd,.mic{width:40px;height:40px;border-radius:50%;border:none;font-weight:900;cursor:pointer;flex-shrink:0}
-.snd{background:var(--g);color:#000}
-.mic{background:#202026;color:var(--g);border:1px solid var(--g)}
-.mic.rec{background:#ef4444;color:#fff}
-.btn{width:100%;padding:11px;border-radius:10px;border:none;background:var(--g);color:#000;font-weight:800;cursor:pointer}
-.shop-item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px}
-.story-card{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden}
-.story-card img{width:100%;max-height:280px;object-fit:cover;display:block}
-.hide{display:none!important}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>SAMLOCO VIP</title>
+  <!-- QR Code Library with ECC=M Support -->
+  <script src="https://cloudflare.com"></script>
+  <!-- Lightweight MQTT over WebSockets (Works Live Without VPN on GitHub Pages) -->
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root{--bg:#0c0c0e;--card:#16161a;--b:#26262e;--g:#f5b82e;--g2:#3b2e12;--t:#f4f4f6;--m:#8e8e98;--gr:#22c55e;--rd:#ef4444}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:var(--bg);color:var(--t);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+    .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--b)}
+    .av{width:42px;height:42px;border-radius:50%;background:var(--g);color:#000;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex-shrink:0}
+    .av img{width:100%;height:100%;object-fit:cover}
+    .pill{border:1px solid var(--g);color:var(--t);background:#181611;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+    .pill.vid{background:var(--g);color:#000}
+    .rb{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#111114;border-bottom:1px solid var(--b);font-size:12px;font-weight:700}
+    .rm{background:var(--g2);border:1px solid var(--g);color:var(--g);padding:3px 12px;border-radius:999px;cursor:pointer}
+    .tabs{display:flex;background:var(--bg);border-bottom:1px solid var(--b)}
+    .tab{flex:1;padding:11px 4px;text-align:center;font-size:13px;font-weight:700;color:var(--m);cursor:pointer;border-bottom:2px solid transparent}
+    .tab.act{color:var(--g);border-bottom-color:var(--g)}
+    .panel{flex:1;display:none;flex-direction:column;overflow-y:auto;padding:12px 14px;gap:12px}
+    .panel.act{display:flex}
+    .box{background:var(--card);border:1px solid var(--b);border-radius:16px;padding:14px}
+    .stamps{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+    .stp{width:46px;height:46px;border-radius:50%;border:1.5px dashed #3a3a44;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:var(--m);cursor:pointer;transition:.15s}
+    .stp.on{background:var(--g);color:#000;border:none;box-shadow:0 0 12px rgba(245,184,46,.35)}
+    .priv-banner{background:var(--g2);border:1px solid #5c4618;color:var(--g);padding:10px 14px;border-radius:12px;text-align:center;font-size:12px;font-weight:700;line-height:1.4}
+    .msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-bottom:8px}
+    .msg{max-width:80%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.4;word-break:break-word}
+    .msg.me{align-self:flex-end;background:var(--g);color:#000;border-bottom-right-radius:4px;font-weight:500}
+    .msg.ot{align-self:flex-start;background:var(--card);border:1px solid var(--b);color:var(--t);border-bottom-left-radius:4px}
+    .msg-t{font-size:10px;opacity:.65;margin-top:4px;text-align:right}
+    audio{max-width:215px;height:34px;margin-top:4px}
+    .bar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg);border-top:1px solid var(--b)}
+    .mic{width:42px;height:42px;border-radius:50%;border:1px solid var(--g);background:#181611;color:var(--g);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+    .mic.rec{background:var(--rd);border-color:var(--rd);color:#fff;animation:pulse 1s infinite}
+    #inp{flex:1;background:var(--card);border:1px solid var(--b);color:var(--t);padding:11px 15px;border-radius:999px;font-size:14px;outline:none}
+    .snd{width:42px;height:42px;border-radius:50%;border:none;background:var(--g);color:#000;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+    .in{width:100%;background:var(--bg);border:1px solid var(--b);color:var(--t);padding:10px 12px;border-radius:10px;font-size:13px;outline:none}
+    .btn{background:var(--g);color:#000;border:none;padding:10px 14px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;text-align:center}
+    .cust-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+    .cust-chip{background:var(--card);border:1px solid var(--b);color:var(--t);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+    .cust-chip.act{background:var(--g);color:#000;border-color:var(--g)}
+    .story-card{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden}
+    .story-card img{width:100%;max-height:280px;object-fit:cover;display:block}
+    .hide{display:none!important}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px}
+    .mcard{background:var(--card);border:1px solid var(--g);border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center;display:flex;flex-direction:column;gap:12px}
+    .qr-frame{background:#ffffff;color:#000000;padding:18px;border-radius:14px;border:4px solid var(--g);margin:0 auto;display:inline-block}
+    #qrBox{padding:16px;background:#ffffff;display:flex;justify-content:center;align-items:center}
+    video{width:100%;border-radius:12px;background:#000;max-height:210px;object-fit:cover}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  </style>
 </head>
 <body>
-<div class="hd">
-  <div style="display:flex;align-items:center;gap:10px">
-    <label class="av"><img id="avImg"><span id="avTxt">SL</span><input type="file" accept="image/*" hidden onchange="setAv(this)"></label>
-    <div>
-      <div id="bizTitle" style="color:var(--g);font-weight:800;font-size:15px">SAMLOCO VIP</div>
-      <div style="font-size:11px;color:var(--m)"><span class="dot" id="dot"></span><span id="stTxt">Connecting...</span></div>
+
+  <!-- Header -->
+  <div class="hd">
+    <div style="display:flex;align-items:center;gap:10px">
+      <label class="av" onclick="editName()"><img id="avImg" class="hide"><span id="avTxt">SL</span></label>
+      <div>
+        <div id="bizTitle" style="color:var(--t);font-weight:900;font-size:15px;line-height:1.1">SAMLOCO<br>VIP</div>
+        <div style="font-size:11px;color:var(--m);margin-top:2px;display:flex;align-items:center;gap:5px">
+          <span id="dot" style="width:7px;height:7px;border-radius:50%;background:var(--g);display:inline-block"></span>
+          <span id="stTxt">Connecting...</span>
+        </div>
+      </div>
     </div>
-  </div>
-  <div style="display:flex;gap:6px">
-    <button class="pill" style="background:#1c1c21;color:#fff" onclick="callPeer(false)">📞 Voice</button>
-    <button class="pill" style="background:var(--g);color:#000" onclick="callPeer(true)">📹 Video</button>
-  </div>
-</div>
-
-<div class="rb">
-  <span id="rLbl">Customer</span>
-  <span class="rm" id="rmTag" onclick="changeShop()">Shop: MOSCOW</span>
-  <div style="display:flex;gap:8px">
-    <span style="color:var(--g);font-weight:800;text-decoration:underline;cursor:pointer" onclick="openQR()">QR</span>
-    <span style="color:var(--m);text-decoration:underline;cursor:pointer" onclick="flipRole()">Owner</span>
-  </div>
-</div>
-
-<div class="tabs">
-  <div class="tab active" id="t-chat" onclick="goTab('chat',this)">✦ Chat</div>
-  <div class="tab" id="t-story" onclick="goTab('story',this)">📸 Story</div>
-  <div class="tab" id="t-shop" onclick="goTab('shop',this)">🏪 Shop</div>
-  <div class="tab" id="t-book" onclick="goTab('book',this)">📅 Book</div>
-</div>
-
-<div class="panel active" id="p-chat">
-  <div id="ownerInboxBox" class="box hide" style="padding:8px 10px">
-    <div style="font-size:11px;color:var(--g);font-weight:800;margin-bottom:6px">👥 PRIVATE CUSTOMER THREADS (ONLY YOU SEE ALL)</div>
-    <div class="inbox" id="inboxList"></div>
-  </div>
-
-  <div class="box">
-    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--g)"><span id="passLbl">✦ VIP LOYALTY PASS</span><span id="cnt">0 / 5 Stamps</span></div>
-    <div class="row"><div class="st" data-i="1">1</div><div class="st" data-i="2">2</div><div class="st" data-i="3">3</div><div class="st" data-i="4">4</div><div class="st" data-i="5">🎁</div></div>
-    <div id="ownBtns" class="hide" style="display:flex;gap:8px;margin-top:8px">
-      <button class="btn" onclick="stamp(1)">+1 Stamp</button>
-      <button class="btn" style="background:#25252b;color:#fff" onclick="stamp(0)">Reset</button>
+    <div style="display:flex;gap:6px">
+      <button class="pill" onclick="startCall(false)">📞 Voice</button>
+      <button class="pill vid" onclick="startCall(true)">📹 Video</button>
     </div>
   </div>
 
-  <div class="msgs" id="msgs"><div class="msg sys">🔒 1-to-1 Private Chat with Business Owner.</div></div>
-</div>
-
-<div class="panel" id="p-story">
-  <div id="storyPostBox" class="box hide" style="display:flex;flex-direction:column;gap:8px">
-    <div style="color:var(--g);font-size:13px;font-weight:800">📸 POST SALON ACTIVITY TO STORY</div>
-    <input type="file" id="stFile" accept="image/*" style="font-size:12px;color:var(--m)">
-    <input class="in" id="stCap" placeholder="Caption (e.g. Fresh fade or promo today!)">
-    <button class="btn" onclick="postStory()">Publish to Story</button>
+  <!-- Role & Shop Bar -->
+  <div class="rb">
+    <span id="rLbl">Customer</span>
+    <span class="rm" id="rmTag" onclick="changeShop()">Shop: MOSCOW</span>
+    <div style="display:flex;gap:10px">
+      <span style="color:var(--g);cursor:pointer;text-decoration:underline" onclick="openQR()">QR</span>
+      <span id="roleToggle" style="color:var(--m);cursor:pointer;text-decoration:underline" onclick="toggleRole()">Owner</span>
+    </div>
   </div>
-  <div id="storyFeed" style="display:flex;flex-direction:column;gap:12px"></div>
-</div>
 
-<div class="panel" id="p-shop"><div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div></div>
-
-<div class="panel" id="p-book">
-  <div class="box" style="display:flex;flex-direction:column;gap:10px">
-    <h3 style="color:var(--g);font-size:14px">📅 1-CLICK VIP BOOKING</h3>
-    <input class="in" id="bName" placeholder="Your Name">
-    <select class="in" id="bSvc"><option>✂️ VIP Haircut — 2500 ₽</option><option>🧔 Haircut + Beard — 3500 ₽</option><option>✨ Royal Spa — 3000 ₽</option></select>
-    <input class="in" id="bTime" placeholder="Date & Time (e.g. Today 18:00)">
-    <button class="btn" onclick="sendBook()">Send Booking</button>
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab act" id="t-chat" onclick="swTab('chat')">✦ Chat</div>
+    <div class="tab" id="t-story" onclick="swTab('story')">📸 Story</div>
+    <div class="tab" id="t-shop" onclick="swTab('shop')">🛍️ Shop</div>
+    <div class="tab" id="t-book" onclick="swTab('book')">📅 Book</div>
   </div>
-</div>
 
-<div class="bar" id="cBar">
-  <button class="mic" id="micBtn" onclick="toggleVoice()">🎤</button>
-  <input id="inp" placeholder="Private message or 🎤..." onkeypress="if(event.key==='Enter')send()">
-  <button class="snd" onclick="send()">➤</button>
-</div>
+  <!-- CHAT PANEL -->
+  <div class="panel act" id="p-chat">
+    <!-- Owner Private Customer Thread Switcher -->
+    <div id="ownerThreadBar" class="hide">
+      <div style="font-size:11px;color:var(--g);font-weight:800;margin-bottom:6px">PRIVATE GUEST THREADS:</div>
+      <div class="cust-strip" id="custList"></div>
+    </div>
 
-<div id="qrMod" class="modal hide">
-  <div style="color:var(--g);font-weight:900;font-size:18px" id="qrTitle">PRINTABLE TABLE QR</div>
-  <div id="qrHint" style="font-size:13px;color:var(--m)"></div>
-  <div style="background:#fff;padding:18px;border-radius:14px"><img id="qrImg" width="230" height="230"></div>
-  <div id="qrUrl" style="font-size:11px;color:var(--g);word-break:break-all;max-width:300px"></div>
-  <div style="display:flex;gap:10px;width:100%;max-width:300px">
-    <button class="btn" onclick="copyQr()">Copy Link</button>
-    <button class="btn" style="background:#25252b;color:#fff" onclick="document.getElementById('qrMod').classList.add('hide')">Close</button>
+    <!-- VIP Loyalty Pass -->
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--g);font-weight:800;font-size:12px;letter-spacing:.5px">✦ VIP LOYALTY PASS</span>
+        <span id="stCnt" style="color:var(--m);font-size:12px;font-weight:700">0 / 5 Stamps</span>
+      </div>
+      <div class="stamps" id="stRow"></div>
+    </div>
+
+    <!-- 1-to-1 Privacy Notice -->
+    <div class="priv-banner" id="privNotice">
+      🔒 1-to-1 Private Chat with Business Owner.
+    </div>
+
+    <!-- Owner Quick Controls -->
+    <div id="ownBtns" class="hide" style="display:flex;gap:8px">
+      <button class="btn" style="flex:1;padding:7px" onclick="giveStamp()">+1 Stamp</button>
+      <button class="btn" style="flex:1;padding:7px;background:#26262e;color:var(--t)" onclick="clearThread()">Clear Thread</button>
+    </div>
+
+    <!-- Messages Feed -->
+    <div class="msgs" id="msgs"></div>
   </div>
-</div>
 
-<div id="ringMod" class="modal hide">
-  <div style="color:var(--g);font-weight:900;font-size:20px" id="ringTxt">📞 Incoming VIP Call...</div>
-  <div style="display:flex;gap:12px;width:100%;max-width:300px">
-    <button class="btn" style="background:#22c55e;color:#000" onclick="acceptCall()">Accept</button>
-    <button class="btn" style="background:#ef4444;color:#fff" onclick="declineCall()">Decline</button>
+  <!-- STORY PANEL -->
+  <div class="panel" id="p-story">
+    <div id="storyPostBox" class="box hide" style="display:flex;flex-direction:column;gap:8px">
+      <div style="color:var(--g);font-weight:800;font-size:13px">Post VIP Salon Story</div>
+      <input type="file" id="stFile" accept="image/*" class="in">
+      <input class="in" id="stCap" placeholder="Caption (e.g. Fresh fade available today)...">
+      <button class="btn" onclick="postStory()">Publish Story</button>
+    </div>
+    <div id="storyFeed" style="display:flex;flex-direction:column;gap:12px"></div>
   </div>
-</div>
 
-<div id="cMod" class="modal hide">
-  <div style="color:var(--g);font-weight:900;font-size:18px" id="callStatus">VIP Live Call</div>
-  <div style="display:flex;gap:10px;width:100%;max-width:400px">
-    <video id="vLoc" autoplay muted playsinline style="width:48%;border-radius:12px;border:1px solid var(--g);background:#111"></video>
-    <video id="vRem" autoplay playsinline style="width:48%;border-radius:12px;border:1px solid var(--g);background:#111"></video>
+  <!-- SHOP PANEL -->
+  <div class="panel" id="p-shop">
+    <div id="shopGrid" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
-  <button class="btn" style="background:#ef4444;color:#fff;max-width:200px" onclick="endCall(true)">End Call</button>
-  </div>
-<script>
-const q=new URLSearchParams(location.search),HOST=["ntfy","sh"].join(".");
-let UID=localStorage.getItem("sl_uid");if(!UID){UID="u_"+Math.random().toString(36).slice(2,9);localStorage.setItem("sl_uid",UID);}
-let ROOM=(q.get("shop")||localStorage.getItem("sl_rm")||"MOSCOW").toUpperCase();
-let owner=q.get("role")==="customer"?false:(q.get("role")==="owner"||localStorage.getItem("sl_is_owner")==="1");
-let MY_NAME=localStorage.getItem("sl_name")||(owner?"Shop Owner":"Guest");
-let activeCust=UID,custMap={},st=0,ws=null,pc=null,stream=null,rec=null,chunks=[],iceQ=[],pendOffer=null,seen=new Set(),delIds=new Set();
-let CUR_C=UID;
 
-const GOODS=[{n:"✂️ VIP Haircut",p:"2500 ₽"},{n:"🧔 Haircut + Beard",p:"3500 ₽"},{n:"✨ Royal Spa",p:"3000 ₽"}];
-const thId=()=>owner?activeCust:UID;
-const chatKey=()=>`sl_c_${ROOM}_${thId()}`;
-const delKey=()=>`sl_d_${ROOM}_${thId()}`;
-
-function editName(){
-  const n=prompt(owner?"Your Business / Owner Name:":"Your Name:",MY_NAME);
-  if(!n||!n.trim())return;
-  MY_NAME=n.trim().slice(0,24);
-  localStorage.setItem("sl_name",MY_NAME);
-  ui();
-}
-
-function setAv(el){
-  if(el.files&&el.files[0]){
-    const r=new FileReader();
-    r.onload=e=>{localStorage.setItem("sl_av",e.target.result);loadAv();};
-    r.readAsDataURL(el.files[0]);
-  }
-}
-function loadAv(){
-  const s=localStorage.getItem("sl_av");
-  if(s){document.getElementById("avImg").src=s;document.getElementById("avImg").style.display="block";document.getElementById("avTxt").style.display="none";}
-}
-
-function ui(){
-  localStorage.setItem("sl_rm",ROOM);
-  localStorage.setItem("sl_is_owner",owner?"1":"0");
-  history.replaceState({},"",`${location.pathname}?shop=${ROOM}&role=${owner?"owner":"customer"}`);
-  document.getElementById("rmTag").innerText="Shop: "+ROOM;
-  document.getElementById("rLbl").innerText=(owner?"Owner: ":"Customer: ")+MY_NAME;
-  document.getElementById("ownBtns").classList.toggle("hide",!owner);
-  const bar=document.getElementById("custBar");
-  if(bar)bar.classList.toggle("hide",!owner);
-  if(document.getElementById("storyPostBox"))document.getElementById("storyPostBox").classList.toggle("hide",!owner);
-  drawCustBar();
-}
-
-function flipRole(){owner=!owner;if(!owner)activeCust=UID;ui();loadHist();sys(owner?"Mode: Shop Owner (Private Threads)":"Mode: Customer");}
-function changeShop(){const r=prompt("Shop / Business Name:",ROOM);if(!r)return;ROOM=r.trim().toUpperCase().slice(0,16);custMap={};ui();loadHist();connect();}
-function sys(t){const d=document.createElement("div");d.className="msg sys";d.textContent=t;const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;}
-function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
-
-function drawCustBar(){
-  const bar=document.getElementById("custBar");if(!bar||!owner)return;
-  const ids=Object.keys(custMap);
-  if(!ids.length){bar.innerHTML='<span style="font-size:11px;color:var(--m)">Waiting for customers to scan QR...</span>';return;}
-  if(!custMap[activeCust])activeCust=ids[0];
-  bar.innerHTML=ids.map(cid=>{
-    const c=custMap[cid],act=cid===activeCust;
-    return`<button onclick="pickCust('${cid}')" style="padding:5px 10px;border-radius:14px;border:1px solid var(--g);background:${act?'var(--g)':'#1c1c22'};color:${act?'#000':'#fff'};font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer">${esc(c.name||cid.slice(0,6))}${c.unread?' •':''}</button>`;
-  }).join("");
-}
-function pickCust(cid){ CUR_C=cid;activeCust=cid;if(custMap[cid])custMap[cid].unread=false;drawCustBar();loadHist();}
-
-function loadHist(){
-  seen.clear();
-  delIds=new Set(JSON.parse(localStorage.getItem(delKey())||"[]"));
-  st=+localStorage.getItem(`sl_st_${ROOM}_${thId()}`)||0;
-  drawSt();
-  const m=document.getElementById("msgs");
-  m.innerHTML='<div class="msg sys">🔒 1-to-1 Private Thread • Voice & Calls</div>';
-  JSON.parse(localStorage.getItem(chatKey())||"[]").forEach(item=>{
-    if(delIds.has(item.id))return;
-    if(item.t==="msg")renderMsg(item.x,item.u===UID,item.id,item.nm);
-    if(item.t==="aud")renderAud(item.x,item.u===UID,item.id,item.nm);
-  });
-}
-function saveItem(item,cid){
-  const k=`sl_c_${ROOM}_${cid||thId()}`;
-  const list=JSON.parse(localStorage.getItem(k)||"[]");
-  if(!list.some(x=>x.id===item.id)){list.push(item);localStorage.setItem(k,JSON.stringify(list.slice(-100)));}
-}
-function delMsg(id,broadcast){
-  delIds.add(id);localStorage.setItem(delKey(),JSON.stringify([...delIds].slice(-200)));
-  const list=JSON.parse(localStorage.getItem(chatKey())||"[]").filter(x=>x.id!==id);
-  localStorage.setItem(chatKey(),JSON.stringify(list));
-  const el=document.getElementById("m-"+id);if(el)el.remove();
-  if(broadcast)pub({t:"del",target:id,cid:thId()});
-}
-
-function renderMsg(t,me,id,nm){
-  if(id&&(seen.has(id)||delIds.has(id)))return;if(id)seen.add(id);
-  const d=document.createElement("div");d.id="m-"+id;d.className="msg "+(me?"me":"them");
-  const tag=!me&&nm?`<div style="font-size:10px;color:var(--g);font-weight:800;margin-bottom:2px">${esc(nm)}</div>`:"";
-  d.innerHTML=tag+esc(t)+`<span style="margin-left:8px;font-weight:900;opacity:.7;cursor:pointer" onclick="delMsg('${id}',true)">✕</span>`;
-  const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;
-}
-function renderAud(src,me,id,nm){
-  if(id&&(seen.has(id)||delIds.has(id)))return;if(id)seen.add(id);
-  const d=document.createElement("div");d.id="m-"+id;d.className="msg "+(me?"me":"them");
-  const tag=!me&&nm?`<div style="font-size:10px;color:var(--g);font-weight:800;margin-bottom:2px">${esc(nm)}</div>`:"";
-  d.innerHTML=tag+`🎤 Voice <span style="margin-left:8px;font-weight:900;opacity:.7;cursor:pointer" onclick="delMsg('${id}',true)">✕</span><br><audio controls playsinline src="${src}" style="width:210px;height:36px;margin-top:4px"></audio>`;
-  const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;
-}
-function addMsg(t,me,id,sender,nm,cid){
-  saveItem({t:"msg",x:t,id,u:sender,nm},cid);
-  if((cid||thId())===thId())renderMsg(t,me,id,nm);
-}
-function addAud(src,me,id,sender,nm,cid){
-  saveItem({t:"aud",x:src,id,u:sender,nm},cid);
-  if((cid||thId())===thId())renderAud(src,me,id,nm);
-}
-
-function postStory(inp){
-  if(!inp.files||!inp.files[0])return;
-  const r=new FileReader();
-  r.onload=e=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement("canvas"),w=Math.min(600,img.width),h=img.height*(w/img.width);
-      c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
-      const data=c.toDataURL("image/jpeg",0.72);
-      const id=Math.random().toString(36).slice(2,9);
-      const cap=prompt("Activity caption (optional):")||"✨ Shop Activity Update";
-      pub({t:"story",img:data,cap,nm:MY_NAME,id});
-      renderStory({img:data,cap,nm:MY_NAME,id});
-    };
-    img.src=e.target.result;
-  };
-  r.readAsDataURL(inp.files[0]);
-}
-function renderStory(s){
-  const box=document.getElementById("storyFeed");if(!box||document.getElementById("st-"+s.id))return;
-  const d=document.createElement("div");d.id="st-"+s.id;d.className="box";
-  d.innerHTML=`<div style="font-size:11px;color:var(--g);font-weight:800;margin-bottom:6px">📸 ${esc(s.nm||ROOM)} • Activity</div><img src="${s.img}" style="width:100%;border-radius:10px;max-height:260px;object-fit:cover"><div style="font-size:13px;margin-top:6px">${esc(s.cap||"")}</div>`;
-  box.prepend(d);
-}
-
-function connect(){
-  if(ws)try{ws.close();}catch(e){}
-  ws=new WebSocket("wss://"+HOST+"/samloco-vip-"+ROOM.toLowerCase()+"/ws?since=12h");
-  ws.onopen=()=>{document.getElementById("dot").classList.add("live");document.getElementById("stTxt").innerText="Live Connected";};
-  ws.onclose=()=>{document.getElementById("dot").classList.remove("live");document.getElementById("stTxt").innerText="Reconnecting...";setTimeout(connect,2500);};
-  ws.onmessage=e=>{
-    try{
-      const env=JSON.parse(e.data);if(env.event!=="message")return;
-      const d=JSON.parse(env.message);
-      if(d.t==="story"){renderStory(d);return;}
-      const cid=d.cid||d.u;
-      if(owner&&cid&&cid!==UID){
-        if(!custMap[cid])custMap[cid]={name:d.nm||"Customer",unread:false};
-        if(d.nm)custMap[cid].name=d.nm;
-        if(cid!==activeCust&&d.u!==UID)custMap[cid].unread=true;
-        drawCustBar();
-      }
-      if(!owner&&cid!==UID)return;
-      if(d.t==="del"){if(cid===thId())delMsg(d.target,false);return;}
-      if(d.t==="msg"){addMsg(d.x,d.u===UID,d.id,d.u,d.nm,cid);return;}
-      if(d.t==="aud"){addAud(d.x,d.u===UID,d.id,d.u,d.nm,cid);return;}
-      if(d.u===UID)return;
-      if(d.t==="st"){st=d.c;localStorage.setItem(`sl_st_${ROOM}_${cid}`,st);if(cid===thId()){drawSt();sys("Stamps: "+st+"/5");}}
-      if(d.t==="sig")handleSig(d,cid);
-    }catch(err){}
-  };
-}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(!ws||ws.readyState!==1))connect();});
-
-function pub(obj){
-  obj.u=UID;obj.nm=MY_NAME;obj.cid=obj.cid||thId();
-  obj.id=obj.id||Math.random().toString(36).slice(2,9);
-    obj.to=owner?CUR_C:"owner";
-  fetch("https://"+HOST+"/samloco-vip-"+ROOM.toLowerCase(),{method:"POST",body:JSON.stringify(obj)}).catch(()=>{});
-}
-function send(){const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;const id=Math.random().toString(36).slice(2,9);const th=owner?CUR_C:UID;addMsg(t,true,id,UID,th);pub({t:"msg",x:t,id});i.value="";}
-function stamp(n){st=n===0?0:Math.min(5,st+n);localStorage.setItem("sl_st_"+ROOM+"_"+CUR_C,st);drawSt();pub({t:"st",c:st});sys("Stamped ("+st+"/5)");}
-function drawSt(){document.getElementById("cnt").innerText=st+" / 5 Stamps";document.querySelectorAll(".st").forEach(e=>e.classList.toggle("on",+e.dataset.i<=st));}
-function qrLink(){return`${location.origin}${location.pathname}?shop=${ROOM}&role=customer&tab=shop`;}
-function openQR(){
-  const u=qrLink();
-  document.getElementById("qrHint").innerText="Every scan opens "+ROOM+" in a 100% private Customer chat";
-  document.getElementById("qrUrl").innerText=u;
-  const qh=["api","qrserver","com"].join("."),qp=["","v1","create-qr-code",""].join("/");
-  document.getElementById("qrImg").src="https://"+qh+qp+"?size=230x230&margin=16&ecc=M&data="+encodeURIComponent(u);
-  document.getElementById("qrMod").classList.remove("hide");
-}
-function copyQr(){navigator.clipboard.writeText(qrLink()).then(()=>alert("Copied!"));}
-function goTab(n,el){document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));el.classList.add("active");document.getElementById("p-"+n).classList.add("active");document.getElementById("cBar").classList.toggle("hide",n!=="chat");}
-function renderShop(){document.getElementById("shopList").innerHTML=GOODS.map(g=>`<div class="shop-item"><div><div style="font-weight:800">${g.n}</div><div style="color:var(--g);font-weight:900">${g.p}</div></div><button class="btn" style="width:auto;padding:7px 14px" onclick="buy('${g.n}','${g.p}')">Order</button></div>`).join("");}
-function buy(n,p){const t=`🛍️ ORDER: ${n} (${p})`,id=Math.random().toString(36).slice(2,9),th=owner?CUR_C:UID;addMsg(t,true,id,UID,th);pub({t:"msg",x:t,id});goTab("chat",document.getElementById("t-chat"));}
-function sendBook(){const t=`📅 BOOKING: ${document.getElementById("bName").value||"Guest"} | ${document.getElementById("bSvc").value} | ${document.getElementById("bTime").value||"ASAP"}`,id=Math.random().toString(36).slice(2,9),th=owner?CUR_C:UID;addMsg(t,true,id,UID,th);pub({t:"msg",x:t,id});goTab("chat",document.getElementById("t-chat"));}
-async function toggleVoice(){const b=document.getElementById("micBtn");if(!rec||rec.state==="inactive"){try{stream=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(stream);chunks=[];rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};rec.onstop=()=>{const mime=rec.mimeType||"audio/mp4";const r=new FileReader();r.onloadend=()=>{const id=Math.random().toString(36).slice(2,9),th=owner?CUR_C:UID;addAud(r.result,true,id,UID,th);pub({t:"aud",x:r.result,id});};r.readAsDataURL(new Blob(chunks,{type:mime}));stream.getTracks().forEach(t=>t.stop());};rec.start();b.classList.add("rec");}catch(e){alert("Allow Microphone access in browser settings");}}else{rec.stop();b.classList.remove("rec");}}
-const ICE_CFG={iceServers:[{urls:"stun:"+["stun","l","google","com"].join(".")+":19302"},{urls:"stun:"+["stun1","l","google","com"].join(".")+":19302"}]};
-
-let iceQ=[];
-async function callPeer(vid){try{document.getElementById("cMod").classList.remove("hide");stream=await navigator.mediaDevices.getUserMedia({audio:true,video:vid});document.getElementById("vLoc").srcObject=stream;iceQ=[];pc=new RTCPeerConnection(ICE_CFG);stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>document.getElementById("vRem").srcObject=e.streams[0];pc.onicecandidate=e=>{if(e.candidate)pub({t:"sig",ice:e.candidate});};const off=await pc.createOffer();await pc.setLocalDescription(off);pub({t:"sig",sdp:off,vid});}catch(e){endCall();alert("Allow Camera/Mic access for calls");}}
-async function acceptCall(){document.getElementById("ringMod").classList.add("hide");if(!pendSig)return;const d=pendSig;pendSig=null;try{document.getElementById("cMod").classList.remove("hide");stream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!d.vid});document.getElementById("vLoc").srcObject=stream;iceQ=[];pc=new RTCPeerConnection(ICE_CFG);stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>document.getElementById("vRem").srcObject=e.streams[0];pc.onicecandidate=e=>{if(e.candidate)pub({t:"sig",ice:e.candidate});};await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));while(iceQ.length)await pc.addIceCandidate(new RTCIceCandidate(iceQ.shift()));const ans=await pc.createAnswer();await pc.setLocalDescription(ans);pub({t:"sig",sdp:ans});}catch(e){endCall();}}
-function rejectCall(){document.getElementById("ringMod").classList.add("hide");pendSig=null;pub({t:"end"});}
-async function handleSig(d){if(d.sdp&&d.sdp.type==="offer"){pendSig=d;document.getElementById("ringTxt").innerText=(d.nm||"VIP User")+(d.vid?" 📹 Video Call...":" 📞 Voice Call...");document.getElementById("ringMod").classList.remove("hide");}else if(d.sdp&&d.sdp.type==="answer"&&pc){await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));while(iceQ.length)await pc.addIceCandidate(new RTCIceCandidate(iceQ.shift()));}else if(d.ice){if(pc&&pc.remoteDescription)await pc.addIceCandidate(new RTCIceCandidate(d.ice));else iceQ.push(d.ice);}}
-function endCall(sendSig=true){if(sendSig)pub({t:"end"});if(pc){pc.close();pc=null;}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}document.getElementById("cMod").classList.add("hide");document.getElementById("ringMod").classList.add("hide");}
-loadAv();ui();drawSt();renderShop();loadHist();connect();
-if(q.get("tab")==="shop")goTab("shop",document.getElementById("t-shop"));
-</script>
-</body>
-</html>
-
+  <!-- BOOK PANEL -->
+  <div class="panel" id="p-book">
+    <div class="box" style="display:flex;flex-direction:column;gap:10px">
+      <h3 style="color:var(--g);font-size:15px">📅 VIP Appointment</h3>
+      <input class="in" id="bName" placeholder="Your Name">
+      <select class="in" id="bSvc"></select>
+      <input class="in" id="bTime" type="datetime-local">
