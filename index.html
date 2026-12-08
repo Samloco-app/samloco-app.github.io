@@ -16,7 +16,7 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
 .rb{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:#141418;border-bottom:1px solid var(--b);font-size:12px}
 .rm{background:#221e14;color:var(--g);border:1px solid var(--g);padding:2px 8px;border-radius:10px;font-weight:800;cursor:pointer}
 .tabs{display:flex;background:#111114;border-bottom:1px solid var(--b)}
-.tab{flex:1;text-align:center;padding:10px;font-size:13px;font-weight:700;color:var(--m);cursor:pointer}
+.tab{flex:1;text-align:center;padding:10px 4px;font-size:12px;font-weight:700;color:var(--m);cursor:pointer}
 .tab.active{color:var(--g);border-bottom:2px solid var(--g);background:rgba(245,184,46,.12)}
 .panel{display:none;flex:1;overflow-y:auto;padding:12px;flex-direction:column;gap:10px}
 .panel.active{display:flex}
@@ -37,8 +37,13 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
 .mic.rec{background:#ef4444;color:#fff}
 .btn{width:100%;padding:11px;border-radius:10px;border:none;background:var(--g);color:#000;font-weight:800;cursor:pointer}
 .shop-item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--b);border-radius:12px;padding:12px}
+.cstrip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.cchip{background:#1c1c22;border:1px solid #333;color:#fff;padding:5px 11px;border-radius:16px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.cchip.act{background:var(--g);color:#000;border-color:var(--g)}
+.scard{background:var(--card);border:1px solid var(--b);border-radius:14px;overflow:hidden}
+.scard img{width:100%;max-height:260px;object-fit:cover;display:block}
 .hide{display:none!important}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
 </style>
 </head>
 <body>
@@ -56,16 +61,22 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
   <span id="rLbl">Mode: Customer</span>
   <span class="rm" id="rmTag" onclick="changeShop()">Shop: MOSCOW</span>
   <div style="display:flex;gap:8px">
+    <span style="color:var(--g);font-weight:800;text-decoration:underline;cursor:pointer" onclick="wingman()">Wingman</span>
     <span style="color:var(--g);font-weight:800;text-decoration:underline;cursor:pointer" onclick="openQR()">Show QR</span>
     <span style="color:var(--m);text-decoration:underline;cursor:pointer" onclick="flipRole()">Role</span>
   </div>
 </div>
 <div class="tabs">
   <div class="tab active" id="t-chat" onclick="goTab('chat',this)">✦ Private Chat</div>
+  <div class="tab" id="t-story" onclick="goTab('story',this)">📸 Story</div>
   <div class="tab" id="t-shop" onclick="goTab('shop',this)">🏪 Shop</div>
   <div class="tab" id="t-book" onclick="goTab('book',this)">📅 Book</div>
 </div>
 <div class="panel active" id="p-chat">
+  <div id="ownBar" class="hide" style="display:flex;flex-direction:column;gap:6px">
+    <div style="font-size:11px;font-weight:800;color:var(--g)">PRIVATE CUSTOMER THREADS:</div>
+    <div class="cstrip" id="custList"></div>
+  </div>
   <div class="box">
     <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--g)"><span>✦ VIP LOYALTY PASS</span><span id="cnt">0 / 5 Stamps</span></div>
     <div class="row"><div class="st" data-i="1">1</div><div class="st" data-i="2">2</div><div class="st" data-i="3">3</div><div class="st" data-i="4">4</div><div class="st" data-i="5">🎁</div></div>
@@ -75,6 +86,15 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
     </div>
   </div>
   <div class="msgs" id="msgs"><div class="msg sys">🔒 1-to-1 Private Chat, Voice Notes & Calls.</div></div>
+</div>
+<div class="panel" id="p-story">
+  <div id="storyOwn" class="box hide" style="display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:12px;font-weight:800;color:var(--g)">📸 POST SALON STORY</div>
+    <input class="in" id="stCap" placeholder="Write VIP update or promo...">
+    <input type="file" id="stFile" accept="image/*" style="font-size:12px;color:var(--m)">
+    <button class="btn" onclick="postStory()">Publish Story</button>
+  </div>
+  <div id="storyList" style="display:flex;flex-direction:column;gap:10px"></div>
 </div>
 <div class="panel" id="p-shop"><div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div></div>
 <div class="panel" id="p-book">
@@ -92,9 +112,13 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
   <button class="snd" onclick="send()">➤</button>
 </div>
 <div id="qrMod" class="modal hide">
-  <div style="color:var(--g);font-weight:900;font-size:18px">PRINTABLE TABLE QR</div>
-  <div id="qrHint" style="font-size:13px;color:var(--m)"></div>
-  <div style="background:#fff;padding:16px;border-radius:14px"><img id="qrImg" width="230" height="230"></div>
+  <div style="color:var(--g);font-weight:900;font-size:18px">SAMLOCO VIP — TABLE QR</div>
+  <div id="qrHint" style="font-size:12px;color:var(--m)">ECC=M • Margin=16 • Fast Android Camera Scan</div>
+  <div style="background:#fff;padding:18px;border-radius:16px;border:4px solid var(--g);color:#000">
+    <div style="font-weight:900;font-size:15px;margin-bottom:6px">SAMLOCO VIP</div>
+    <img id="qrImg" width="230" height="230" style="display:block;margin:0 auto">
+    <div style="font-weight:800;font-size:11px;margin-top:6px">SCAN FOR PRIVATE 1-ON-1 CONCIERGE</div>
+  </div>
   <div id="qrUrl" style="font-size:11px;color:var(--g);word-break:break-all;max-width:300px"></div>
   <div style="display:flex;gap:10px;width:100%;max-width:300px">
     <button class="btn" onclick="copyQr()">Copy Link</button>
@@ -102,26 +126,57 @@ body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;heig
   </div>
 </div>
 <div id="cMod" class="modal hide">
-  <div style="color:var(--g);font-weight:900;font-size:18px">VIP Live Call</div>
+  <div id="cStatus" style="color:var(--g);font-weight:900;font-size:18px">VIP Live Call</div>
   <div style="display:flex;gap:10px;width:100%;max-width:400px"><video id="vLoc" autoplay muted playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video><video id="vRem" autoplay playsinline style="width:48%;border-radius:12px;border:1px solid var(--g)"></video></div>
   <button class="btn" style="background:#ef4444;color:#fff;max-width:200px" onclick="endCall()">End Call</button>
-</div>
-<script>
-const q=new URLSearchParams(location.search),HOST=["ntfy","sh"].join(".");
-let UID=localStorage.getItem("sl_uid");if(!UID){UID=Math.random().toString(36).slice(2,9);localStorage.setItem("sl_uid",UID);}
+</div><script>
+const q=new URLSearchParams(location.search),HOST=["ntfy","sh"].join("."),QRHOST=["api","qrserver","com"].join(".");
+const HTTPS_P=location.protocol+"//",WSS_P=(location.protocol==="https:"?"wss:":"ws:")+"//";
+let UID=localStorage.getItem("sl_uid");if(!UID){UID="G"+Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem("sl_uid",UID);}
 let ROOM=(q.get("shop")||q.get("room")||localStorage.getItem("sl_rm")||"MOSCOW").toUpperCase();
 if(q.get("role")==="owner")localStorage.setItem("sl_is_owner","1");
 let owner=(localStorage.getItem("sl_is_owner")==="1");
-let st=+localStorage.getItem("sl_st_"+ROOM)||0,ws,pc,stream,seen=new Set(),delIds=new Set(),rec,chunks=[];
+let activeCust=owner?null:UID,custMap=JSON.parse(localStorage.getItem("sl_cmap_"+ROOM)||"{}");
+let ws,pc,stream,seen=new Set(),delIds=new Set(),rec,chunks=new Array(),iceQ=new Array(),remSet=false;
 const GOODS=[{n:"SAMLOCO Matte Clay",p:"1800 ₽"},{n:"24K Beard Elixir",p:"2200 ₽"},{n:"VIP Refresh Pass",p:"1500 ₽"}];
+const RTC_CFG={iceServers:[{urls:"stun:"+["stun","l","google","com"].join(".")+":19302"},{urls:"stun:"+["stun1","l","google","com"].join(".")+":19302"}]};
 
-function chatKey(){return"sl_hist_"+ROOM;}
+function thId(){return owner?(activeCust||UID):UID;}
+function chatKey(){return"sl_hist_"+ROOM+"_"+thId();}
 function delKey(){return"sl_del_"+ROOM;}
+function stKey(){return"sl_st_"+ROOM+"_"+thId();}
+function storyKey(){return"sl_stories_"+ROOM;}
+
+function regCust(cid,label){
+  if(!cid)return;
+  if(!custMap[cid])custMap[cid]={name:label||("Guest "+cid.slice(-4)),ts:Date.now()};
+  custMap[cid].ts=Date.now();
+  localStorage.setItem("sl_cmap_"+ROOM,JSON.stringify(custMap));
+  if(owner&&!activeCust)activeCust=cid;
+  renderCustBar();
+}
+function renderCustBar(){
+  const bar=document.getElementById("ownBar"),box=document.getElementById("custList");
+  bar.classList.toggle("hide",!owner);
+  if(!owner)return;
+  box.innerHTML="";
+  const ids=Object.keys(custMap).sort((a,b)=>(custMap[b].ts||0)-(custMap[a].ts||0));
+  if(!ids.length){box.innerHTML='<span style="font-size:12px;color:var(--m)">Waiting for customer scan...</span>';return;}
+  ids.forEach(cid=>{
+    const el=document.createElement("div");
+    el.className="cchip"+(cid===activeCust?" act":"");
+    el.textContent=custMap[cid].name;
+    el.onclick=()=>{activeCust=cid;renderCustBar();loadHist();drawSt();};
+    box.appendChild(el);
+  });
+}
+
 function loadHist(){
   seen.clear();
   delIds=new Set(JSON.parse(localStorage.getItem(delKey())||"[]"));
   const m=document.getElementById("msgs");
-  m.innerHTML='<div class="msg sys">🔒 1-to-1 Private Chat, Voice Notes & Calls.</div>';
+  const title=owner?(activeCust?("Private Chat: "+(custMap[activeCust]?.name||activeCust)):"Select a customer above"):"🔒 1-to-1 Private Chat with Shop Owner.";
+  m.innerHTML=`<div class="msg sys">${title}</div>`;
   const list=JSON.parse(localStorage.getItem(chatKey())||"[]");
   list.forEach(item=>{
     if(delIds.has(item.id))return;
@@ -129,12 +184,13 @@ function loadHist(){
     if(item.t==="aud")renderAud(item.x,item.u===UID,item.id);
   });
 }
-function saveItem(item){
+function saveItem(cid,item){
   if(delIds.has(item.id))return;
-  const list=JSON.parse(localStorage.getItem(chatKey())||"[]");
+  const k="sl_hist_"+ROOM+"_"+cid;
+  const list=JSON.parse(localStorage.getItem(k)||"[]");
   if(!list.some(x=>x.id===item.id)){
     list.push(item);
-    localStorage.setItem(chatKey(),JSON.stringify(list.slice(-100)));
+    localStorage.setItem(k,JSON.stringify(list.slice(-100)));
   }
 }
 function delMsg(id,broadcast){
@@ -143,60 +199,257 @@ function delMsg(id,broadcast){
   const list=JSON.parse(localStorage.getItem(chatKey())||"[]").filter(x=>x.id!==id);
   localStorage.setItem(chatKey(),JSON.stringify(list));
   const el=document.getElementById("m-"+id);if(el)el.remove();
-  if(broadcast)pub({t:"del",target:id});
+  if(broadcast)pub({t:"del",target:id,cid:thId()});
 }
 
 function setAv(el){if(el.files&&el.files[0]){const r=new FileReader();r.onload=e=>{localStorage.setItem("sl_av",e.target.result);loadAv();};r.readAsDataURL(el.files[0]);}}
 function loadAv(){const s=localStorage.getItem("sl_av");if(s){document.getElementById("avImg").src=s;document.getElementById("avImg").style.display="block";document.getElementById("avTxt").style.display="none";}}
-function ui(){localStorage.setItem("sl_rm",ROOM);localStorage.setItem("sl_is_owner",owner?"1":"0");history.replaceState({},"",`${location.pathname}?shop=${ROOM}&role=${owner?"owner":"customer"}`);document.getElementById("rmTag").innerText="Shop: "+ROOM;document.getElementById("rLbl").innerText=owner?"Mode: Shop Owner":"Mode: Customer";document.getElementById("ownBtns").classList.toggle("hide",!owner);}
-function flipRole(){owner=!owner;ui();sys(owner?"Mode: Shop Owner":"Mode: Customer");}
-function changeShop(){const r=prompt("Shop / Room ID:",ROOM);if(!r)return;ROOM=r.trim().toUpperCase().slice(0,12);st=+localStorage.getItem("sl_st_"+ROOM)||0;drawSt();ui();loadHist();connect();}
+function ui(){
+  localStorage.setItem("sl_rm",ROOM);
+  localStorage.setItem("sl_is_owner",owner?"1":"0");
+  history.replaceState({},"",`${location.pathname}?shop=${ROOM}&role=${owner?"owner":"customer"}`);
+  document.getElementById("rmTag").innerText="Shop: "+ROOM;
+  document.getElementById("rLbl").innerText=owner?"Mode: Shop Owner":("Guest "+UID.slice(-4));
+  document.getElementById("ownBtns").classList.toggle("hide",!owner);
+  document.getElementById("storyOwn").classList.toggle("hide",!owner);
+  renderCustBar();
+}
+function flipRole(){owner=!owner;if(!owner)activeCust=UID;ui();loadHist();drawSt();sys(owner?"Mode: Shop Owner":"Mode: Customer");}
+function changeShop(){const r=prompt("Shop / Room ID:",ROOM);if(!r)return;ROOM=r.trim().toUpperCase().slice(0,12);custMap=JSON.parse(localStorage.getItem("sl_cmap_"+ROOM)||"{}");activeCust=owner?(Object.keys(custMap)[0]||null):UID;ui();loadHist();drawSt();renderStories();connect();}
 function sys(t){const d=document.createElement("div");d.className="msg sys";d.textContent=t;const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;}
 function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
 
 function renderMsg(t,me,id){if(id&&(seen.has(id)||delIds.has(id)))return;if(id)seen.add(id);const d=document.createElement("div");d.id="m-"+id;d.className="msg "+(me?"me":"them");d.innerHTML=esc(t)+`<span style="margin-left:8px;font-weight:900;opacity:.7;cursor:pointer" onclick="delMsg('${id}',true)">✕</span>`;const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;}
-function renderAud(src,me,id){if(id&&(seen.has(id)||delIds.has(id)))return;if(id)seen.add(id);const d=document.createElement("div");d.id="m-"+id;d.className="msg "+(me?"me":"them");d.innerHTML=`🎤 Voice <span style="margin-left:8px;font-weight:900;opacity:.7;cursor:pointer" onclick="delMsg('${id}',true)">✕</span><br><audio controls src="${src}" style="width:200px;height:34px;margin-top:4px"></audio>`;const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;}
-function addMsg(t,me,id,sender){renderMsg(t,me,id);saveItem({t:"msg",x:t,id,u:sender||(me?UID:"them")});}
-function addAud(src,me,id,sender){renderAud(src,me,id);saveItem({t:"aud",x:src,id,u:sender||(me?UID:"them")});}
+function renderAud(src,me,id){if(id&&(seen.has(id)||delIds.has(id)))return;if(id)seen.add(id);const d=document.createElement("div");d.id="m-"+id;d.className="msg "+(me?"me":"them");d.innerHTML=`🎤 Voice <span style="margin-left:8px;font-weight:900;opacity:.7;cursor:pointer" onclick="delMsg('${id}',true)">✕</span><br><audio controls playsinline src="${src}" style="width:200px;height:34px;margin-top:4px"></audio>`;const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;}
+function addMsg(t,me,id,sender,cid){const target=cid||thId();if(target===thId())renderMsg(t,me,id);saveItem(target,{t:"msg",x:t,id,u:sender||(me?UID:"them")});}
+function addAud(src,me,id,sender,cid){const target=cid||thId();if(target===thId())renderAud(src,me,id);saveItem(target,{t:"aud",x:src,id,u:sender||(me?UID:"them")});}
+
+function pub(obj){
+  const tp="samloco-vip-"+ROOM.toLowerCase();
+  fetch(HTTPS_P+HOST+"/"+tp,{method:"POST",body:JSON.stringify({...obj,u:UID,cid:obj.cid||thId()})}).catch(()=>{});
+}
 
 function connect(){
   if(ws)try{ws.close();}catch(e){}
   const tp="samloco-vip-"+ROOM.toLowerCase();
-  ws=new WebSocket("wss://"+HOST+"/"+tp+"/ws?since=12h");
-  ws.onopen=()=>{document.getElementById("dot").classList.add("live");document.getElementById("stTxt").innerText="Live Connected";};
-  ws.onclose=()=>{document.getElementById("dot").classList.remove("live");document.getElementById("stTxt").innerText="Reconnecting...";setTimeout(connect,2500);};
-  ws.onmessage=e=>{
-    try{
-      const env=JSON.parse(e.data);if(env.event!=="message")return;
-      const d=JSON.parse(env.message);
-      if(d.t==="del"){delMsg(d.target,false);return;}
-      if(d.t==="msg"){addMsg(d.x,d.u===UID,d.id,d.u);return;}
-      if(d.t==="aud"){addAud(d.x,d.u===UID,d.id,d.u);return;}
-      if(d.u===UID)return;
-      if(d.t==="st"){st=d.c;localStorage.setItem("sl_st_"+ROOM,st);drawSt();sys("Stamps: "+st+"/5");}
-      if(d.t==="sig")handleSig(d);
-    }catch(err){}
+  ws=new WebSocket(WSS_P+HOST+"/"+tp+"/ws?since=12h");
+  ws.onopen=()=>{
+    document.getElementById("dot").classList.add("live");
+    document.getElementById("stTxt").innerText="Live Connected";
+    if(!owner)pub({t:"hi",cid:UID});
+  };
+  ws.onclose=()=>{
+    document.getElementById("dot").classList.remove("live");
+    document.getElementById("stTxt").innerText="Reconnecting...";
+    setTimeout(connect,3000);
+  };
+  ws.onmessage=ev=>{
+    let env;try{env=JSON.parse(ev.data);}catch(e){return;}
+    if(!env.message)return;
+    let d;try{d=JSON.parse(env.message);}catch(e){return;}
+    if(d.t==="story"){saveStory(d);return;}
+    const msgCid=d.cid;
+    if(!msgCid)return;
+    if(owner&&msgCid!==UID)regCust(msgCid);
+    if(!owner&&msgCid!==UID)return;
+    if(d.u===UID)return;
+    if(d.t==="msg")addMsg(d.x,false,d.id,d.u,msgCid);
+    else if(d.t==="aud")addAud(d.x,false,d.id,d.u,msgCid);
+    else if(d.t==="del")delMsg(d.target,false);
+    else if(d.t==="st"){localStorage.setItem("sl_st_"+ROOM+"_"+msgCid,d.v);if(msgCid===thId())drawSt();}
+    else if(d.t==="rtc")onRtc(d,msgCid);
   };
 }
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(!ws||ws.readyState!==1))connect();});
 
-function pub(obj){obj.u=UID;obj.id=obj.id||Math.random().toString(36).slice(2,9);fetch("https://"+HOST+"/samloco-vip-"+ROOM.toLowerCase(),{method:"POST",body:JSON.stringify(obj)}).catch(()=>{});}
-function send(){const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;const id=Math.random().toString(36).slice(2,9);addMsg(t,true,id,UID);pub({t:"msg",x:t,id});i.value="";}
-function stamp(n){st=n===0?0:Math.min(5,st+n);localStorage.setItem("sl_st_"+ROOM,st);drawSt();pub({t:"st",c:st});sys("Stamped ("+st+"/5)");}
-function drawSt(){document.getElementById("cnt").innerText=st+" / 5 Stamps";document.querySelectorAll(".st").forEach(e=>e.classList.toggle("on",+e.dataset.i<=st));}
-function qrLink(){return`${location.origin}/?shop=${ROOM}&role=customer&tab=shop`;}
-function openQR(){const u=qrLink();document.getElementById("qrHint").innerText="Print for table: every scan opens "+ROOM+" Shop in Customer mode";document.getElementById("qrUrl").innerText=u;const qh=["api","qrserver","com"].join("."),qp=["","v1","create-qr-code",""].join("/");document.getElementById("qrImg").src="https://"+qh+qp+"?size=230x230&margin=10&ecc=H&data="+encodeURIComponent(u);document.getElementById("qrMod").classList.remove("hide");}
-function copyQr(){navigator.clipboard.writeText(qrLink()).then(()=>alert("Copied!"));}
-function goTab(n,el){document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));el.classList.add("active");document.getElementById("p-"+n).classList.add("active");document.getElementById("cBar").classList.toggle("hide",n!=="chat");}
-function renderShop(){document.getElementById("shopList").innerHTML=GOODS.map(g=>`<div class="shop-item"><div><div style="font-weight:800">${g.n}</div><div style="color:var(--g);font-weight:900">${g.p}</div></div><button class="btn" style="width:auto;padding:7px 14px" onclick="buy('${g.n}','${g.p}')">Order</button></div>`).join("");}
-function buy(n,p){const t=`🛍️ ORDER: ${n} (${p})`,id=Math.random().toString(36).slice(2,9);addMsg(t,true,id,UID);pub({t:"msg",x:t,id});goTab("chat",document.getElementById("t-chat"));}
-function sendBook(){const t=`📅 BOOKING: ${document.getElementById("bName").value||"Guest"} | ${document.getElementById("bSvc").value} | ${document.getElementById("bTime").value||"ASAP"}`,id=Math.random().toString(36).slice(2,9);addMsg(t,true,id,UID);pub({t:"msg",x:t,id});goTab("chat",document.getElementById("t-chat"));}
-async function toggleVoice(){const b=document.getElementById("micBtn");if(!rec||rec.state==="inactive"){stream=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(stream);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{const r=new FileReader();r.onloadend=()=>{const id=Math.random().toString(36).slice(2,9);addAud(r.result,true,id,UID);pub({t:"aud",x:r.result,id});};r.readAsDataURL(new Blob(chunks,{type:"audio/webm"}));stream.getTracks().forEach(t=>t.stop());};rec.start();b.classList.add("rec");}else{rec.stop();b.classList.remove("rec");}}
-async function callPeer(vid){document.getElementById("cMod").classList.remove("hide");stream=await navigator.mediaDevices.getUserMedia({audio:true,video:vid});document.getElementById("vLoc").srcObject=stream;pc=new RTCPeerConnection({iceServers:[{urls:"stun:https://google.com"}]});stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>document.getElementById("vRem").srcObject=e.streams[0];pc.onicecandidate=e=>{if(e.candidate)pub({t:"sig",ice:e.candidate});};const off=await pc.createOffer();await pc.setLocalDescription(off);pub({t:"sig",sdp:off,vid});}
-async function handleSig(d){if(d.sdp&&d.sdp.type==="offer"){document.getElementById("cMod").classList.remove("hide");stream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!d.vid});document.getElementById("vLoc").srcObject=stream;pc=new RTCPeerConnection({iceServers:[{urls:"stun:https://google.com"}]});stream.getTracks().forEach(t=>pc.addTrack(t,stream));pc.ontrack=e=>document.getElementById("vRem").srcObject=e.streams[0];pc.onicecandidate=e=>{if(e.candidate)pub({t:"sig",ice:e.candidate});};await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));const ans=await pc.createAnswer();await pc.setLocalDescription(ans);pub({t:"sig",sdp:ans});}else if(d.sdp&&d.sdp.type==="answer"&&pc){await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));}else if(d.ice&&pc){await pc.addIceCandidate(new RTCIceCandidate(d.ice));}}
-function endCall(){if(pc){pc.close();pc=null;}if(stream)stream.getTracks().forEach(t=>t.stop());document.getElementById("cMod").classList.add("hide");}
-loadAv();ui();drawSt();renderShop();loadHist();connect();
-if(q.get("tab")==="shop")goTab("shop",document.getElementById("t-shop"));
+function send(){
+  const inp=document.getElementById("inp"),x=inp.value.trim();
+  if(!x)return;
+  if(owner&&!activeCust)return alert("Select a customer thread first.");
+  const id=Date.now()+"_"+Math.random().toString(36).slice(2,6);
+  addMsg(x,true,id,UID,thId());
+  pub({t:"msg",x,id,cid:thId()});
+  inp.value="";
+}
+
+function wingman(){
+  const list=owner?[
+    "Welcome to SAMLOCO VIP! How can we style you today?",
+    "Your VIP chair is ready — come on in!",
+    "Thank you for visiting! I added a VIP stamp to your pass."
+  ]:[
+    "Hi! Are you free for a VIP haircut today?",
+    "I'm outside the salon now.",
+    "Can I check my VIP loyalty stamps?"
+  ];
+  const pick=prompt("✦ WINGMAN QUICK REPLY:\n1: "+list[0]+"\n2: "+list[1]+"\n3: "+list[2]+"\n\nEnter 1, 2, or 3:","1");
+  const txt=list[parseInt(pick,10)-1];
+  if(txt){document.getElementById("inp").value=txt;send();}
+}
+
+function drawSt(){
+  const v=+localStorage.getItem(stKey())||0;
+  document.getElementById("cnt").innerText=v+" / 5 Stamps";
+  document.querySelectorAll(".st").forEach(el=>el.classList.toggle("on",+el.dataset.i<=v));
+}
+function stamp(add){
+  if(!owner||!activeCust)return;
+  let v=+localStorage.getItem(stKey())||0;
+  v=add?Math.min(5,v+1):0;
+  localStorage.setItem(stKey(),v);
+  drawSt();
+  pub({t:"st",v,cid:activeCust});
+}
+
+function goTab(id,el){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("p-"+id).classList.add("active");
+  document.getElementById("cBar").classList.toggle("hide",id!=="chat");
+}
+
+function postStory(){
+  const cap=document.getElementById("stCap").value.trim();
+  const f=document.getElementById("stFile").files[0];
+  if(!cap&&!f)return;
+  const done=img=>{
+    const item={t:"story",id:"st_"+Date.now(),cap,img,ts:Date.now()};
+    saveStory(item);
+    pub(item);
+    document.getElementById("stCap").value="";
+    document.getElementById("stFile").value="";
+  };
+  if(f){const r=new FileReader();r.onload=e=>done(e.target.result);r.readAsDataURL(f);}
+  else done(null);
+}
+function saveStory(item){
+  const list=JSON.parse(localStorage.getItem(storyKey())||"[]");
+  if(!list.some(x=>x.id===item.id)){
+    list.unshift(item);
+    localStorage.setItem(storyKey(),JSON.stringify(list.slice(0,20)));
+  }
+  renderStories();
+}
+function renderStories(){
+  const box=document.getElementById("storyList");
+  const list=JSON.parse(localStorage.getItem(storyKey())||"[]");
+  if(!list.length){box.innerHTML='<div class="box" style="text-align:center;color:var(--m);font-size:13px">No salon stories posted yet.</div>';return;}
+  box.innerHTML=list.map(s=>`<div class="scard">${s.img?'<img src="'+s.img+'">':''}<div style="padding:12px"><div style="font-size:14px">${esc(s.cap||"")}</div><div style="font-size:11px;color:var(--m);margin-top:4px">${new Date(s.ts).toLocaleString()}</div></div></div>`).join("");
+}
+
+function renderShop(){
+  document.getElementById("shopList").innerHTML=GOODS.map(g=>`<div class="shop-item"><div><div style="font-weight:700">${g.n}</div><div style="font-size:12px;color:var(--g)">${g.p}</div></div><button class="pill" style="background:var(--g);color:#000" onclick="orderItem('${g.n}')">Order</button></div>`).join("");
+}
+function orderItem(n){goTab("chat",document.getElementById("t-chat"));document.getElementById("inp").value="🛍️ Order: "+n;send();}
+function sendBook(){
+  const n=document.getElementById("bName").value.trim()||("Guest "+UID.slice(-4));
+  const s=document.getElementById("bSvc").value;
+  const tm=document.getElementById("bTime").value.trim()||"Today";
+  goTab("chat",document.getElementById("t-chat"));
+  document.getElementById("inp").value=`📅 Booking: ${s} — ${n} (${tm})`;
+  send();
+}
+
+function pickMime(){
+  const m=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"];
+  for(const t of m)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;
+  return"";
+}
+async function toggleVoice(){
+  const btn=document.getElementById("micBtn");
+  if(!rec||rec.state==="inactive"){
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({audio:true});
+      const mime=pickMime();
+      rec=mime?new MediaRecorder(s,{mimeType:mime}):new MediaRecorder(s);
+      chunks=new Array();
+      rec.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
+      rec.onstop=()=>{
+        const b=new Blob(chunks,{type:rec.mimeType||mime||"audio/mp4"});
+        const r=new FileReader();
+        r.onloadend=()=>{
+          const id=Date.now()+"_"+Math.random().toString(36).slice(2,6);
+          addAud(r.result,true,id,UID,thId());
+          pub({t:"aud",x:r.result,id,cid:thId()});
+        };
+        r.readAsDataURL(b);
+        s.getTracks().forEach(t=>t.stop());
+      };
+      rec.start();
+      btn.classList.add("rec");
+      btn.textContent="⏹";
+    }catch(e){alert("Mic blocked: "+e.message);}
+  }else{
+    rec.stop();
+    btn.classList.remove("rec");
+    btn.textContent="🎤";
+  }
+}
+
+function makePeer(cid){
+  pc=new RTCPeerConnection(RTC_CFG);
+  iceQ=new Array();remSet=false;
+  pc.onicecandidate=e=>{if(e.candidate)pub({t:"rtc",k:"ice",c:e.candidate,cid});};
+  pc.ontrack=e=>{document.getElementById("vRem").srcObject=e.streams[0];};
+}
+async function flushIce(){
+  remSet=true;
+  while(iceQ.length){try{await pc.addIceCandidate(new RTCIceCandidate(iceQ.shift()));}catch(e){}}
+}
+async function callPeer(vid){
+  const cid=thId();
+  if(owner&&!activeCust)return alert("Select a customer thread first.");
+  document.getElementById("cMod").classList.remove("hide");
+  document.getElementById("cStatus").innerText=vid?"Calling (Video)...":"Calling (Voice)...";
+  stream=await navigator.mediaDevices.getUserMedia({audio:true,video:vid});
+  document.getElementById("vLoc").srcObject=stream;
+  makePeer(cid);
+  stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+  const off=await pc.createOffer();
+  await pc.setLocalDescription(off);
+  pub({t:"rtc",k:"off",sdp:off,vid,cid});
+}
+async function onRtc(d,cid){
+  if(d.k==="off"){
+    if(owner){activeCust=cid;renderCustBar();loadHist();}
+    document.getElementById("cMod").classList.remove("hide");
+    document.getElementById("cStatus").innerText="Connected";
+    stream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!d.vid});
+    document.getElementById("vLoc").srcObject=stream;
+    makePeer(cid);
+    stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+    await flushIce();
+    const ans=await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    pub({t:"rtc",k:"ans",sdp:ans,cid});
+  }else if(d.k==="ans"&&pc){
+    document.getElementById("cStatus").innerText="Connected";
+    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+    await flushIce();
+  }else if(d.k==="ice"&&pc){
+    if(remSet){try{await pc.addIceCandidate(new RTCIceCandidate(d.c));}catch(e){}}
+    else iceQ.push(d.c);
+  }else if(d.k==="end"){
+    closeCall();
+  }
+}
+function endCall(){pub({t:"rtc",k:"end",cid:thId()});closeCall();}
+function closeCall(){
+  if(pc){pc.close();pc=null;}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  document.getElementById("cMod").classList.add("hide");
+}
+
+function openQR(){
+  const clean=`${location.origin}${location.pathname}?shop=${ROOM}&role=customer`;
+  document.getElementById("qrUrl").innerText=clean;
+  document.getElementById("qrImg").src=`${HTTPS_P}${QRHOST}/v1/create-qr-code/?size=260x260&ecc=M&margin=16&data=${encodeURIComponent(clean)}`;
+  document.getElementById("qrMod").classList.remove("hide");
+}
+function copyQr(){navigator.clipboard.writeText(document.getElementById("qrUrl").innerText);alert("Customer QR Link Copied!");}
+
+loadAv();ui();loadHist();drawSt();renderStories();renderShop();connect();
 </script>
 </body>
 </html>
