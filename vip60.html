@@ -197,7 +197,12 @@
         clean: true,
         connectTimeout: 8000,
         reconnectPeriod: 3000
+            client.on("error", () => {
+        client.end(true);
+        brokerIdx = (brokerIdx + 1) % brokers.length;
+        setTimeout(connectBroker, 1000);
       });
+
       client.on("connect", () => {
         setStatus("Live Connected", true);
         subscribeTopics();
