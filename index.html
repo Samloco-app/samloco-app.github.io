@@ -214,7 +214,8 @@ function ui(){
   document.getElementById("rLbl").innerText=owner?"Mode: Shop Owner":("Guest "+UID.slice(-4));
   document.getElementById("ownBtns").classList.toggle("hide",!owner);
   document.getElementById("storyOwn").classList.toggle("hide",!owner);
-  renderCustBar();
+  function flipRole(){if(!owner&&prompt("Enter Owner PIN:")!=="7777")return alert("Wrong PIN");owner=!owner;if(!owner)activeCust=UID;ui();loadHist();drawSt();sys(owner?"Mode: Shop Owner":"Mode: Customer");}
+
 }
 function flipRole(){
   if(!owner){const pin=prompt("Enter Owner PIN:");if(pin!=="7777")return alert("Wrong PIN");}
