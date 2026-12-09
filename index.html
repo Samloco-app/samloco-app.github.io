@@ -141,6 +141,8 @@ let ws,pc,stream,seen=new Set(),delIds=new Set(),rec,chunks=new Array(),iceQ=new
 const GOODS=[{n:"SAMLOCO Matte Clay",p:"1800 ₽"},{n:"24K Beard Elixir",p:"2200 ₽"},{n:"VIP Refresh Pass",p:"1500 ₽"}];
 const RTC_CFG={iceServers:[{urls:"stun:"+["stun","l","google","com"].join(".")+":19302"},{urls:"stun:"+["stun1","l","google","com"].join(".")+":19302"}]};
 
+function chime(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(880,c.currentTime);o.frequency.exponentialRampToValueAtTime(1175,c.currentTime+.12);g.gain.setValueAtTime(.18,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.35);}catch(e){}}
+
 function thId(){return owner?(activeCust||UID):UID;}
 function chatKey(){return"sl_hist_"+ROOM+"_"+thId();}
 function delKey(){return"sl_del_"+ROOM;}
@@ -214,7 +216,10 @@ function ui(){
   document.getElementById("storyOwn").classList.toggle("hide",!owner);
   renderCustBar();
 }
-function flipRole(){owner=!owner;if(!owner)activeCust=UID;ui();loadHist();drawSt();sys(owner?"Mode: Shop Owner":"Mode: Customer");}
+function flipRole(){
+  if(!owner){const pin=prompt("Enter Owner PIN:");if(pin!=="7777")return alert("Wrong PIN");}
+  owner=!owner;if(!owner)activeCust=UID;ui();loadHist();drawSt();sys(owner?"Mode: Shop Owner":"Mode: Customer");
+}
 function changeShop(){const r=prompt("Shop / Room ID:",ROOM);if(!r)return;ROOM=r.trim().toUpperCase().slice(0,12);custMap=JSON.parse(localStorage.getItem("sl_cmap_"+ROOM)||"{}");activeCust=owner?(Object.keys(custMap)[0]||null):UID;ui();loadHist();drawSt();renderStories();connect();}
 function sys(t){const d=document.createElement("div");d.className="msg sys";d.textContent=t;const m=document.getElementById("msgs");m.appendChild(d);m.scrollTop=m.scrollHeight;}
 function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
@@ -253,11 +258,11 @@ function connect(){
     if(owner&&msgCid!==UID)regCust(msgCid);
     if(!owner&&msgCid!==UID)return;
     if(d.u===UID)return;
-    if(d.t==="msg")addMsg(d.x,false,d.id,d.u,msgCid);
-    else if(d.t==="aud")addAud(d.x,false,d.id,d.u,msgCid);
+    if(d.t==="msg"){addMsg(d.x,false,d.id,d.u,msgCid);chime();}
+    else if(d.t==="aud"){addAud(d.x,false,d.id,d.u,msgCid);chime();}
     else if(d.t==="del")delMsg(d.target,false);
     else if(d.t==="st"){localStorage.setItem("sl_st_"+ROOM+"_"+msgCid,d.v);if(msgCid===thId())drawSt();}
-    else if(d.t==="rtc")onRtc(d,msgCid);
+    else if(d.t==="rtc"){if(d.k==="off")chime();onRtc(d,msgCid);}
   };
 }
 
