@@ -253,22 +253,12 @@ function connect(){
     if(owner&&msgCid!==UID)regCust(msgCid);
     if(!owner&&msgCid!==UID)return;
     if(d.u===UID)return;
-       if(d.t==="msg"){addMsg(d.x,false,d.id,d.u,msgCid);chime();}
-    else if(d.t==="aud"){addAud(d.x,false,d.id,d.u,msgCid);chime();}
+    if(d.t==="msg")addMsg(d.x,false,d.id,d.u,msgCid);
+    else if(d.t==="aud")addAud(d.x,false,d.id,d.u,msgCid);
     else if(d.t==="del")delMsg(d.target,false);
     else if(d.t==="st"){localStorage.setItem("sl_st_"+ROOM+"_"+msgCid,d.v);if(msgCid===thId())drawSt();}
-    else if(d.t==="rtc"){if(d.offer)chime();onRtc(d,msgCid);}
- 
-    };    
-    
-    
-    
-    
- }; 
-    
-    
-    
-  
+    else if(d.t==="rtc")onRtc(d,msgCid);
+  };
 }
 
 function send(){
