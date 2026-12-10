@@ -362,7 +362,7 @@ async function toggleMic() {
   try {
     const s = await navigator.mediaDevices.getUserMedia({ audio: true });
     const mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
-    mediaRec = new MediaRecorder(s, { mimeType: mime });
+    mediaRec = new MediaRecorder(s, { mimeType: mime,audioBitsPerSecond: 12000 });
     chunks = [];
     mediaRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
     mediaRec.onstop = () => {
@@ -381,7 +381,9 @@ async function toggleMic() {
   } catch (e) { alert("Microphone permission needed"); }
 }
 
-const ICE = { iceServers: [{ urls: "stun:https://google.com" }, { urls: "stun:https://google.com" }] };
+const ICE = { iceServers: [{ urls: ["stun:stun", "l", "google", "com:19302"].join(".") }, { urls: ["stun:stun1", "l", "google", "com:19302"].join(".") }] };
+
+
 
 async function initPC(video) {
   pc = new RTCPeerConnection(ICE);
