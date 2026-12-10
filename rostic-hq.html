@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rostic HQ">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Rostic Corporate — Private HQ & Branch Messenger</title>
+<style>
+:root{--bg:#0b0f14;--card:#131a24;--side:#0f151d;--accent:#e11d48;--accent2:#fb7185;--ok:#10b981;--text:#f8fafc;--muted:#94a3b8;--border:#1e293b}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#lockScreen{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px}
+#lockScreen.hide{display:none}
+.lock-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px 20px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+.lock-logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#9f1239);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;margin:0 auto}
+.lock-card input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:12px;font-size:15px;text-align:center;outline:none}
+.btn-prim{background:var(--accent);color:#fff;padding:12px;border-radius:12px;font-weight:700;font-size:14px;border:none;cursor:pointer}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);padding:10px;border-radius:12px;font-size:12px;cursor:pointer}
+header{background:var(--card);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#9f1239);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:15px}
+.title h1{font-size:14px;font-weight:700}
+.status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;background:#f59e0b}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.actions{display:flex;gap:5px;align-items:center}
+button{border:none;border-radius:9px;padding:7px 10px;font-weight:600;font-size:12px;cursor:pointer}
+.btn-sec{background:var(--border);color:var(--text)}
+.btn-hq{background:rgba(225,29,72,.18);border:1px solid var(--accent);color:var(--accent2)}
+.main{flex:1;display:flex;overflow:hidden}
+#sidebar{width:142px;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:8px;gap:6px;overflow-y:auto}
+#sidebar.hide{display:none}
+.side-lbl{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.6px;padding:4px}
+.b-item{padding:9px 8px;border-radius:9px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:600;text-align:left;color:var(--text);display:flex;justify-content:space-between;align-items:center}
+.b-item.act{border-color:var(--accent);background:rgba(225,29,72,.15)}
+.badge{background:var(--accent);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px}
+.chat-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#bar{background:rgba(225,29,72,.08);border-bottom:1px solid var(--border);padding:7px 10px;font-size:11px;color:var(--accent2);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bar-btns{display:flex;gap:5px}
+#chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.msg{max-width:80%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;word-break:break-word}
+.me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),#be123c);color:#fff;border-bottom-right-radius:4px}
+.them{align-self:flex-start;background:var(--card);border:1px solid var(--border);border-bottom-left-radius:4px}
+.sender{font-size:10px;font-weight:700;opacity:.8;margin-bottom:2px;text-transform:uppercase}
+.meta{font-size:10px;opacity:.75;margin-top:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.del{background:none;padding:0 4px;color:inherit;font-size:14px;font-weight:700}
+audio{width:200px;height:32px;margin-top:4px}
+.sys{align-self:center;font-size:11px;color:var(--muted);background:var(--card);padding:6px 12px;border-radius:14px;border:1px solid var(--border);text-align:center;line-height:1.4}
+footer{background:var(--card);border-top:1px solid var(--border);padding:9px 10px;display:flex;gap:7px;align-items:center}
+footer input{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:10px 13px;border-radius:20px;font-size:14px;outline:none}
+.btn-mic{width:38px;height:38px;border-radius:50%;background:var(--border);color:var(--text);font-size:15px}
+.btn-mic.rec{background:#ef4444;color:#fff}
+.btn-send{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:15px}
+#rtcBox{display:none;position:fixed;inset:0;background:rgba(5,8,12,.96);z-index:50;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
+#rtcBox.show{display:flex}
+.vids{position:relative;width:100%;max-width:420px;aspect-ratio:3/4;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--border)}
+#remVid{width:100%;height:100%;object-fit:cover}
+#locVid{position:absolute;bottom:12px;right:12px;width:100px;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:2px solid var(--accent)}
+.end-btn{background:#ef4444;color:#fff;padding:12px 26px;border-radius:28px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-logo">R</div>
+    <h2 style="font-size:18px">Rostic Corporate Access</h2>
+    <p style="font-size:12px;color:var(--muted)">Invitation-only network. Enter your Restaurant Code & Invite PIN, or open via your personal invite link.</p>
+    <input id="inBranch" placeholder="Restaurant Code (e.g. ARBAT)">
+    <input id="inPin" type="password" inputmode="numeric" placeholder="Invite PIN">
+    <button class="btn-prim" onclick="joinByCode()">Join Private Network</button>
+    <button class="btn-ghost" onclick="loginHQDirect()">Central Office (HQ) Login</button>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="logo">R</div>
+    <div class="title">
+      <h1>Rostic Corporate</h1>
+      <div class="status"><span class="dot" id="dot"></span><span id="stTxt">Connecting...</span></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn-hq" id="modeBtn" onclick="switchMode()">Branch</button>
+    <button class="btn-sec" onclick="startCall(false)">📞</button>
+    <button class="btn-sec" onclick="startCall(true)">📹</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside id="sidebar" class="hide">
+    <div class="side-lbl">Restaurants</div>
+    <button class="b-item" onclick="addBranch()">+ Add Branch</button>
+    <div id="branchList"></div>
+  </aside>
+
+  <div class="chat-wrap">
+    <div id="bar">
+      <span id="channelLbl">Direct Line: Branch ↔ Central HQ</span>
+      <div class="bar-btns">
+        <button class="btn-sec" id="invBtn" style="display:none;padding:4px 8px;font-size:11px" onclick="copyInvite()">🔗 Invite</button>
+        <button class="btn-sec" id="bcastBtn" style="display:none;padding:4px 8px;font-size:11px" onclick="broadcast()">📢 All</button>
+        <button class="btn-sec" style="padding:4px 8px;font-size:11px" onclick="installHelp()">📲 App</button>
+      </div>
+    </div>
+    <div id="chat"></div>
+    <footer>
+      <button class="btn-mic" id="micBtn" onclick="toggleMic()">🎤</button>
+      <input id="inp" placeholder="Secure message..." onkeydown="if(event.key==='Enter')sendTxt()">
+      <button class="btn-send" onclick="sendTxt()">➤</button>
+    </footer>
+  </div>
+</div>
+
+<div id="rtcBox">
+  <div id="callLbl" style="font-weight:700;color:var(--accent2)">Connecting...</div>
+  <div class="vids">
+    <video id="remVid" autoplay playsinline></video>
+    <video id="locVid" autoplay muted playsinline></video>
+  </div>
+  <button class="end-btn" onclick="endCall()">End Call</button>
+</div>
+
+<script>
+const HQ_PIN = "8888";
+const SECRET_SALT = "ROSTIC_MSK_2026";
+const NET_KEY = "rostic_corp_v2_2026";
+
+function pinFor(b) {
+  let h = 0;
+  const s = b + "_" + SECRET_SALT;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9000;
+  return String(1000 + Math.abs(h));
+}
+
+const qp = new URLSearchParams(location.search);
+let isHQ = (localStorage.getItem("rc2_hq_ok") === "1");
+let myBranch = (qp.get("branch") || localStorage.getItem("rc2_branch") || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+let myKey = (qp.get("key") || localStorage.getItem("rc2_key") || "").trim();
+
+let branches = JSON.parse(localStorage.getItem("rc2_branches") || '["ARBAT","TVERSKAYA","SOKOLNIKI"]');
+let activeBranch = myBranch || branches[0];
+let unread = {};
+let ws, pc, locStream, mediaRec, chunks = [], iceQueue = [];
+
+function checkAccess() {
+  if (isHQ) {
+    document.getElementById("lockScreen").classList.add("hide");
+    return true;
+  }
+  if (myBranch && myKey === pinFor(myBranch)) {
+    localStorage.setItem("rc2_branch", myBranch);
+    localStorage.setItem("rc2_key", myKey);
+    if (!branches.includes(myBranch)) {
+      branches.push(myBranch);
+      localStorage.setItem("rc2_branches", JSON.stringify(branches));
+    }
+    activeBranch = myBranch;
+    document.getElementById("lockScreen").classList.add("hide");
+    return true;
+  }
+  document.getElementById("lockScreen").classList.remove("hide");
+  if (myBranch) document.getElementById("inBranch").value = myBranch;
+  return false;
+}
+
+function joinByCode() {
+  const b = document.getElementById("inBranch").value.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  const k = document.getElementById("inPin").value.trim();
+  if (!b || !k) return alert("Enter Restaurant Code and Invite PIN");
+  if (k === HQ_PIN) {
+    localStorage.setItem("rc2_hq_ok", "1");
+    isHQ = true;
+    myBranch = b || "ARBAT";
+    activeBranch = myBranch;
+    checkAccess(); syncUI(); reconnect();
+    return;
+  }
+  if (k !== pinFor(b)) return alert("Invalid Invite PIN for " + b);
+  myBranch = b; myKey = k;
+  checkAccess(); syncUI(); reconnect();
+}
+
+function loginHQDirect() {
+  const p = prompt("Enter Central HQ PIN:");
+  if (p !== HQ_PIN) return alert("Wrong HQ PIN");
+  localStorage.setItem("rc2_hq_ok", "1");
+  isHQ = true;
+  if (!myBranch) myBranch = branches[0];
+  activeBranch = myBranch;
+  checkAccess(); syncUI(); reconnect();
+}
+
+function chime() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    const o = c.createOscillator(), g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.frequency.value = 820;
+    g.gain.setValueAtTime(0.12, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.22);
+    o.start(); o.stop(c.currentTime + 0.22);
+  } catch (e) {}
+}
+
+function switchMode() {
+  if (!isHQ) {
+    loginHQDirect();
+  } else {
+    if (!myKey && myBranch) myKey = pinFor(myBranch);
+    isHQ = false;
+    localStorage.removeItem("rc2_hq_ok");
+    activeBranch = myBranch;
+    syncUI(); reconnect();
+  }
+}
+
+function addBranch() {
+  const b = prompt("New Restaurant Branch Code (e.g. KHIMKI):");
+  if (!b) return;
+  const clean = b.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  if (!clean) return;
+  if (!branches.includes(clean)) {
+    branches.push(clean);
+    localStorage.setItem("rc2_branches", JSON.stringify(branches));
+  }
+  selectBranch(clean);
+  copyInvite();
+}
+
+function copyInvite() {
+  const code = pinFor(activeBranch);
+  const link = `${location.origin}${location.pathname}?branch=${activeBranch}&key=${code}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
+  alert(`Invite Link for ${activeBranch} copied!\n\nLink: ${link}\nBranch PIN: ${code}\n\nSend this private link to the ${activeBranch} director.`);
+}
+
+function installHelp() {
+  alert("📲 Add Rostic Corporate to Home Screen:\n\n• iPhone (Safari): Tap Share (↑) at the bottom → 'Add to Home Screen'\n• Android (Chrome): Tap Menu (⋮) at top right → 'Add to Home screen' / 'Install app'");
+}
+
+function selectBranch(b) {
+  activeBranch = b;
+  unread[b] = 0;
+  syncUI(); reconnect();
+}
+
+function syncUI() {
+  document.getElementById("modeBtn").innerText = isHQ ? "Central HQ" : ("Branch: " + myBranch);
+  document.getElementById("sidebar").classList.toggle("hide", !isHQ);
+  document.getElementById("bcastBtn").style.display = isHQ ? "inline-block" : "none";
+  document.getElementById("invBtn").style.display = isHQ ? "inline-block" : "none";
+  document.getElementById("channelLbl").innerText = isHQ
+    ? (`HQ ↔ ${activeBranch} (PIN: ${pinFor(activeBranch)})`)
+    : (`${myBranch} ↔ Central HQ (Private)`);
+
+  if (isHQ) {
+    const list = document.getElementById("branchList");
+    list.innerHTML = "";
+    branches.forEach(b => {
+      const btn = document.createElement("button");
+      btn.className = "b-item" + (b === activeBranch ? " act" : "");
+      btn.innerHTML = `<span>${b}</span>` + (unread[b] ? `<span class="badge">${unread[b]}</span>` : "");
+      btn.onclick = () => selectBranch(b);
+      list.appendChild(btn);
+    });
+  }
+  render();
+}
+
+function topicFor(b) {
+  return `${NET_KEY}_${b}_${pinFor(b)}`;
+}
+
+function getHist(b) {
+  try { return JSON.parse(localStorage.getItem("rc2_h_" + b) || "[]"); } catch (e) { return []; }
+}
+function saveHist(b, arr) {
+  localStorage.setItem("rc2_h_" + b, JSON.stringify(arr.slice(-100)));
+}
+
+function render() {
+  const chat = document.getElementById("chat");
+  const arr = getHist(activeBranch);
+  chat.innerHTML = `<div class="sys">🔒 Private Line: ${activeBranch} ↔ Central HQ<br>Isolated from all other restaurants • Works without VPN</div>`;
+  arr.forEach(m => {
+    const mine = isHQ ? (m.from === "HQ") : (m.from !== "HQ");
+    const d = document.createElement("div");
+    d.className = "msg " + (mine ? "me" : "them");
+    const s = document.createElement("div");
+    s.className = "sender";
+    s.innerText = m.from === "HQ" ? "Central Office (HQ)" : ("Director • " + m.branch);
+    d.appendChild(s);
+    if (m.t === "aud") {
+      const a = document.createElement("audio");
+      a.controls = true; a.src = m.v;
+      d.appendChild(a);
+    } else {
+      const t = document.createElement("div");
+      t.innerText = m.v;
+      d.appendChild(t);
+    }
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `<span>${m.tm || ""}</span>` + (mine ? `<button class="del" onclick="delMsg('${m.id}')">×</button>` : "");
+    d.appendChild(meta);
+    chat.appendChild(d);
+  });
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function pub(b, obj) {
+  fetch("https://ntfy.sh" + topicFor(b), {
+    method: "POST",
+    body: JSON.stringify({
+      ...obj,
+      from: isHQ ? "HQ" : myBranch,
+      branch: b,
+      tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    })
+  });
+}
+
+function sendTxt() {
+  const inp = document.getElementById("inp");
+  const v = inp.value.trim();
+  if (!v) return;
+  inp.value = "";
+  const id = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  const msg = { id, t: "txt", v, from: isHQ ? "HQ" : myBranch, branch: activeBranch, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+  const h = getHist(activeBranch); h.push(msg); saveHist(activeBranch, h); render();
+  pub(activeBranch, msg);
+}
+
+function broadcast() {
+  if (!isHQ) return;
+  const v = prompt("Broadcast announcement from Central HQ to ALL restaurants:");
+  if (!v) return;
+  branches.forEach(b => {
+    const id = "m_" + Date.now() + "_" + b;
+    const msg = { id, t: "txt", v: "📢 [HQ BROADCAST] " + v, from: "HQ", branch: b, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+    const h = getHist(b); h.push(msg); saveHist(b, h);
+    pub(b, msg);
+  });
+  render();
+}
+
+function delMsg(id) {
+  saveHist(activeBranch, getHist(activeBranch).filter(x => x.id !== id));
+  render();
+  pub(activeBranch, { t: "del", id });
+}
+
+async function toggleMic() {
+  const btn = document.getElementById("micBtn");
+  if (mediaRec && mediaRec.state === "recording") { mediaRec.stop(); btn.classList.remove("rec"); return; }
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
+    mediaRec = new MediaRecorder(s, { mimeType: mime });
+    chunks = [];
+    mediaRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    mediaRec.onstop = () => {
+      s.getTracks().forEach(t => t.stop());
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const id = "m_" + Date.now();
+        const msg = { id, t: "aud", v: reader.result, from: isHQ ? "HQ" : myBranch, branch: activeBranch, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+        const h = getHist(activeBranch); h.push(msg); saveHist(activeBranch, h); render();
+        pub(activeBranch, msg);
+      };
+      reader.readAsDataURL(new Blob(chunks, { type: mime }));
+    };
+    mediaRec.start();
+    btn.classList.add("rec");
+  } catch (e) { alert("Microphone permission needed"); }
+}
+
+const ICE = { iceServers: [{ urls: "stun:https://google.com" }, { urls: "stun:https://google.com" }] };
+
+async function initPC(video) {
+  pc = new RTCPeerConnection(ICE);
+  iceQueue = [];
+  pc.onicecandidate = e => { if (e.candidate) pub(activeBranch, { t: "rtc", k: "ice", c: e.candidate }); };
+  pc.ontrack = e => { document.getElementById("remVid").srcObject = e.streams[0]; document.getElementById("callLbl").innerText = "Connected"; };
+  locStream = await navigator.mediaDevices.getUserMedia({ audio: true, video });
+  document.getElementById("locVid").srcObject = locStream;
+  locStream.getTracks().forEach(tr => pc.addTrack(tr, locStream));
+  document.getElementById("rtcBox").classList.add("show");
+}
+
+async function startCall(video) {
+  try {
+    document.getElementById("callLbl").innerText = "Calling " + (isHQ ? activeBranch : "Central HQ") + "...";
+    await initPC(video);
+    const off = await pc.createOffer();
+    await pc.setLocalDescription(off);
+    pub(activeBranch, { t: "rtc", k: "off", sdp: off, vid: video });
+  } catch (e) { alert("Camera/Mic access required"); endCall(); }
+}
+
+async function handleRtc(d) {
+  if (d.k === "end") { endCall(true); return; }
+  if (d.k === "off") {
+    chime();
+    const caller = d.from === "HQ" ? "Central HQ" : ("Branch " + d.branch);
+    if (!confirm("Incoming " + (d.vid ? "Video" : "Voice") + " Call from " + caller + ". Answer?")) { pub(d.branch, { t: "rtc", k: "end" }); return; }
+    if (isHQ && d.branch !== activeBranch) selectBranch(d.branch);
+    await initPC(!!d.vid);
+    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+    for (const c of iceQueue) await pc.addIceCandidate(new RTCIceCandidate(c));
+    iceQueue = [];
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    pub(d.branch, { t: "rtc", k: "ans", sdp: ans });
+  } else if (d.k === "ans" && pc) {
+    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+    for (const c of iceQueue) await pc.addIceCandidate(new RTCIceCandidate(c));
+    iceQueue = [];
+  } else if (d.k === "ice" && pc) {
+    if (pc.remoteDescription) await pc.addIceCandidate(new RTCIceCandidate(d.c));
+    else iceQueue.push(d.c);
+  }
+}
+
+function endCall(remote) {
+  if (!remote) pub(activeBranch, { t: "rtc", k: "end" });
+  if (pc) { pc.close(); pc = null; }
+  if (locStream) { locStream.getTracks().forEach(t => t.stop()); locStream = null; }
+  document.getElementById("rtcBox").classList.remove("show");
+}
+
+function reconnect() {
+  if (ws) { try { ws.close(); } catch (e) {} }
+  const topics = isHQ ? branches.map(topicFor).join(",") : topicFor(myBranch);
+  ws = new WebSocket("wss://ntfy.sh/" + topics + "/ws");
+  ws.onopen = () => { document.getElementById("dot").classList.add("on"); document.getElementById("stTxt").innerText = "Live • No VPN"; };
+  ws.onclose = () => { document.getElementById("dot").classList.remove("on"); document.getElementById("stTxt").innerText = "Reconnecting..."; setTimeout(reconnect, 3000); };
+  ws.onmessage = ev => {
+    let env; try { env = JSON.parse(ev.data); } catch (e) { return; }
+    if (!env.message) return;
+    let d; try { d = JSON.parse(env.message); } catch (e) { return; }
+    const mine = isHQ ? (d.from === "HQ") : (d.from !== "HQ");
+    if (mine) return;
+    const b = d.branch || myBranch;
+    if (!isHQ && b !== myBranch) return;
+    if (d.t === "txt" || d.t === "aud") {
+      const h = getHist(b);
+      if (!h.some(x => x.id === d.id)) {
+        h.push(d); saveHist(b, h);
+        if (b !== activeBranch) unread[b] = (unread[b] || 0) + 1;
+        syncUI(); chime();
+      }
+    } else if (d.t === "del") {
+      saveHist(b, getHist(b).filter(x => x.id !== d.id));
+      render();
+    } else if (d.t === "rtc") {
+      handleRtc(d);
+    }
+  };
+}
+
+if (checkAccess()) {
+  syncUI();
+  reconnect();
+}
+</script>
+</body>
+</html>
