@@ -314,7 +314,8 @@ function render() {
 }
 
 function pub(b, obj) {
-  fetch("https://ntfy.sh" + topicFor(b), {
+    fetch("https://ntfy.sh/" + topicFor(b), {
+
     method: "POST",
     body: JSON.stringify({
       ...obj,
