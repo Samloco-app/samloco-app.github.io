@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ROSTIC RADIO — Bluetooth Intercom</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ROSTIC RADIO">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f17">
+<link rel="apple-touch-icon" sizes="180x180" href="IMG_0990.jpeg">
+<link rel="icon" type="image/jpeg" sizes="512x512" href="IMG_0990.jpeg">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{background:#0b0f17;color:#f8fafc;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:14px;overflow:hidden}
+  .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px}
+  .brand{font-weight:900;font-size:16px;color:#f59e0b;letter-spacing:.5px}
+  .sub{font-size:11px;color:#94a3b8;display:flex;align-items:center;gap:6px;margin-top:2px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#eab308}
+  .dot.on{background:#22c55e}
+  .pill{background:#1e293b;border:1px solid #334155;color:#e2e8f0;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .ch{background:#131a29;border:2px solid #1e293b;border-radius:16px;padding:16px 10px;text-align:center;cursor:pointer;transition:.15s}
+  .ch.act{border-color:#f59e0b;background:linear-gradient(135deg,#2b1d0e,#131a29);box-shadow:0 0 18px rgba(245,158,11,.25)}
+  .ch-ico{font-size:26px;margin-bottom:6px}
+  .ch-name{font-weight:800;font-size:13px;color:#fff}
+  .ch-sub{font-size:10px;color:#94a3b8;margin-top:2px}
+  .ptt-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  .ptt{width:190px;height:190px;border-radius:50%;border:6px solid #334155;background:radial-gradient(circle,#1e293b,#0f172a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .ptt.live{border-color:#ef4444;background:radial-gradient(circle,#dc2626,#7f1d1d);box-shadow:0 0 35px rgba(239,68,68,.6);transform:scale(1.03)}
+  .ptt-ico{font-size:44px}
+  .ptt-txt{font-weight:900;font-size:14px;margin-top:6px;letter-spacing:.5px}
+  .ptt-hint{font-size:11px;color:#94a3b8;text-align:center;max-width:270px;line-height:1.35}
+  .ftr{background:#131a29;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cbd5e1}
+  .badge{background:#064e3b;color:#6ee7b7;padding:3px 8px;border-radius:6px;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="brand">🎧 ROSTIC BLUETOOTH RADIO</div>
+    <div class="sub"><span class="dot" id="dot"></span><span id="stTxt">Подключение...</span></div>
+  </div>
+  <button class="pill" onclick="setMyName()" id="nameBtn">👤 Staff</button>
+</div>
+
+<div class="grid">
+  <div class="ch act" id="c0" onclick="joinChannel('ALL','📢 ALL STATIONS (Директор)')">
+    <div class="ch-ico">📢</div>
+    <div class="ch-name">ALL STATIONS</div>
+    <div class="ch-sub">Директор / Весь ресторан</div>
+  </div>
+  <div class="ch" id="c1" onclick="joinChannel('KITCHEN','🍳 KITCHEN (Кухня)')">
+    <div class="ch-ico">🍳</div>
+    <div class="ch-name">KITCHEN</div>
+    <div class="ch-sub">Кухня / Фритюр / Гриль</div>
+  </div>
+  <div class="ch" id="c2" onclick="joinChannel('PANERA','🍔 PANERA / COUNTER')">
+    <div class="ch-ico">🍔</div>
+    <div class="ch-name">PANERA</div>
+    <div class="ch-sub">Сборка / Касса / Выдача</div>
+  </div>
+  <div class="ch" id="c3" onclick="joinChannel('HALL','🧹 HALL (Зал)')">
+    <div class="ch-ico">🧹</div>
+    <div class="ch-name">HALL</div>
+    <div class="ch-sub">Зал / Уборка / Гости</div>
+  </div>
+</div>
+
+<div class="ptt-wrap">
+  <button class="ptt" id="pttBtn" onclick="toggleMic()">
+    <div class="ptt-ico" id="pttIco">🔇</div>
+    <div class="ptt-txt" id="pttTxt">TAP TO TALK</div>
+  </button>
+  <div class="ptt-hint" id="hintTxt">Наденьте Bluetooth-наушник → нажмите кнопку выше или кнопку на самом наушнике, чтобы говорить в эфир</div>
+</div>
+
+<div class="ftr">
+  <span id="roomLbl">Канал: <b>ALL STATIONS</b></span>
+  <span class="badge" id="peerCnt">🟢 Эфир готов</span>
+</div>
+
+<div id="remAudios" style="display:none"></div>
+
+<script>
+const BASE_TOPIC = "rostic_bt_radio_2026_";
+const STUN = { iceServers: [{ urls: "stun:stun.l." + "google.com:19302" }, { urls: "stun:stun1.l." + "google.com:19302" }] };
+
+
+let myId = localStorage.getItem("rr_uid") || ("STF_" + Math.floor(1000 + Math.random()*9000));
+localStorage.setItem("rr_uid", myId);
+let myName = localStorage.getItem("rr_name") || "Staff #" + myId.slice(-2);
+let curCh = "ALL";
+let ws = null;
+let locStream = null;
+let micOpen = false;
+let peers = {};
+
+function beep(freq) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(freq, ctx.currentTime);
+    g.gain.setValueAtTime(0.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.14);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.14);
+  } catch (e) {}
+}
+
+function setMyName() {
+  const n = prompt("Введите ваше имя и должность (например: Анна • Директор):", myName);
+  if (n && n.trim()) {
+    myName = n.trim();
+    localStorage.setItem("rr_name", myName);
+    document.getElementById("nameBtn").innerText = "👤 " + myName;
+  }
+}
+
+async function ensureMic() {
+  if (!locStream) {
+    locStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    locStream.getAudioTracks().forEach(t => t.enabled = false);
+  }
+  if ("wakeLock" in navigator) {
+    try { await navigator.wakeLock.request("screen"); } catch (e) {}
+  }
+}
+
+function setupBluetoothButton() {
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: "ROSTIC Bluetooth Intercom", artist: myName, album: curCh });
+    navigator.mediaSession.setActionHandler("play", () => toggleMic(true));
+    navigator.mediaSession.setActionHandler("pause", () => toggleMic(false));
+    navigator.mediaSession.setActionHandler("toggleplaypause", () => toggleMic());
+  }
+}
+
+async function toggleMic(forceState) {
+  try {
+    await ensureMic();
+  } catch (e) {
+    alert("Разрешите доступ к микрофону для работы рации!");
+    return;
+  }
+  micOpen = typeof forceState === "boolean" ? forceState : !micOpen;
+  locStream.getAudioTracks().forEach(t => t.enabled = micOpen);
+  const btn = document.getElementById("pttBtn");
+  btn.classList.toggle("live", micOpen);
+  document.getElementById("pttIco").innerText = micOpen ? "🎙️" : "🔇";
+  document.getElementById("pttTxt").innerText = micOpen ? "ON AIR • ГОВОРИТЕ" : "TAP TO TALK";
+  beep(micOpen ? 980 : 520);
+  setupBluetoothButton();
+}
+
+function pub(obj) {
+  obj.from = myId;
+  obj.name = myName;
+  fetch("https://ntfy.sh" + BASE_TOPIC + curCh, { method: "POST", body: JSON.stringify(obj) }).catch(()=>{});
+}
+
+function closeAllPeers() {
+  Object.values(peers).forEach(p => { try { p.pc.close(); } catch (e) {} });
+  peers = {};
+  document.getElementById("remAudios").innerHTML = "";
+}
+
+async function getPeer(remoteId, remoteName, initiator) {
+  if (peers[remoteId]) return peers[remoteId];
+  await ensureMic();
+  const pc = new RTCPeerConnection(STUN);
+  const entry = { pc, q: [], name: remoteName || remoteId };
+  peers[remoteId] = entry;
+  locStream.getTracks().forEach(t => pc.addTrack(t, locStream));
+  pc.onicecandidate = ev => {
+    if (ev.candidate) pub({ t: "ice", to: remoteId, c: ev.candidate });
+  };
+  pc.ontrack = ev => {
+    let aud = document.getElementById("aud_" + remoteId);
+    if (!aud) {
+      aud = document.createElement("audio");
+      aud.id = "aud_" + remoteId;
+      aud.autoplay = true;
+      aud.playsInline = true;
+      document.getElementById("remAudios").appendChild(aud);
+    }
+    aud.srcObject = ev.streams[0];
+    aud.play().catch(()=>{});
+  };
+  if (initiator) {
+    const off = await pc.createOffer();
+    await pc.setLocalDescription(off);
+    pub({ t: "off", to: remoteId, sdp: off });
+  }
+  updatePeerCount();
+  return entry;
+}
+
+function updatePeerCount() {
+  const n = Object.keys(peers).length;
+  document.getElementById("peerCnt").innerText = n > 0 ? ("🟢 В эфире: " + (n + 1)) : "🟢 Ожидание коллег";
+}
+
+function joinChannel(ch, label) {
+  curCh = ch;
+  ["ALL","KITCHEN","PANERA","HALL"].forEach((code, idx) => {
+    document.getElementById("c" + idx).classList.toggle("act", code === ch);
+  });
+  document.getElementById("roomLbl").innerHTML = "Канал: <b>" + label + "</b>";
+  closeAllPeers();
+  if (ws) { try { ws.close(); } catch (e) {} }
+  ws = new WebSocket("wss://ntfy.sh/" + BASE_TOPIC + ch + "/ws");
+  ws.onopen = () => {
+    document.getElementById("dot").classList.add("on");
+    document.getElementById("stTxt").innerText = "Bluetooth Intercom • Без VPN";
+    pub({ t: "hello" });
+  };
+  ws.onclose = () => {
+    document.getElementById("dot").classList.remove("on");
+    document.getElementById("stTxt").innerText = "Переподключение...";
+  };
+  ws.onmessage = async ev => {
+    let env; try { env = JSON.parse(ev.data); } catch (e) { return; }
+    if (!env.message) return;
+    let d; try { d = JSON.parse(env.message); } catch (e) { return; }
+    if (d.from === myId) return;
+    if (d.to && d.to !== myId) return;
+    if (d.t === "hello") {
+      await getPeer(d.from, d.name, true);
+    } else if (d.t === "off") {
+      const p = await getPeer(d.from, d.name, false);
+      await p.pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+      for (const c of p.q) await p.pc.addIceCandidate(new RTCIceCandidate(c));
+      p.q = [];
+      const ans = await p.pc.createAnswer();
+      await p.pc.setLocalDescription(ans);
+      pub({ t: "ans", to: d.from, sdp: ans });
+    } else if (d.t === "ans" && peers[d.from]) {
+      const p = peers[d.from];
+      await p.pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+      for (const c of p.q) await p.pc.addIceCandidate(new RTCIceCandidate(c));
+      p.q = [];
+    } else if (d.t === "ice" && peers[d.from]) {
+      const p = peers[d.from];
+      if (p.pc.remoteDescription) await p.pc.addIceCandidate(new RTCIceCandidate(d.c));
+      else p.q.push(d.c);
+    }
+  };
+}
+
+document.getElementById("nameBtn").innerText = "👤 " + myName;
+joinChannel("ALL", "📢 ALL STATIONS (Директор)");
+</script>
+</body>
+</html>
