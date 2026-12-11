@@ -247,7 +247,9 @@ function connect(){
     let env;try{env=JSON.parse(ev.data);}catch(e){return;}
     if(!env.message)return;
     let d;try{d=JSON.parse(env.message);}catch(e){return;}
-    if(d.t==="story"){saveStory(d);return;}
+        if(d.t==="story"){saveStory(d);chime();if("Notification"in window&&Notification.permission==="granted")try{new Notification("SAMLOCO VIP",{body:d.cap||"New VIP Story / Promo!"});}catch(e){}return;}
+    if("Notification"in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
+
     const msgCid=d.cid;
     if(!msgCid)return;
     if(owner&&msgCid!==UID)regCust(msgCid);
