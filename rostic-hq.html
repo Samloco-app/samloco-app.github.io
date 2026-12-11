@@ -410,12 +410,20 @@ async function startCall(video) {
   } catch (e) { alert("Camera/Mic access required"); endCall(); }
 }
 
+
 async function handleRtc(d) {
   if (d.k === "end") { endCall(true); return; }
+  if (d.k === "ice") {
+    if (pc && pc.remoteDescription) await pc.addIceCandidate(new RTCIceCandidate(d.c));
+    else iceQueue.push(d.c);
+    return;
+  }
   if (d.k === "off") {
     chime();
     const caller = d.from === "HQ" ? "Central HQ" : ("Branch " + d.branch);
-    if (!confirm("Incoming " + (d.vid ? "Video" : "Voice") + " Call from " + caller + ". Answer?")) { pub(d.branch, { t: "rtc", k: "end" }); return; }
+    if (!confirm("Incoming " + (d.vid ? "Video" : "Voice") + " Call from " + caller + ". Answer?")) {
+      iceQueue = []; pub(d.branch, { t: "rtc", k: "end" }); return;
+    }
     if (isHQ && d.branch !== activeBranch) selectBranch(d.branch);
     await initPC(!!d.vid);
     await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
@@ -428,53 +436,39 @@ async function handleRtc(d) {
     await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
     for (const c of iceQueue) await pc.addIceCandidate(new RTCIceCandidate(c));
     iceQueue = [];
-  } else if (d.k === "ice" && pc) {
-    if (pc.remoteDescription) await pc.addIceCandidate(new RTCIceCandidate(d.c));
-    else iceQueue.push(d.c);
   }
 }
-
 function endCall(remote) {
   if (!remote) pub(activeBranch, { t: "rtc", k: "end" });
   if (pc) { pc.close(); pc = null; }
   if (locStream) { locStream.getTracks().forEach(t => t.stop()); locStream = null; }
   document.getElementById("rtcBox").classList.remove("show");
 }
-
 function reconnect() {
   if (ws) { try { ws.close(); } catch (e) {} }
   const topics = isHQ ? branches.map(topicFor).join(",") : topicFor(myBranch);
   ws = new WebSocket("wss://ntfy.sh/" + topics + "/ws");
   ws.onopen = () => { document.getElementById("dot").classList.add("on"); document.getElementById("stTxt").innerText = "Live • No VPN"; };
   ws.onclose = () => { document.getElementById("dot").classList.remove("on"); document.getElementById("stTxt").innerText = "Reconnecting..."; setTimeout(reconnect, 3000); };
-  ws.onmessage = ev => {
+  ws.onmessage = async ev => {
     let env; try { env = JSON.parse(ev.data); } catch (e) { return; }
-    if (!env.message) return;
-    let d; try { d = JSON.parse(env.message); } catch (e) { return; }
-    const mine = isHQ ? (d.from === "HQ") : (d.from !== "HQ");
-    if (mine) return;
-    const b = d.branch || myBranch;
-    if (!isHQ && b !== myBranch) return;
+    let raw = env.message;
+    if (!raw && env.attachment && env.attachment.url) {
+      try { raw = await (await fetch(env.attachment.url)).text(); } catch (e) { return; }
+    }
+    if (!raw) return;
+    let d; try { d = JSON.parse(raw); } catch (e) { return; }
+    const mine = isHQ ? (d.from === "HQ") : (d.from !== "HQ"); if (mine) return;
+    const b = d.branch || myBranch; if (!isHQ && b !== myBranch) return;
     if (d.t === "txt" || d.t === "aud") {
       const h = getHist(b);
-      if (!h.some(x => x.id === d.id)) {
-        h.push(d); saveHist(b, h);
-        if (b !== activeBranch) unread[b] = (unread[b] || 0) + 1;
-        syncUI(); chime();
-      }
-    } else if (d.t === "del") {
-      saveHist(b, getHist(b).filter(x => x.id !== d.id));
-      render();
-    } else if (d.t === "rtc") {
-      handleRtc(d);
-    }
+      if (!h.some(x => x.id === d.id)) { h.push(d); saveHist(b, h); if (b !== activeBranch) unread[b] = (unread[b] || 0) + 1; syncUI(); chime(); }
+    } else if (d.t === "del") { saveHist(b, getHist(b).filter(x => x.id !== d.id)); render(); }
+    else if (d.t === "rtc") handleRtc(d);
   };
 }
-
-if (checkAccess()) {
-  syncUI();
-  reconnect();
-}
+if (checkAccess()) { syncUI(); reconnect(); }
 </script>
+
 </body>
 </html>
