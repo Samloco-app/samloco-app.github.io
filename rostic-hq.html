@@ -24,7 +24,7 @@ body{background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-dire
 header{background:var(--card);border-bottom:1px solid var(--border);padding:10px 10px;display:flex;align-items:center;justify-content:space-between;gap:5px}
 .brand{display:flex;align-items:center;gap:8px;min-width:0}
 .logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#9f1239);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:15px;flex-shrink:0}
-.title h1{font-size:13.5px;font-weight:700;white-space:nowrap}
+.title h1{font-size:12px;font-weight:700;line-height:1.1}
 .status{font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:4px}
 .dot{width:7px;height:7px;border-radius:50%;background:#f59e0b}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
@@ -155,23 +155,25 @@ let myKey = (qp.get("key") || localStorage.getItem("rc2_key") || "").trim();
 let branches = JSON.parse(localStorage.getItem("rc2_branches") || '["ARBAT","TVERSKAYA","SOKOLNIKI"]');
 let activeBranch = myBranch || branches[0];
 let unread = {};
+let myUid = localStorage.getItem("rc2_uid") || ("U_" + Math.random().toString(36).slice(2, 7));
+localStorage.setItem("rc2_uid", myUid);
+let myStaffName = localStorage.getItem("rc2_staff_name") || "";
 let ws, pc, locStream, mediaRec, chunks = [], iceQueue = [];
 
 let myAv = localStorage.getItem("rc2_my_av") || "";
 let avMap = {};
 try { avMap = JSON.parse(localStorage.getItem("rc2_av_map") || "{}"); } catch (e) {}
 
-function avKey() { return isHQ ? "HQ" : ("BR_" + myBranch); }
-if (myAv) avMap[avKey()] = myAv;
+if (myAv) avMap[myUid] = myAv;
 
 function renderAv(key, label, imgData) {
   const src = imgData || avMap[key] || "";
   if (src) return '<img src="' + src + '" alt="">';
-  return (label || "R").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "R";
+  return (label || "R").replace(/[^A-Za-zА-Яа-я0-9]/g, "").slice(0, 2).toUpperCase() || "R";
 }
 
 function refreshMyAv() {
-  document.getElementById("myAv").innerHTML = renderAv(avKey(), isHQ ? "HQ" : myBranch, myAv);
+  document.getElementById("myAv").innerHTML = renderAv(myUid, isHQ ? "HQ" : (myStaffName || myBranch), myAv);
 }
 refreshMyAv();
 
@@ -190,7 +192,7 @@ function uploadAv(e) {
       ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 80, 80);
       myAv = c.toDataURL("image/jpeg", 0.65);
       localStorage.setItem("rc2_my_av", myAv);
-      avMap[avKey()] = myAv;
+      avMap[myUid] = myAv;
       localStorage.setItem("rc2_av_map", JSON.stringify(avMap));
       refreshMyAv();
       render();
@@ -236,6 +238,10 @@ function joinByCode() {
   }
   if (k !== pinFor(b)) return alert("Invalid Invite PIN for " + b);
   myBranch = b; myKey = k;
+  if (!myStaffName) {
+    myStaffName = (prompt("Enter your Name & Role (e.g. Anna - Hall):") || "Staff").trim();
+    localStorage.setItem("rc2_staff_name", myStaffName);
+  }
   checkAccess(); syncUI(); reconnect();
 }
 
@@ -269,6 +275,10 @@ function switchMode() {
     isHQ = false;
     localStorage.removeItem("rc2_hq_ok");
     activeBranch = myBranch;
+    if (!myStaffName) {
+      myStaffName = (prompt("Enter your Name & Role (e.g. Anna - Hall):") || "Staff").trim();
+      localStorage.setItem("rc2_staff_name", myStaffName);
+    }
     syncUI(); reconnect();
   }
 }
@@ -290,7 +300,7 @@ function copyInvite() {
   const code = pinFor(activeBranch);
   const link = location.origin + location.pathname + "?branch=" + activeBranch + "&key=" + code;
   if (navigator.clipboard) navigator.clipboard.writeText(link).catch(function() {});
-  alert("Invite Link for " + activeBranch + " copied!\n\nLink: " + link + "\nBranch PIN: " + code + "\n\nSend this private link to the " + activeBranch + " director.");
+  alert("Invite Link for " + activeBranch + " copied!\n\nLink: " + link + "\nBranch PIN: " + code + "\n\nSend this private link to all " + activeBranch + " staff & directors.");
 }
 
 function installHelp() {
@@ -310,8 +320,8 @@ function syncUI() {
   document.getElementById("bcastBtn").style.display = isHQ ? "inline-block" : "none";
   document.getElementById("invBtn").style.display = isHQ ? "inline-block" : "none";
   document.getElementById("channelLbl").innerText = isHQ
-    ? ("HQ <-> " + activeBranch + " (PIN: " + pinFor(activeBranch) + ")")
-    : (myBranch + " <-> Central HQ (Private)");
+    ? ("HQ <-> " + activeBranch + " Group (PIN: " + pinFor(activeBranch) + ")")
+    : (myBranch + " Staff & HQ Group");
 
   if (isHQ) {
     const list = document.getElementById("branchList");
@@ -326,7 +336,6 @@ function syncUI() {
   }
   render();
 }
-
 function topicFor(b) {
   return NET_KEY + "_" + b + "_" + pinFor(b);
 }
@@ -338,13 +347,17 @@ function saveHist(b, arr) {
   localStorage.setItem("rc2_h_" + b, JSON.stringify(arr.slice(-100)));
 }
 
+function getSenderName(b) {
+  return isHQ ? "Central Office (HQ)" : ((myStaffName || "Staff") + " • " + b);
+}
+
 function render() {
   const chat = document.getElementById("chat");
   const arr = getHist(activeBranch);
-  chat.innerHTML = '<div class="sys">Private Line: ' + activeBranch + ' <-> Central HQ<br>Isolated from all other restaurants • Works without VPN</div>';
+  chat.innerHTML = '<div class="sys">🔒 ' + activeBranch + ' Staff &amp; Central HQ Group<br>Isolated from all other restaurants • Works without VPN</div>';
   arr.forEach(function(m) {
-    const mine = isHQ ? (m.from === "HQ") : (m.from !== "HQ");
-    const senderKey = m.from === "HQ" ? "HQ" : ("BR_" + m.branch);
+    const mine = m.uid ? (m.uid === myUid) : (isHQ ? (m.from === "HQ") : (m.from !== "HQ"));
+    const senderKey = m.uid || (m.from === "HQ" ? "HQ" : ("BR_" + m.branch));
     if (m.av) {
       avMap[senderKey] = m.av;
       localStorage.setItem("rc2_av_map", JSON.stringify(avMap));
@@ -355,13 +368,13 @@ function render() {
 
     const avEl = document.createElement("div");
     avEl.className = "av";
-    avEl.innerHTML = renderAv(senderKey, m.from === "HQ" ? "HQ" : m.branch, m.av);
+    avEl.innerHTML = renderAv(senderKey, m.sender || m.branch, m.av);
 
     const d = document.createElement("div");
     d.className = "msg";
     const s = document.createElement("div");
     s.className = "sender";
-    s.innerText = m.from === "HQ" ? "Central Office (HQ)" : ("Director • " + m.branch);
+    s.innerText = m.sender || (m.from === "HQ" ? "Central Office (HQ)" : ("Staff • " + m.branch));
     d.appendChild(s);
     if (m.t === "aud") {
       const a = document.createElement("audio");
@@ -386,16 +399,14 @@ function render() {
 
 function pub(b, obj) {
   const payload = Object.assign({}, obj, {
+    uid: myUid,
+    sender: getSenderName(b),
     from: isHQ ? "HQ" : myBranch,
     branch: b,
     tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   });
   if (myAv && !payload.av) payload.av = myAv;
-       fetch("https://ntfy.sh" + "/" + topicFor(b), {
-
- 
-
-
+  fetch("https://ntfy.sh" + "/" + topicFor(b), {
     method: "POST",
     body: JSON.stringify(payload)
   });
@@ -407,7 +418,7 @@ function sendTxt() {
   if (!v) return;
   inp.value = "";
   const id = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-  const msg = { id: id, t: "txt", v: v, av: myAv, from: isHQ ? "HQ" : myBranch, branch: activeBranch, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+  const msg = { id: id, uid: myUid, sender: getSenderName(activeBranch), t: "txt", v: v, av: myAv, from: isHQ ? "HQ" : myBranch, branch: activeBranch, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
   const h = getHist(activeBranch); h.push(msg); saveHist(activeBranch, h); render();
   pub(activeBranch, msg);
 }
@@ -418,7 +429,7 @@ function broadcast() {
   if (!v) return;
   branches.forEach(function(b) {
     const id = "m_" + Date.now() + "_" + b;
-    const msg = { id: id, t: "txt", v: "[HQ BROADCAST] " + v, av: myAv, from: "HQ", branch: b, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+    const msg = { id: id, uid: myUid, sender: "Central Office (HQ)", t: "txt", v: "📢 [HQ BROADCAST] " + v, av: myAv, from: "HQ", branch: b, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
     const h = getHist(b); h.push(msg); saveHist(b, h);
     pub(b, msg);
   });
@@ -445,7 +456,7 @@ async function toggleMic() {
       const reader = new FileReader();
       reader.onloadend = function() {
         const id = "m_" + Date.now();
-        const msg = { id: id, t: "aud", v: reader.result, av: myAv, from: isHQ ? "HQ" : myBranch, branch: activeBranch, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+        const msg = { id: id, uid: myUid, sender: getSenderName(activeBranch), t: "aud", v: reader.result, av: myAv, from: isHQ ? "HQ" : myBranch, branch: activeBranch, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
         const h = getHist(activeBranch); h.push(msg); saveHist(activeBranch, h); render();
         pub(activeBranch, msg);
       };
@@ -488,7 +499,7 @@ async function handleRtc(d) {
   }
   if (d.k === "off") {
     chime();
-    const caller = d.from === "HQ" ? "Central HQ" : ("Branch " + d.branch);
+    const caller = d.sender || (d.from === "HQ" ? "Central HQ" : ("Branch " + d.branch));
     if (!confirm("Incoming " + (d.vid ? "Video" : "Voice") + " Call from " + caller + ". Answer?")) {
       iceQueue = []; pub(d.branch, { t: "rtc", k: "end" }); return;
     }
@@ -528,9 +539,9 @@ function reconnect() {
     }
     if (!raw) return;
     let d; try { d = JSON.parse(raw); } catch (e) { return; }
-    const mine = isHQ ? (d.from === "HQ") : (d.from !== "HQ"); if (mine) return;
+    if (d.uid && d.uid === myUid) return;
     const b = d.branch || myBranch; if (!isHQ && b !== myBranch) return;
-    const senderKey = d.from === "HQ" ? "HQ" : ("BR_" + b);
+    const senderKey = d.uid || (d.from === "HQ" ? "HQ" : ("BR_" + b));
     if (d.av) {
       avMap[senderKey] = d.av;
       localStorage.setItem("rc2_av_map", JSON.stringify(avMap));
@@ -543,7 +554,14 @@ function reconnect() {
     else if (d.t === "rtc") handleRtc(d);
   };
 }
-if (checkAccess()) { syncUI(); reconnect(); }
+
+if (checkAccess()) {
+  if (!isHQ && !myStaffName) {
+    myStaffName = (prompt("Enter your Name & Role (e.g. Anna - Hall):") || "Staff").trim();
+    localStorage.setItem("rc2_staff_name", myStaffName);
+  }
+  syncUI(); reconnect();
+}
 </script>
 </body>
 </html>
