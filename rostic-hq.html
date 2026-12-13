@@ -391,7 +391,11 @@ function pub(b, obj) {
     tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   });
   if (myAv && !payload.av) payload.av = myAv;
-  fetch("https://ntfy.sh" + topicFor(b), {
+       fetch("https://ntfy.sh" + "/" + topicFor(b), {
+
+ 
+
+
     method: "POST",
     body: JSON.stringify(payload)
   });
