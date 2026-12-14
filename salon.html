@@ -225,11 +225,13 @@ function syncRole(){
 }
 function regCust(cid){
   if(!cid)return;
-  if(!custMap[cid])custMap[cid]={name:"Гость "+cid.slice(-4),ts:Date.now()};
+  const isNew=!custMap[cid];
+  if(isNew)custMap[cid]={name:"Гость "+cid.slice(-4),ts:Date.now()};
   custMap[cid].ts=Date.now();localStorage.setItem("au_cmap_"+SALON,JSON.stringify(custMap));
-  if(owner&&!activeCust)activeCust=cid;
+  if(owner&&(!activeCust||activeCust===UID||isNew)){activeCust=cid;loadHist();drawSt();}
   renderCustStrip();
 }
+
 function renderCustStrip(){
   const box=document.getElementById("ownThreads"),strip=document.getElementById("custStrip");
   box.classList.toggle("hide",!owner);if(!owner)return;
