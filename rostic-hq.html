@@ -608,23 +608,7 @@ function reconnect() {
     if (!raw && env.attachment && env.attachment.url) {
       try { raw = await (await fetch(env.attachment.url)).text(); } catch (e) { return; }
     }
-    if (!raw) return;
-    let d; try { d = JSON.parse(raw); } catch (e) { return; }
-    if (d.uid && d.uid === myUid) return;
-    const b = d.branch || myBranch; if (!isHQ && b !== myBranch) return;
-    const senderKey = d.uid || (d.from === "HQ" ? "HQ" : ("BR_" + b));
-    if (d.av) {
-      avMap[senderKey] = d.av;
-      localStorage.setItem("rc2_av_map", JSON.stringify(avMap));
-    }
-    if (d.t === "av") { render(); return; }
-    if (d.t === "txt" || d.t === "aud") {
-      const h = getHist(b);
-      if (!h.some(function(x) { return x.id === d.id; })) { h.push(d); saveHist(b, h); if (b !== activeBranch) unread[b] = (unread[b] || 0) + 1; syncUI(); chime(); }
-    } else if (d.t === "del") { saveHist(b, getHist(b).filter(function(x) { return x.id !== d.id; })); render(); }
-    else if (d.t === "rtc") handleRtc(d);
-  };
-}
+   
 
 if (checkAccess()) {
   if (!isHQ && !myStaffName) {
