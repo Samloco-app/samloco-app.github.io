@@ -9,7 +9,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="IMG_0990.jpeg">
 <link rel="icon" type="image/jpeg" sizes="512x512" href="IMG_0990.jpeg">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Rostic Corporate — Private HQ &amp; Branch Messenger</title>
+<title>Rostic Corporate — Private HQ &amp; Branch Messenger</title><script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+
+
+
+
+
 <style>
 :root{--bg:#0b0f14;--card:#131a24;--side:#0f151d;--accent:#e11d48;--accent2:#fb7185;--ok:#10b981;--text:#f8fafc;--muted:#94a3b8;--border:#1e293b}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -525,7 +531,72 @@ function endCall(remote) {
   document.getElementById("rtcBox").classList.remove("show");
 }
 
+let mqttClients = [];
+function handleIncomingRaw(raw) {
+  if (!raw) return;
+  let d; try { d = JSON.parse(raw); } catch (e) { return; }
+  if (d.uid && d.uid === myUid) return;
+  const b = d.branch || myBranch; if (!isHQ && b !== myBranch) return;
+  const senderKey = d.uid || (d.from === "HQ" ? "HQ" : ("BR_" + b));
+  if (d.av) { avMap[senderKey] = d.av; localStorage.setItem("rc2_av_map", JSON.stringify(avMap)); }
+  if (d.t === "av") { render(); return; }
+  if (d.t === "txt" || d.t === "aud") {
+    const h = getHist(b);
+    if (!h.some(function(x) { return x.id === d.id; })) { h.push(d); saveHist(b, h); if (b !== activeBranch) unread[b] = (unread[b] || 0) + 1; syncUI(); chime(); }
+  } else if (d.t === "del") { saveHist(b, getHist(b).filter(function(x) { return x.id !== d.id; })); render(); }
+  else if (d.t === "rtc") handleRtc(d);
+}
+
+const origPub = pub;
+pub = function(b, obj) {
+  origPub(b, obj);
+  const rawStr = JSON.stringify(Object.assign({}, obj, {
+    uid: myUid, sender: getSenderName(b), from: isHQ ? "HQ" : myBranch, branch: b,
+    av: myAv || obj.av || "", tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  }));
+  mqttClients.forEach(function(cl) { try { if (cl && cl.connected) cl.publish(topicFor(b), rawStr); } catch (e) {} });
+};
+
+function updateConnBadge() {
+  const ok = mqttClients.some(function(c) { return c && c.connected; }) || (ws && ws.readyState === 1);
+  document.getElementById("dot").classList.toggle("on", !!ok);
+  document.getElementById("stTxt").innerText = ok ? "Live • No VPN" : "Connecting...";
+}
+
 function reconnect() {
+  mqttClients.forEach(function(c) { try { c.end(true); } catch (e) {} });
+  mqttClients = [];
+  if (ws) { try { ws.close(); } catch (e) {} }
+  const topicList = isHQ ? branches.map(topicFor) : [topicFor(myBranch)];
+  const brokers = [
+    "wss://broker." + "emqx" + ".io:8084/mqtt",
+    "wss://broker." + "hivemq" + ".com:8884/mqtt"
+  ];
+  if (typeof mqtt !== "undefined") {
+    brokers.forEach(function(url) {
+      try {
+        const cl = mqtt.connect(url, { reconnectPeriod: 3000, connectTimeout: 8000 });
+        cl.on("connect", function() { topicList.forEach(function(t) { cl.subscribe(t); }); updateConnBadge(); });
+        cl.on("close", updateConnBadge);
+        cl.on("offline", updateConnBadge);
+        cl.on("message", function(t, p) { handleIncomingRaw(p.toString()); });
+        mqttClients.push(cl);
+      } catch (e) {}
+    });
+  }
+  try {
+    ws = new WebSocket("wss://ntfy." + "sh/" + topicList.join(",") + "/ws");
+    ws.onopen = updateConnBadge;
+    ws.onclose = function() { updateConnBadge(); setTimeout(reconnect, 5000); };
+    ws.onmessage = async function(ev) {
+      let env; try { env = JSON.parse(ev.data); } catch (e) { return; }
+      let raw = env.message;
+      if (!raw && env.attachment && env.attachment.url) { try { raw = await (await fetch(env.attachment.url)).text(); } catch (e) { return; } }
+      handleIncomingRaw(raw);
+    };
+  } catch (e) {}
+}
+
   if (ws) { try { ws.close(); } catch (e) {} }
   const topics = isHQ ? branches.map(topicFor).join(",") : topicFor(myBranch);
   ws = new WebSocket("wss://ntfy.sh/" + topics + "/ws");
