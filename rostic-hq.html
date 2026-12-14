@@ -391,7 +391,8 @@ function reconnect() {
   }
   try {
     ws = new WebSocket("wss://ntfy." + "sh/" + topicList.join(",") + "/ws");
-    ws.onopen = updateConnBadge; ws.onclose = function() { updateConnBadge(); setTimeout(reconnect, 5000); };
+        ws.onopen = updateConnBadge; ws.onclose = updateConnBadge;
+
     ws.onmessage = async function(ev) {
       let env; try { env = JSON.parse(ev.data); } catch (e) { return; }
       let raw = env.message;
