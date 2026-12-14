@@ -608,7 +608,11 @@ function reconnect() {
     if (!raw && env.attachment && env.attachment.url) {
       try { raw = await (await fetch(env.attachment.url)).text(); } catch (e) { return; }
     }
-   
+        handleIncomingRaw(raw);
+    };
+  } catch (e) {}
+}
+ 
 
 if (checkAccess()) {
   if (!isHQ && !myStaffName) {
