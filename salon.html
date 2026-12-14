@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AURA STUDIO MOSCOW — Beauty &amp; Boutique</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AURA Salon">
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"
+></script>
+<style>
+:root{--bg:#faf7f2;--card:#ffffff;--ink:#1f1a17;--muted:#7c716a;--rose:#b76e79;--rose2:#96525d;--gold:#c59b6d;--line:#ebe3d8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:10px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;border:2px solid #fff;box-shadow:0 2px 8px rgba(183,110,121,.25);flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover;display:none}
+.title h1{font-family:Georgia,serif;font-size:15px;letter-spacing:.5px;color:var(--ink)}
+.sub{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#eab308}
+.dot.on{background:#16a34a;box-shadow:0 0 6px #16a34a}
+.top-btns{display:flex;gap:6px}
+.chip-btn{background:#f3ece3;border:1px solid var(--line);color:var(--ink);padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer}
+.chip-btn.rose{background:var(--rose);color:#fff;border-color:var(--rose)}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+.tab{flex:1;text-align:center;padding:10px 4px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.tab.act{color:var(--rose2);border-bottom:2.5px solid var(--rose);background:#fdfaf6}
+.panel{display:none;flex:1;overflow-y:auto;padding:14px;flex-direction:column;gap:12px}
+.panel.act{display:flex}
+.hero{background:linear-gradient(135deg,#2c221e,#4a3531);color:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 8px 20px rgba(44,34,30,.15)}
+.hero h2{font-family:Georgia,serif;font-size:18px;font-weight:400}
+.hero p{font-size:12px;opacity:.85;line-height:1.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 2px 10px rgba(31,26,23,.03)}
+.svc{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.svc:last-child{border-bottom:none}
+.price{font-weight:800;color:var(--rose2);font-size:13.5px}
+.btn{width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--rose),var(--rose2));color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
+.btn-soft{background:#f3ece3;color:var(--ink)}
+.in,select.in{width:100%;background:#faf7f2;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font-size:13.5px;outline:none}
+.stamps{display:flex;justify-content:space-between;gap:8px;margin:10px 0}
+.st{width:42px;height:42px;border-radius:50%;border:1.5px dashed var(--rose);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--rose);font-size:13px}
+.st.on{background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff;border:none}
+.msgs{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:150px}
+.mrow{display:flex;align-items:flex-end;gap:7px;max-width:85%}
+.mrow.me{align-self:flex-end;flex-direction:row-reverse}
+.av-sm{width:26px;height:26px;border-radius:50%;background:var(--rose);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.av-sm img{width:100%;height:100%;object-fit:cover;display:block}
+.bub{padding:9px 13px;border-radius:15px;font-size:13.5px;line-height:1.4;word-break:break-word}
+.me .bub{background:var(--rose);color:#fff;border-bottom-right-radius:4px}
+.them .bub{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.sys{align-self:center;font-size:11px;color:var(--muted);background:#f3ece3;padding:5px 12px;border-radius:20px;text-align:center}
+footer{background:var(--card);border-top:1px solid var(--line);padding:9px 12px;display:flex;gap:7px;align-items:center}
+footer input{flex:1;background:#faf7f2;border:1px solid var(--line);border-radius:20px;padding:10px 13px;font-size:13.5px;outline:none}
+.send{width:38px;height:38px;border-radius:50%;border:none;background:var(--rose);color:#fff;font-weight:800;cursor:pointer}
+.hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(31,26,23,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px;color:#fff;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <label class="av" title="Фото профиля"><img id="avImg"><span id="avTxt">📷</span><input type="file" accept="image/*" hidden onchange="setAv(this)"></label>
+    <div class="title">
+      <h1>AURA BEAUTY &amp; SHOP</h1>
+      <div class="sub"><span class="dot" id="dot"></span><span id="stTxt">Подключение...</span> • Москва</div>
+    </div>
+  </div>
+  <div class="top-btns">
+    <button class="chip-btn" onclick="openQR()">QR</button>
+    <button class="chip-btn rose" id="roleBtn" onclick="flipRole()">Клиент</button>
+  </div>
+</header>
+<div class="tabs">
+  <div class="tab act" id="t-book" onclick="go('book',this)">✨ Услуги</div>
+  <div class="tab" id="t-shop" onclick="go('shop',this)">🛍️ Бутик</div>
+  <div class="tab" id="t-vip" onclick="go('vip',this)">💎 VIP Чат</div>
+</div>
+<div class="panel act" id="p-book">
+  <div class="hero">
+    <h2>Ваш личный бьюти-консьерж</h2>
+    <p>Онлайн-запись за 10 секунд, закрытые акции и бонусы за каждый визит без комиссий.</p>
+  </div>
+  <div class="card" id="svcList"></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:9px">
+    <div style="font-weight:800;font-size:13px;color:var(--rose2)">📅 БЫСТРАЯ ЗАПИСЬ К МАСТЕРУ</div>
+    <input class="in" id="bName" placeholder="Ваше имя">
+    <select class="in" id="bMaster"><option>Мастер: Анна (Топ-стилист)</option><option>Мастер: Елена (Колорист)</option><option>Мастер: София (Nail-эксперт)</option></select>
+    <select class="in" id="bSvc"></select>
+    <input class="in" id="bTime" placeholder="Дата и время (напр. Завтра 15:00)">
+    <button class="btn" onclick="bookNow()">Подтвердить запись</button>
+  </div>
+</div>
+<div class="panel" id="p-shop">
+  <div class="card" style="background:#fdf6f0;border-color:#ead9c9">
+    <div style="font-weight:800;font-size:13px;color:var(--rose2)">🛍️ ДОМАШНИЙ УХОД ИЗ САЛОНА</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">Забронируйте косметику в 1 клик — заберите после процедуры или закажите доставку по Москве.</div>
+  </div>
+  <div id="shopList" style="display:flex;flex-direction:column;gap:10px"></div>
+</div>
+<div class="panel" id="p-vip">
+  <div id="ownThreads" class="card hide" style="display:flex;flex-direction:column;gap:6px">
+    <div style="font-size:11px;font-weight:800;color:var(--rose2)">ЧАТЫ С КЛИЕНТАМИ:</div>
+    <div id="custStrip" style="display:flex;gap:6px;overflow-x:auto"></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--rose2)"><span>💎 КАРТА ПОСТОЯННОГО ГОСТЯ</span><span id="stCnt">0 / 5 визитов</span></div>
+    <div class="stamps"><div class="st" data-i="1">1</div><div class="st" data-i="2">2</div><div class="st" data-i="3">3</div><div class="st" data-i="4">4</div><div class="st" data-i="5">🎁</div></div>
+    <div style="font-size:11.5px;color:var(--muted)">5-й визит: <b>SPA-уход для волос в подарок</b></div>
+    <div id="ownStBtns" class="hide" style="display:flex;gap:8px;margin-top:9px">
+      <button class="btn" onclick="addStamp(1)">+1 Визит</button>
+      <button class="btn btn-soft" onclick="addStamp(0)">Сброс</button>
+    </div>
+  </div>
+  <div class="msgs" id="msgs"><div class="sys">✨ Личный чат с администратором салона</div></div>
+</div>
+<footer id="chatBar" class="hide">
+  <input id="inp" placeholder="Написать администратору..." onkeydown="if(event.key==='Enter')sendMsg()">
+  <button class="send" onclick="sendMsg()">➤</button>
+</footer>
+<div id="qrMod" class="modal hide">
+  <div style="font-family:Georgia,serif;font-size:20px">AURA BEAUTY — QR ГОСТЯ</div>
+  <div style="background:#fff;padding:16px;border-radius:18px;color:#000">
+    <img id="qrImg" width="220" height="220" style="display:block">
+    <div style="font-size:11px;font-weight:800;margin-top:6px">НАВЕДИТЕ КАМЕРУ ДЛЯ ЗАПИСИ И БОНУСОВ</div>
+  </div>
+  <button class="btn" style="max-width:240px" onclick="copyLink()">Скопировать ссылку</button>
+  <button class="btn btn-soft" style="max-width:240px" onclick="document.getElementById('qrMod').classList.add('hide')">Закрыть</button>
+</div>
+<script>
+const SERVICES=[
+  {n:"Стрижка + укладка стилист",p:"3 200 ₽",d:"60 мин"},
+  {n:"Сложное окрашивание AirTouch",p:"8 900 ₽",d:"180 мин"},
+  {n:"Маникюр + покрытие гель-лак",p:"2 400 ₽",d:"75 мин"},
+  {n:"Архитектура и окрашивание бровей",p:"1 800 ₽",d:"45 мин"},
+  {n:"Коллагеновый SPA-уход для волос",p:"3 500 ₽",d:"50 мин"}
+];
+const PRODUCTS=[
+  {n:"Шёлковое масло для волос Aura Elixir (50 мл)",p:"2 900 ₽"},
+  {n:"Увлажняющая маска Keratin Silk",p:"2 450 ₽"},
+  {n:"Крем-баттер для рук Rose & Vanilla",p:"1 350 ₽"}
+];
+const qp=new URLSearchParams(location.search),HOST=["ntfy","sh"].join("."),QRHOST=["api","qrserver","com"].join(".");
+let UID=localStorage.getItem("au_uid");if(!UID){UID="C"+Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem("au_uid",UID);}
+let SALON=(qp.get("salon")||"AURA").toUpperCase();
+let owner=(localStorage.getItem("au_owner")==="1");
+let activeCust=owner?null:UID,custMap=JSON.parse(localStorage.getItem("au_cmap_"+SALON)||"{}");
+let mqttClients=new Array(),ws,seen=new Set();
+let myAv=localStorage.getItem("au_av")||"",avMap={};
+try{avMap=JSON.parse(localStorage.getItem("au_av_map")||"{}");}catch(e){}
+if(myAv)avMap[UID]=myAv;
+
+function thId(){return owner?(activeCust||UID):UID;}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+function avHtml(u,me){const src=me?myAv:(avMap[u]||"");return src?'<img src="'+src+'">':(me?"Я":"VIP");}
+
+function initCatalog(){
+  const sl=document.getElementById("svcList"),sel=document.getElementById("bSvc"),sh=document.getElementById("shopList");
+  sl.innerHTML='<div style="font-weight:800;font-size:13px;color:var(--rose2);margin-bottom:4px">ПРАЙС-ЛИСТ САЛОНА</div>';
+  sel.innerHTML="";
+  SERVICES.forEach(s=>{
+    const row=document.createElement("div");row.className="svc";
+    row.innerHTML='<div><div style="font-weight:700;font-size:13.5px">'+esc(s.n)+'</div><div style="font-size:11px;color:var(--muted)">'+esc(s.d)+'</div></div><div class="price">'+esc(s.p)+'</div>';
+    sl.appendChild(row);
+    const opt=document.createElement("option");opt.textContent=s.n+" — "+s.p;sel.appendChild(opt);
+  });
+  sh.innerHTML="";
+  PRODUCTS.forEach(p=>{
+    const card=document.createElement("div");card.className="card";card.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px";
+    const info=document.createElement("div");info.innerHTML='<div style="font-weight:700;font-size:13.5px">'+esc(p.n)+'</div><div class="price" style="margin-top:3px">'+esc(p.p)+'</div>';
+    const btn=document.createElement("button");btn.className="chip-btn rose";btn.textContent="Заказать";
+    btn.onclick=()=>{go("vip",document.getElementById("t-vip"));document.getElementById("inp").value="🛍️ Заказ из бутика: "+p.n+" ("+p.p+")";sendMsg();};
+    card.appendChild(info);card.appendChild(btn);sh.appendChild(card);
+  });
+}
+
+function go(id,el){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("act"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("act"));
+  el.classList.add("act");document.getElementById("p-"+id).classList.add("act");
+  document.getElementById("chatBar").classList.toggle("hide",id!=="vip");
+}
+
+function bookNow(){
+  const n=document.getElementById("bName").value.trim()||("Гость "+UID.slice(-4));
+  const m=document.getElementById("bMaster").value;
+  const s=document.getElementById("bSvc").value;
+  const t=document.getElementById("bTime").value.trim()||"Ближайшее время";
+  go("vip",document.getElementById("t-vip"));
+  document.getElementById("inp").value="📅 Запись: "+s+" | "+m+" | Имя: "+n+" | Время: "+t;
+  sendMsg();
+}
+
+function setAv(el){
+  if(!el.files||!el.files.item(0))return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement("canvas");c.width=80;c.height=80;
+      const ctx=c.getContext("2d"),s=Math.min(img.width,img.height);
+      ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,80,80);
+      myAv=c.toDataURL("image/jpeg",0.65);localStorage.setItem("au_av",myAv);
+      avMap[UID]=myAv;localStorage.setItem("au_av_map",JSON.stringify(avMap));
+      loadAv();loadHist();pub({t:"av",av:myAv,cid:thId()});
+    };
+    img.src=ev.target.result;
+  };
+  r.readAsDataURL(el.files.item(0));
+}
+function loadAv(){
+  const s=localStorage.getItem("au_av");
+  if(s){myAv=s;document.getElementById("avImg").src=s;document.getElementById("avImg").style.display="block";document.getElementById("avTxt").style.display="none";}
+}
+
+function flipRole(){
+  if(!owner&&prompt("PIN администратора салона:")!=="7777")return alert("Неверный PIN");
+  owner=!owner;if(!owner)activeCust=UID;syncRole();loadHist();drawSt();
+}
+function syncRole(){
+  localStorage.setItem("au_owner",owner?"1":"0");
+  document.getElementById("roleBtn").textContent=owner?"Админ":"Клиент";
+  document.getElementById("ownStBtns").classList.toggle("hide",!owner);
+  renderCustStrip();
+}
+function regCust(cid){
+  if(!cid)return;
+  if(!custMap[cid])custMap[cid]={name:"Гость "+cid.slice(-4),ts:Date.now()};
+  custMap[cid].ts=Date.now();localStorage.setItem("au_cmap_"+SALON,JSON.stringify(custMap));
+  if(owner&&!activeCust)activeCust=cid;
+  renderCustStrip();
+}
+function renderCustStrip(){
+  const box=document.getElementById("ownThreads"),strip=document.getElementById("custStrip");
+  box.classList.toggle("hide",!owner);if(!owner)return;
+  strip.innerHTML="";
+  Object.keys(custMap).forEach(cid=>{
+    const b=document.createElement("button");b.className="chip-btn"+(cid===activeCust?" rose":"");
+    b.textContent=custMap[cid].name;b.onclick=()=>{activeCust=cid;renderCustStrip();loadHist();drawSt();};
+    strip.appendChild(b);
+  });
+}
+
+function drawSt(){
+  const v=+localStorage.getItem("au_st_"+SALON+"_"+thId())||0;
+  document.getElementById("stCnt").textContent=v+" / 5 визитов";
+  document.querySelectorAll(".st").forEach(el=>el.classList.toggle("on",+el.dataset.i<=v));
+}
+function addStamp(add){
+  if(!owner||!activeCust)return;
+  let v=+localStorage.getItem("au_st_"+SALON+"_"+activeCust)||0;
+  v=add?Math.min(5,v+1):0;localStorage.setItem("au_st_"+SALON+"_"+activeCust,v);
+  drawSt();pub({t:"st",v,cid:activeCust});
+}
+
+function loadHist(){
+  seen.clear();
+  const box=document.getElementById("msgs");
+  box.innerHTML='<div class="sys">✨ Личный чат с администратором салона</div>';
+  const list=JSON.parse(localStorage.getItem("au_h_"+SALON+"_"+thId())||"[]");
+  list.forEach(m=>renderBubble(m.x,m.u===UID,m.id,m.u));
+}
+function renderBubble(txt,me,id,u){
+  if(id&&seen.has(id))return;if(id)seen.add(id);
+  const row=document.createElement("div");row.className="mrow "+(me?"me":"them");
+  row.innerHTML='<div class="av-sm">'+avHtml(u,me)+'</div><div class="bub">'+esc(txt)+'</div>';
+  const box=document.getElementById("msgs");box.appendChild(row);box.scrollTop=box.scrollHeight;
+}
+function saveMsg(cid,m){
+  const k="au_h_"+SALON+"_"+cid,list=JSON.parse(localStorage.getItem(k)||"[]");
+  if(!list.some(x=>x.id===m.id)){list.push(m);localStorage.setItem(k,JSON.stringify(list.slice(-80)));}
+}
+function pub(obj){
+  const tp="aura-salon-"+SALON.toLowerCase();
+  const raw=JSON.stringify(Object.assign({},obj,{u:UID,av:myAv||"",cid:obj.cid||thId()}));
+  mqttClients.forEach(cl=>{try{if(cl&&cl.connected)cl.publish(tp,raw);}catch(e){}});
+  fetch("https://"+HOST+"/"+tp,{method:"POST",body:raw}).catch(()=>{});
+}
+function sendMsg(){
+  const inp=document.getElementById("inp"),x=inp.value.trim();if(!x)return;
+  if(owner&&!activeCust)return alert("Выберите чат клиента сверху");
+  const id="m_"+Date.now()+"_"+Math.random().toString(36).slice(2,5);
+  renderBubble(x,true,id,UID);saveMsg(thId(),{x,id,u:UID});pub({t:"msg",x,id,cid:thId()});
+  inp.value="";
+}
+function onRaw(raw){
+  if(!raw)return;let d;try{d=JSON.parse(raw);}catch(e){return;}
+  if(d.av&&d.u){avMap[d.u]=d.av;localStorage.setItem("au_av_map",JSON.stringify(avMap));}
+  const cid=d.cid;if(!cid)return;
+  if(owner&&cid!==UID)regCust(cid);
+  if(!owner&&cid!==UID)return;
+  if(d.u===UID)return;
+  if(d.t==="av"){loadHist();return;}
+  if(d.t==="msg"){if(cid===thId())renderBubble(d.x,false,d.id,d.u);saveMsg(cid,{x:d.x,id:d.id,u:d.u});}
+  else if(d.t==="st"){localStorage.setItem("au_st_"+SALON+"_"+cid,d.v);if(cid===thId())drawSt();}
+}
+function badge(){
+  const ok=mqttClients.some(c=>c&&c.connected)||(ws&&ws.readyState===1);
+  document.getElementById("dot").classList.toggle("on",!!ok);
+  document.getElementById("stTxt").textContent=ok?"Онлайн • Без VPN":"Подключение...";
+}
+function connect(){
+  const tp="aura-salon-"+SALON.toLowerCase();
+  ["wss://broker."+"emqx"+".io:8084/mqtt","wss://broker."+"hivemq"+".com:8884/mqtt"].forEach(url=>{
+    try{
+      const cl=mqtt.connect(url,{reconnectPeriod:3000,connectTimeout:8000});
+      cl.on("connect",()=>{cl.subscribe(tp);badge();if(!owner)pub({t:"hi",cid:UID});});
+      cl.on("close",badge);cl.on("offline",badge);
+      cl.on("message",(t,p)=>onRaw(p.toString()));
+      mqttClients.push(cl);
+    }catch(e){}
+  });
+  try{
+    ws=new WebSocket("wss://"+HOST+"/"+tp+"/ws");
+    ws.onopen=()=>{badge();if(!owner)pub({t:"hi",cid:UID});};
+    ws.onclose=badge;ws.onmessage=ev=>{let e;try{e=JSON.parse(ev.data);}catch(err){return;}onRaw(e.message);};
+  }catch(e){}
+}
+function openQR(){
+  const url=location.origin+location.pathname+"?salon="+SALON;
+  document.getElementById("qrImg").src="https://"+QRHOST+"/v1/create-qr-code/?size=240x240&ecc=M&margin=12&data="+encodeURIComponent(url);
+  document.getElementById("qrMod").classList.remove("hide");
+}
+function copyLink(){navigator.clipboard.writeText(location.origin+location.pathname+"?salon="+SALON);alert("Ссылка для гостей скопирована!");}
+
+initCatalog();loadAv();syncRole();loadHist();drawSt();connect();
+</script>
+</body>
+</html>
