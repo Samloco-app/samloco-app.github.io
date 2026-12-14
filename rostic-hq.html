@@ -595,13 +595,7 @@ function reconnect() {
       handleIncomingRaw(raw);
     };
   } catch (e) {}
-}
 
-  if (ws) { try { ws.close(); } catch (e) {} }
-  const topics = isHQ ? branches.map(topicFor).join(",") : topicFor(myBranch);
-  ws = new WebSocket("wss://ntfy.sh/" + topics + "/ws");
-  ws.onopen = function() { document.getElementById("dot").classList.add("on"); document.getElementById("stTxt").innerText = "Live • No VPN"; };
-  ws.onclose = function() { document.getElementById("dot").classList.remove("on"); document.getElementById("stTxt").innerText = "Reconnecting..."; setTimeout(reconnect, 3000); };
   ws.onmessage = async function(ev) {
     let env; try { env = JSON.parse(ev.data); } catch (e) { return; }
     let raw = env.message;
