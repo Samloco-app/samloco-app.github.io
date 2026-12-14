@@ -272,7 +272,8 @@ function addMsg(t,me,id,sender,cid){const target=cid||thId();if(target===thId())
 function addAud(src,me,id,sender,cid){const target=cid||thId();if(target===thId())renderAud(src,me,id,sender);saveItem(target,{t:"aud",x:src,id,u:sender||(me?UID:"them")});}
 function pub(obj){
   const tp="samloco-vip-"+ROOM.toLowerCase();
-  const raw=JSON.stringify(Object.assign({},obj,{u:UID,av:myAv||obj.av||"",cid:obj.cid||thId()}));
+    const raw=JSON.stringify(Object.assign({},obj,{u:UID,cid:obj.cid||thId()}));
+
   mqttClients.forEach(cl=>{try{if(cl&&cl.connected)cl.publish(tp,raw);}catch(e){}});
   fetch(HTTPS_P+HOST+"/"+tp,{method:"POST",body:raw}).catch(()=>{});
 }
