@@ -301,7 +301,9 @@ function updateBadge(){
 function connect(){
   mqttClients.forEach(c=>{try{c.end(true);}catch(e){}});mqttClients=new Array();
   if(ws)try{ws.close();}catch(e){}
-  const tp="samloco-vip-"+ROOM.toLowerCase();
+  const tp="samloco-vip-"+ROOM.toLowerCase();  if(window._poll)clearInterval(window._poll);
+  window._poll=setInterval(()=>{fetch(HTTPS_P+HOST+"/"+tp+"/json?poll=1&since=30s").then(r=>r.text()).then(t=>t.split("\n").forEach(l=>{if(!l)return;try{handleIncoming(JSON.parse(l).message);}catch(e){}})).catch(()=>{});},2000);
+
   const brokers=["wss://broker."+"emqx"+".io:8084/mqtt","wss://broker."+"hivemq"+".com:8884/mqtt"];
   if(typeof mqtt!=="undefined"){
     brokers.forEach(url=>{
