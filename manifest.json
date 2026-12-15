@@ -1,0 +1,21 @@
+{
+  "name": "SAMLOCO VIP",
+  "short_name": "SAMLOCO",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0b0b0c",
+  "theme_color": "#d4af37",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://qrserver.com",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://qrserver.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
