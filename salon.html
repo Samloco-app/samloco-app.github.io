@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AURA Salon">
+<link rel="manifest" href="/manifest.json">
+
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"
 ></script>
 <style>
@@ -302,7 +304,13 @@ function badge(){
   document.getElementById("stTxt").textContent=ok?"Онлайн • Без VPN":"Подключение...";
 }
 function connect(){
-  const tp="aura-salon-"+SALON.toLowerCase();
+  const tp="aura-salon-"+SALON.toLowerCase();  if(window._poll)clearInterval(window._poll);
+    window._poll=setInterval(()=>{fetch(HTTPS_P+HOST+"/"+tp+"/json?poll=1&since=30s").then(r=>r.text()).then(t=>t.split("\n").forEach(l=>{if(!l)return;try{onRaw(JSON.parse(l).message);}catch(e){}})).catch(()=>{});},2000);
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+  if("Notification"in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
+  document.onvisibilitychange=()=>{if(!document.hidden){connect();fetch(HTTPS_P+HOST+"/"+tp+"/json?poll=1&since=10m").then(r=>r.text()).then(t=>t.split("\n").forEach(l=>{if(!l)return;try{onRaw(JSON.parse(l).message);}catch(e){}})).catch(()=>{});}};
+
+
   ["wss://broker."+"emqx"+".io:8084/mqtt","wss://broker."+"hivemq"+".com:8884/mqtt"].forEach(url=>{
     try{
       const cl=mqtt.connect(url,{reconnectPeriod:3000,connectTimeout:8000});
