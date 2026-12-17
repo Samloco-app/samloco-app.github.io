@@ -216,7 +216,15 @@ function syncUI() {
   document.getElementById("channelLbl").innerText = isHQ ? ("HQ <-> " + activeBranch + " Group (PIN: " + pinFor(activeBranch) + ")") : (myBranch + " Staff & HQ Group");
   if (isHQ) {
     const list = document.getElementById("branchList"); list.innerHTML = "";
-    fetch("https://api.onesignal.com/notifications", {
+      
+     document.getElementById("branchList"); list.innerHTML = "";
+    branches.forEach(function(b) {
+      const btn = document.createElement("button");
+
+    const document.getElementById("branchList"); list.innerHTML = "";
+    branches.forEach(function(b) {
+      const btn = document.createElement("button");
+
 
       const btn = document.createElement("button"); btn.className = "b-item" + (b === activeBranch ? " act" : "");
       btn.innerHTML = "<span>" + b + "</span>" + (unread[b] ? '<span class="badge">' + unread[b] + "</span>" : "");
