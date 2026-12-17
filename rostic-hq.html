@@ -11,9 +11,25 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Rostic Corporate — Private HQ &amp; Branch Messenger</title>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+
 <link rel="manifest" href="/manifest.json">
-
-
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "2c101263-becd-4ceb-a247-e2ed8c27c9ff",
+    serviceWorkerPath: "OneSignalSDKWorker.js",
+    notifyButton: { enable: false }
+  });
+  const uid = localStorage.getItem("rc2_uid");
+  const isHQ = localStorage.getItem("rc2_hq_ok") === "1";
+  const branch = (localStorage.getItem("rc2_branch") || "ARBAT").toUpperCase();
+  if (uid) await OneSignal.login(uid);
+  await OneSignal.User.addTags({ app: "rostic", branch: branch, role: isHQ ? "hq" : "branch" });
+});
+</script>
 <style>
 :root{--bg:#0b0f14;--card:#131a24;--side:#0f151d;--accent:#e11d48;--accent2:#fb7185;--ok:#10b981;--text:#f8fafc;--muted:#94a3b8;--border:#1e293b}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -34,7 +50,7 @@ header{background:var(--card);border-bottom:1px solid var(--border);padding:8px;
 .dot{width:7px;height:7px;border-radius:50%;background:#f59e0b;flex-shrink:0}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .actions{display:flex;gap:4px;align-items:center;flex-shrink:0}
-button{border:none;border-radius:8px;padding:6px 8px;font-weight:600;font-size:11.5px;cursor:pointer}
+button{border:none;border-radius:8px;padding:6px 7px;font-weight:600;font-size:11.5px;cursor:pointer}
 .btn-sec{background:var(--border);color:var(--text)}
 .btn-hq{background:rgba(225,29,72,.18);border:1px solid var(--accent);color:var(--accent2);font-size:10.5px;padding:5px 7px;white-space:nowrap}
 .av-pill{display:flex;align-items:center;gap:3px;background:var(--border);padding:2px 6px 2px 2px;border-radius:999px;color:#fff;font-size:10.5px}
@@ -99,6 +115,7 @@ footer input{flex:1;width:0;background:var(--bg);border:1px solid var(--border);
       <span class="av" id="myAv"></span><span>📷</span>
     </button>
     <input type="file" id="avInput" accept="image/*" style="display:none" onchange="uploadAv(event)">
+    <button class="btn-sec" id="pushBtn" onclick="enablePush()" title="Enable Notifications">🔔</button>
     <button class="btn-hq" id="modeBtn" onclick="switchMode()">Branch</button>
     <button class="btn-sec" onclick="startCall(false)">📞</button>
     <button class="btn-sec" onclick="startCall(true)">📹</button>
@@ -115,47 +132,6 @@ footer input{flex:1;width:0;background:var(--bg);border:1px solid var(--border);
       <span id="channelLbl">Direct Line: Branch ↔ Central HQ</span>
       <div class="bar-btns">
         <button class="btn-sec" id="invBtn" style="display:none;padding:4px 7px;font-size:10.5px" onclick="copyInvite()">🔗 Invite</button>
-        <button class="btn-sec" id="bcastBtn" style="display:none;padding:4px 7px;font-size:10.5px" onclick="broadcast()">📢 All</button>
-        <button class="btn-sec" style="padding:4px 7px;font-size:10.5px" onclick="installHelp()">📲 App</button>
-      </div>
-    </div>
-    <div id="chat"></div>
-    <footer>
-      <button class="btn-mic" id="micBtn" onclick="toggleMic()">🎤</button>
-      <input id="inp" placeholder="Secure message..." onkeydown="if(event.key==='Enter')sendTxt()">
-      <button class="btn-send" onclick="sendTxt()">➤</button>
-    </footer>
-  </div>
-</div>
-<div id="rtcBox">
-  <div id="callLbl" style="font-weight:700;color:var(--accent2)">Connecting...</div>
-  <div class="vids">
-    <video id="remVid" autoplay playsinline></video>
-    <video id="locVid" autoplay muted playsinline></video>
-  </div>
-  <button class="end-btn" onclick="endCall()">End Call</button>
-</div>
-<script>
-const HQ_PIN = "8888", SECRET_SALT = "ROSTIC_MSK_2026", NET_KEY = "rostic_corp_v2_2026";
-function pinFor(b) {
-  let h = 0, s = b + "_" + SECRET_SALT;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9000;
-  return String(1000 + Math.abs(h));
-}
-const qp = new URLSearchParams(location.search);
-let isHQ = (localStorage.getItem("rc2_hq_ok") === "1");
-let myBranch = (qp.get("branch") || localStorage.getItem("rc2_branch") || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-let myKey = (qp.get("key") || localStorage.getItem("rc2_key") || "").trim();
-let branches = JSON.parse(localStorage.getItem("rc2_branches") || '["ARBAT","TVERSKAYA","SOKOLNIKI"]');
-let activeBranch = myBranch || branches[0], unread = {};
-let myUid = localStorage.getItem("rc2_uid") || ("U_" + Math.random().toString(36).slice(2, 7));
-localStorage.setItem("rc2_uid", myUid);
-let myStaffName = localStorage.getItem("rc2_staff_name") || "";
-let mqttClients = [], ws, pc, locStream, mediaRec, chunks = [], iceQueue = [];
-let myAv = localStorage.getItem("rc2_my_av") || "", avMap = {};
-try { avMap = JSON.parse(localStorage.getItem("rc2_av_map") || "{}"); } catch (e) {}
-if (myAv) avMap[myUid] = myAv;
-
 function renderAv(key, label, imgData) {
   const src = imgData || avMap[key] || "";
   if (src) return '<img src="' + src + '" alt="">';
@@ -207,18 +183,15 @@ function loginHQDirect() {
   localStorage.setItem("rc2_hq_ok", "1"); isHQ = true; if (!myBranch) myBranch = branches[0]; activeBranch = myBranch;
   checkAccess(); syncUI(); reconnect();
 }
-function chime() {
-  try {
-    const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
-    o.connect(g); g.connect(c.destination); o.frequency.value = 820;
-    g.gain.setValueAtTime(0.12, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.22);
-    o.start(); o.stop(c.currentTime + 0.22);
-  } catch (e) {}
-}
 function switchMode() {
   if (!isHQ) { loginHQDirect(); } else {
     if (!myKey && myBranch) myKey = pinFor(myBranch);
     isHQ = false; localStorage.removeItem("rc2_hq_ok"); activeBranch = myBranch; syncUI(); reconnect();
+  }
+  if (window.OneSignalDeferred) {
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.User.addTags({ app: "rostic", branch: activeBranch, role: isHQ ? "hq" : "branch" });
+    });
   }
 }
 function addBranch() {
@@ -243,7 +216,8 @@ function syncUI() {
   document.getElementById("channelLbl").innerText = isHQ ? ("HQ <-> " + activeBranch + " Group (PIN: " + pinFor(activeBranch) + ")") : (myBranch + " Staff & HQ Group");
   if (isHQ) {
     const list = document.getElementById("branchList"); list.innerHTML = "";
-    branches.forEach(function(b) {
+    fetch("https://api.onesignal.com/notifications", {
+
       const btn = document.createElement("button"); btn.className = "b-item" + (b === activeBranch ? " act" : "");
       btn.innerHTML = "<span>" + b + "</span>" + (unread[b] ? '<span class="badge">' + unread[b] + "</span>" : "");
       btn.onclick = function() { selectBranch(b); }; list.appendChild(btn);
@@ -299,12 +273,14 @@ function sendTxt() {
   const id = "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
   const msg = { id: id, uid: myUid, sender: getSenderName(activeBranch), t: "txt", v: v, av: myAv, from: isHQ ? "HQ" : myBranch, branch: activeBranch, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
   const h = getHist(activeBranch); h.push(msg); saveHist(activeBranch, h); render(); pub(activeBranch, msg);
+  sendSleepPush(v, activeBranch);
 }
 function broadcast() {
   if (!isHQ) return; const v = prompt("Broadcast announcement from Central HQ to ALL restaurants:"); if (!v) return;
   branches.forEach(function(b) {
     const id = "m_" + Date.now() + "_" + b, msg = { id: id, uid: myUid, sender: "Central Office (HQ)", t: "txt", v: "📢 [HQ BROADCAST] " + v, av: myAv, from: "HQ", branch: b, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
     const h = getHist(b); h.push(msg); saveHist(b, h); pub(b, msg);
+    sendSleepPush("📢 [HQ BROADCAST] " + v, b);
   });
   render();
 }
@@ -323,6 +299,7 @@ async function toggleMic() {
       reader.onloadend = function() {
         const id = "m_" + Date.now(), msg = { id: id, uid: myUid, sender: getSenderName(activeBranch), t: "aud", v: reader.result, av: myAv, from: isHQ ? "HQ" : myBranch, branch: activeBranch, tm: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
         const h = getHist(activeBranch); h.push(msg); saveHist(activeBranch, h); render(); pub(activeBranch, msg);
+        sendSleepPush("🎤 New Voice Note", activeBranch);
       };
       reader.readAsDataURL(new Blob(chunks, { type: mime }));
     };
@@ -344,6 +321,7 @@ async function startCall(video) {
     document.getElementById("callLbl").innerText = "Calling " + (isHQ ? activeBranch : "Central HQ") + "...";
     await initPC(video); const off = await pc.createOffer(); await pc.setLocalDescription(off);
     pub(activeBranch, { t: "rtc", k: "off", sdp: off, vid: video });
+    sendSleepPush(video ? "📹 Incoming Video Call" : "📞 Incoming Voice Call", activeBranch);
   } catch (e) { endCall(); }
 }
 async function handleRtc(d) {
@@ -377,13 +355,11 @@ function updateConnBadge() {
 function reconnect() {
   mqttClients.forEach(function(c) { try { c.end(true); } catch (e) {} }); mqttClients = [];
   if (ws) { try { ws.close(); } catch (e) {} }
-  const topicList = isHQ ? branches.map(topicFor) : [topicFor(myBranch)];  const tpAll=topicList.join(",");
-  if(window._poll)clearInterval(window._poll);
-  window._poll=setInterval(()=>{fetch("https://ntfy."+"sh/"+tpAll+"/json?poll=1&since=30s").then(r=>r.text()).then(t=>t.split("\n").forEach(l=>{if(!l)return;try{handleIncomingRaw(JSON.parse(l).message);}catch(e){}})).catch(()=>{});},2000);
-  if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
-  if("Notification"in window&&Notification.permission==="default")Notification.requestPermission().catch(()=>{});
-  document.onvisibilitychange=()=>{if(!document.hidden){reconnect();fetch("https://ntfy."+"sh/"+tpAll+"/json?poll=1&since=10m").then(r=>r.text()).then(t=>t.split("\n").forEach(l=>{if(!l)return;try{handleIncomingRaw(JSON.parse(l).message);}catch(e){}})).catch(()=>{});}};
-
+  const topicList = isHQ ? branches.map(topicFor) : [topicFor(myBranch)];
+  const tpAll = topicList.join(",");
+  if (window._poll) clearInterval(window._poll);
+  window._poll = setInterval(() => { fetch("https://ntfy." + "sh/" + tpAll + "/json?poll=1&since=30s").then(r => r.text()).then(t => t.split("\n").forEach(l => { if (!l) return; try { handleIncomingRaw(JSON.parse(l).message); } catch (e) {} })).catch(() => {}); }, 2000);
+  document.onvisibilitychange = () => { if (!document.hidden) { reconnect(); fetch("https://ntfy." + "sh/" + tpAll + "/json?poll=1&since=10m").then(r => r.text()).then(t => t.split("\n").forEach(l => { if (!l) return; try { handleIncomingRaw(JSON.parse(l).message); } catch (e) {} })).catch(() => {}); } };
   const brokers = ["wss://broker." + "emqx" + ".io:8084/mqtt", "wss://broker." + "hivemq" + ".com:8884/mqtt"];
   if (typeof mqtt !== "undefined") {
     brokers.forEach(function(url) {
@@ -398,8 +374,7 @@ function reconnect() {
   }
   try {
     ws = new WebSocket("wss://ntfy." + "sh/" + topicList.join(",") + "/ws");
-        ws.onopen = updateConnBadge; ws.onclose = updateConnBadge;
-
+    ws.onopen = updateConnBadge; ws.onclose = updateConnBadge;
     ws.onmessage = async function(ev) {
       let env; try { env = JSON.parse(ev.data); } catch (e) { return; }
       let raw = env.message;
@@ -408,6 +383,7 @@ function reconnect() {
     };
   } catch (e) {}
 }
+if (localStorage.getItem("os_rest_key")) document.getElementById("pushBtn").textContent = "🔔✓";
 if (checkAccess()) { syncUI(); reconnect(); }
 </script>
 </body>
