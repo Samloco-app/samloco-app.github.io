@@ -160,9 +160,10 @@ function handleIn(raw){
 }
 function connect(){
   const tp="rs_net_"+BRANCH.toLowerCase();
-  if(window._poll)clearInterval(window._poll);
-  window._poll=setInterval(()=>{fetch(HTTPS_P+NTFY+"/"+tp+"/json?poll=1&since=30s").then(r=>r.text()).then(t=>t.split("\n").forEach(l=>{if(!l)return;try{handleIn(JSON.parse(l).message);}catch(e){}})).catch(()=>{});},2000);
-  mqs.forEach(c=>{try{c.end(true);}catch(e){}});mqs=[];
+    if(window._poll)clearInterval(window._poll);
+  const pull=()=>fetch(HTTPS_P+NTFY+"/"+tp+"/json?poll=1&since=5m&_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>t.split("\n").forEach(l=>{if(!l)return;try{handleIn(JSON.parse(l).message);}catch(e){}})).catch(()=>{});
+  pull();window._poll=setInterval(pull,2000);document.onvisibilitychange=()=>{if(!document.hidden){connect();pull();}};
+
   if(ws)try{ws.close();}catch(e){}
   if(window.mqtt){
     [WSS_P+BROKERS[0]+":8084/mqtt",WSS_P+BROKERS[1]+":8884/mqtt"].forEach(u=>{
