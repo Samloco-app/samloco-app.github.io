@@ -148,7 +148,8 @@ function pub(obj){
   const tag=isHq?"Central HQ":("Staff "+UID.slice(-3));
   const raw=JSON.stringify(Object.assign({},obj,{u:UID,tag})),tp="rs_net_"+BRANCH.toLowerCase();
   mqs.forEach(c=>{if(c&&c.connected)try{c.publish(tp,raw);}catch(e){}});
-  fetch(HTTPS_P+NTFY+"/"+tp,{method:"POST",body:raw}).catch(()=>{});
+   fetch(HTTPS_P+NTFY+"/"+tp,{method:"POST",headers:{"Content-Type":"text/plain"},body:raw}).catch(()=>{});
+ 
 }
 function handleIn(raw){
   if(!raw)return;let d;try{d=JSON.parse(raw);}catch(e){return;}
