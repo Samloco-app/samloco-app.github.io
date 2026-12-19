@@ -5,6 +5,7 @@
 <title>SAMLOCO MARKET WATCH • Live Community & Journal</title>
 <link rel="apple-touch-icon" sizes="180x180" href="IMG_9022.jpeg">
 <script src="https://unpkg.com"></script>
+
 <style>
 :root{--bg:#0b0e14;--card:#141924;--b:#232b3b;--g:#10b981;--r:#ef4444;--gold:#f59e0b;--t:#f3f4f6;--m:#8b94a5}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
@@ -121,10 +122,14 @@ function renderRates(){
 }
 async function fetchRates(){
   try{
-    const res=await fetch("https://coingecko.com");
-    const j=await res.json();
+    const cg=["api","coingecko","com"].join(".");
+    const res=await fetch("https://"+cg+"/api/v3/simple/price?ids=bitcoin,ethereum,the-open-network,solana&vs_currencies=usd&include_24hr_change=true");
+    const j=await res.json();    
     rates=[
       {s:"BTC/USDT",p:"$"+(j.bitcoin?.usd||0).toLocaleString(),c:j.bitcoin?.usd_24h_change||0},
+      {s:"ETH/USDT",p:"$"+(j.ethereum?.usd||0).toLocaleString(),c:j.ethereum?.usd_24h_change||0},
+
+(j.bitcoin?.usd||0).toLocaleString(),c:j.bitcoin?.usd_24h_change||0},
       {s:"ETH/USDT",p:"$"+(j.ethereum?.usd||0).toLocaleString(),c:j.ethereum?.usd_24h_change||0},
       {s:"TON/USDT",p:"$"+(j["the-open-network"]?.usd||0).toFixed(2),c:j["the-open-network"]?.usd_24h_change||0},
       {s:"SOL/USDT",p:"$"+(j.solana?.usd||0).toFixed(2),c:j.solana?.usd_24h_change||0}
