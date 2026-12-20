@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SAMLOCO MARKET • VIP Каталог и Партнёры Москвы</title>
+<link rel="apple-touch-icon" sizes="180x180" href="IMG_9022.jpeg">
+<script src="https://unpkg.com"></script>
+<style>
+:root{--bg:#0b0e14;--card:#141924;--b:#232b3b;--g:#10b981;--gold:#f59e0b;--t:#f3f4f6;--m:#8b94a5}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body{background:var(--bg);color:var(--t);display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto;overflow:hidden}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#10141d;border-bottom:1px solid var(--b)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;margin-right:6px}
+.dot.live{background:var(--g);box-shadow:0 0 8px var(--g)}
+.pill{padding:6px 11px;border-radius:18px;font-size:12px;font-weight:700;border:1px solid var(--b);background:#1b2230;color:#fff;cursor:pointer}
+.pill.gold{background:rgba(245,158,11,.18);border-color:var(--gold);color:#fcd34d}
+.cats{display:flex;gap:6px;padding:9px 12px;background:#0e121b;border-bottom:1px solid var(--b);overflow-x:auto}
+.cat{padding:6px 12px;border-radius:16px;font-size:12px;font-weight:700;background:#161c28;color:var(--m);border:1px solid var(--b);white-space:nowrap;cursor:pointer}
+.cat.active{background:var(--gold);color:#111;border-color:var(--gold)}
+.panel{display:none;flex:1;overflow-y:auto;padding:12px;flex-direction:column;gap:10px}
+.panel.active{display:flex}
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:13px}
+.item{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.tag{font-size:10px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(245,158,11,.15);color:#fcd34d;display:inline-block}
+.promo{font-size:11px;font-weight:800;color:var(--g);background:rgba(16,185,129,.12);border:1px dashed var(--g);padding:4px 8px;border-radius:8px;display:inline-block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.inp{background:#0f131c;border:1px solid var(--b);border-radius:10px;padding:10px;color:#fff;font-size:14px;width:100%;outline:none}
+.btn{padding:11px 14px;border-radius:11px;border:none;font-weight:800;font-size:13px;cursor:pointer;width:100%;background:var(--gold);color:#111}
+.btn.sec{background:#1e2636;color:#fff;border:1px solid var(--b)}
+.msg{padding:9px 13px;border-radius:14px;font-size:14px;max-width:84%;word-break:break-word}
+.me{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:4px}
+.them{align-self:flex-start;background:#1a202e;border:1px solid var(--b);border-bottom-left-radius:4px}
+.bar{display:flex;gap:8px;padding:10px 12px;background:#10141d;border-top:1px solid var(--b)}
+.nav{display:flex;background:#10141d;border-top:1px solid var(--b)}
+.ntab{flex:1;text-align:center;padding:11px 4px;font-size:12px;font-weight:700;color:var(--m);cursor:pointer}
+.ntab.active{color:#fff;border-top:2px solid var(--gold);background:rgba(245,158,11,.1)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div style="display:flex;align-items:center;gap:9px">
+    <div style="width:34px;height:34px;border-radius:10px;background:var(--gold);color:#111;font-weight:900;display:flex;align-items:center;justify-content:center">SM</div>
+    <div>
+      <div style="font-weight:900;font-size:14px">SAMLOCO MARKET</div>
+      <div style="font-size:11px;color:var(--m)"><span class="dot" id="dot"></span><span id="stTxt">Connecting...</span></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="pill" onclick="chime()">🔔</button>
+    <button class="pill" id="roleBtn" onclick="flipAdm()">Buyer</button>
+  </div>
+</div>
+<div class="cats" id="catBar">
+  <div class="cat active" onclick="setCat('ALL',this)">Все предложения</div>
+  <div class="cat" onclick="setCat('CHINA',this)">Товары из Китая</div>
+  <div class="cat" onclick="setCat('SALON',this)">Салоны и Бьюти</div>
+  <div class="cat" onclick="setCat('SERVICE',this)">Услуги Москвы</div>
+</div>
+
+<div class="panel active" id="p-shop">
+  <div id="admAdd" class="card hide" style="display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:12px;font-weight:800;color:var(--gold)">➕ ДОБАВИТЬ ТОВАР / ПАРТНЁРА (ADMIN)</div>
+    <select class="inp" id="iCat"><option value="CHINA">Товары из Китая</option><option value="SALON">Салоны и Бьюти</option><option value="SERVICE">Услуги Москвы</option></select>
+    <input class="inp" id="iBiz" placeholder="Название магазина / партнёра (напр. Moscow Tech)">
+    <input class="inp" id="iTitle" placeholder="Название товара или услуги">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input class="inp" id="iPrice" placeholder="Цена (напр. 2 900 ₽)">
+      <input class="inp" id="iCode" value="SAMLOCO" placeholder="VIP Промокод">
+    </div>
+    <input class="inp" id="iDesc" placeholder="Краткое описание + условия доставки по Москве">
+    <button class="btn" onclick="addOffer()">Опубликовать в каталог</button>
+  </div>
+  <div id="offerList" style="display:flex;flex-direction:column;gap:10px"></div>
+</div>
+
+<div class="panel" id="p-partner">
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <div style="font-size:15px;font-weight:900;color:var(--gold)">🤝 Приведём живых клиентов в ваш бизнес</div>
+    <div style="font-size:13px;color:var(--t);line-height:1.45">Вы платите только за реальных покупателей по VIP-промокоду. Никаких затрат на рекламу вперёд — вы закрываете заказ, мы приводим горячий трафик в Москве.</div>
+    <input class="inp" id="bName" placeholder="Ваше имя и название бизнеса / товара">
+    <input class="inp" id="bContact" placeholder="Ваш Telegram (@username) или телефон">
+    <input class="inp" id="bOffer" placeholder="Что продаёте и какая комиссия / бонус за клиента?">
+    <button class="btn" onclick="sendLeadBiz()">Отправить заявку партнёра</button>
+  </div>
+</div>
+
+<div class="panel" id="p-chat" style="padding-bottom:6px">
+  <div class="card" style="padding:10px;font-size:12px;color:var(--m)">Чат заказов и VIP-бронирования (Работает в РФ без VPN). Укажите промокод для фиксации скидки.</div>
+  <div id="cBox" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
+</div>
+<div class="bar hide" id="cBar">
+  <input class="inp" id="cInp" placeholder="Написать менеджеру заказа..." onkeypress="if(event.key==='Enter')sendMsg()">
+  <button class="btn" style="width:auto;padding:0 18px" onclick="sendMsg()">➤</button>
+</div>
+
+<div class="nav">
+  <div class="ntab active" onclick="goTab('shop',this)">🛍 Каталог</div>
+  <div class="ntab" onclick="goTab('partner',this)">🤝 Бизнесу</div>
+  <div class="ntab" onclick="goTab('chat',this)">💬 Заказы <span id="bdg" class="hide" style="background:#ef4444;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px">!</span></div>
+</div>
+
+<script>
+const NTFY=["ntfy","sh"].join("."),BROKERS=[["broker","emqx","io"].join("."),["broker","hivemq","com"].join(".")];
+const HTTPS_P=location.protocol+"//",WSS_P="wss://",TP="sl_market_moscow_v1";
+let UID=localStorage.getItem("sm_uid");if(!UID){UID="B"+Math.random().toString(36).slice(2,6).toUpperCase();localStorage.setItem("sm_uid",UID);}
+let isAdm=localStorage.getItem("sm_adm")==="1",curCat="ALL",ws,mqs=[],seen=new Set();
+
+const DEFAULTS=[
+  {id:"d1",cat:"CHINA",biz:"China Direct Moscow",title:"Беспроводные наушники / Гаджеты (Опт и Розница)",price:"2 490 ₽",code:"SAMLOCO",desc:"В наличии в Москве. Проверка при получении, быстрая доставка Яндекс Курьером."},
+  {id:"d2",cat:"SALON",biz:"VIP Beauty Studio • Москва",title:"Маникюр + покрытие гель-лак / Уход за волосами",price:"2 200 ₽",code:"SAMLOCO-VIP",desc:"Скидка 15% на первый визит по промокоду + 5-й визит в подарок."},
+  {id:"d3",cat:"SERVICE",biz:"Moscow Express Services",title:"Подбор и быстрая доставка товаров по Москве",price:"от 990 ₽",code:"SAMLOCO",desc:"Оперативный выезд в день обращения. Оплата после выполнения."}
+];
+
+function chime(){try{if(navigator.vibrate)navigator.vibrate([120,60,120]);const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(880,c.currentTime);o.frequency.exponentialRampToValueAtTime(1175,c.currentTime+.12);g.gain.setValueAtTime(.18,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.35);}catch(e){}}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+function setLive(ok){document.getElementById("dot").classList.toggle("live",ok);document.getElementById("stTxt").innerText=ok?"Live • No VPN":"Connecting...";}
+function syncRole(){document.getElementById("roleBtn").innerText=isAdm?"Owner ★":"Buyer";document.getElementById("roleBtn").classList.toggle("gold",isAdm);document.getElementById("admAdd").classList.toggle("hide",!isAdm);}
+function flipAdm(){if(!isAdm){if(prompt("Введите PIN владельца (7777):")!=="7777")return alert("Неверный PIN");isAdm=true;}else isAdm=false;localStorage.setItem("sm_adm",isAdm?"1":"0");syncRole();renderOffers();}
+function setCat(c,el){curCat=c;document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));el.classList.add("active");renderOffers();}
+function goTab(id,el){document.querySelectorAll(".ntab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));el.classList.add("active");document.getElementById("p-"+id).classList.add("active");document.getElementById("cBar").classList.toggle("hide",id!=="chat");document.getElementById("catBar").classList.toggle("hide",id!=="shop");if(id==="chat")document.getElementById("bdg").classList.add("hide");}
+
+function getOffers(){const saved=JSON.parse(localStorage.getItem("sm_offers")||"null");return saved&&saved.length?saved:DEFAULTS;}
+function renderOffers(){
+  const box=document.getElementById("offerList"),list=getOffers().filter(o=>curCat==="ALL"||o.cat===curCat);
+  box.innerHTML="";
+  list.forEach(o=>{
+    const d=document.createElement("div");d.className="item";
+    const delBtn=isAdm?'<button class="pill" style="color:#ef4444" onclick="delOffer(\''+o.id+'\')">✕</button>':"";
+    d.innerHTML='<div class="row"><span class="tag">'+esc(o.biz)+'</span><div style="display:flex;gap:6px;align-items:center"><b style="color:var(--gold);font-size:15px">'+esc(o.price)+'</b>'+delBtn+'</div></div><div style="font-size:15px;font-weight:800">'+esc(o.title)+'</div><div style="font-size:13px;color:var(--m)">'+esc(o.desc)+'</div><div class="row" style="margin-top:2px"><span class="promo">Промокод: '+esc(o.code)+'</span><button class="btn" style="width:auto;padding:8px 14px" onclick="orderItem(\''+esc(o.title).replace(/'/g,"")+'\',\''+esc(o.code).replace(/'/g,"")+'\')">Заказать со скидкой</button></div>';
+    box.appendChild(d);
+  });
+}
+function addOffer(){
+  const cat=document.getElementById("iCat").value,biz=document.getElementById("iBiz").value.trim(),title=document.getElementById("iTitle").value.trim(),price=document.getElementById("iPrice").value.trim(),code=document.getElementById("iCode").value.trim()||"SAMLOCO",desc=document.getElementById("iDesc").value.trim();
+  if(!biz||!title||!price)return alert("Заполните партнёра, название и цену");
+  const item={t:"offer",id:"o_"+Date.now(),cat,biz,title,price,code,desc};
+  const list=getOffers();list.unshift(item);localStorage.setItem("sm_offers",JSON.stringify(list));
+  pub(item);renderOffers();
+  ["iBiz","iTitle","iPrice","iDesc"].forEach(k=>document.getElementById(k).value="");
+}
+function delOffer(id){const list=getOffers().filter(x=>x.id!==id);localStorage.setItem("sm_offers",JSON.stringify(list));renderOffers();}
+function orderItem(title,code){
+  goTab("chat",document.querySelectorAll(".ntab")[2]);
+  document.getElementById("cInp").value="Здравствуйте! Хочу заказать: "+title+" (VIP-промокод: "+code+")";
+  sendMsg();
+}
+function sendLeadBiz(){
+  const n=document.getElementById("bName").value.trim(),c=document.getElementById("bContact").value.trim(),o=document.getElementById("bOffer").value.trim();
+  if(!n||!c)return alert("Укажите название бизнеса и контакт");
+  const txt="🤝 ЗАЯВКА ПАРТНЁРА: "+n+" | Контакт: "+c+" | Условия: "+o;
+  const item={t:"chat",id:"c_"+Date.now()+"_"+UID,x:txt,u:UID,adm:isAdm};
+  drawMsg(item);saveMsg(item);pub(item);
+  ["bName","bContact","bOffer"].forEach(k=>document.getElementById(k).value="");
+  alert("Заявка отправлена! Мы свяжемся с вами в ближайшее время.");
+}
+
+function pub(obj){
+  const raw=JSON.stringify(Object.assign({},obj,{u:UID,adm:isAdm}));
+  mqs.forEach(c=>{if(c&&c.connected)try{c.publish(TP,raw);}catch(e){}});
+  fetch(HTTPS_P+NTFY+"/"+TP,{method:"POST",headers:{"Content-Type":"text/plain"},body:raw}).catch(()=>{});
+}
+function handleIn(raw){
+  if(!raw)return;let d;try{d=JSON.parse(raw);}catch(e){return;}
+  if(d.id&&seen.has(d.id))return;if(d.id)seen.add(d.id);
+  if(d.t==="offer"){const list=getOffers();if(!list.some(x=>x.id===d.id)){list.unshift(d);localStorage.setItem("sm_offers",JSON.stringify(list));renderOffers();}}
+  if(d.t==="chat"){drawMsg(d);saveMsg(d);if(d.u!==UID){chime();document.getElementById("bdg").classList.remove("hide");}}
+}
+function connect(){
+  if(window._poll)clearInterval(window._poll);
+  const pull=()=>fetch(HTTPS_P+NTFY+"/"+TP+"/json?poll=1&since=30m&_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>t.split("\n").forEach(l=>{if(!l)return;try{handleIn(JSON.parse(l).message);}catch(e){}})).catch(()=>{});
+  pull();window._poll=setInterval(pull,2500);document.onvisibilitychange=()=>{if(!document.hidden){connect();pull();}};
+  mqs.forEach(c=>{try{c.end(true);}catch(e){}});mqs=[];
+  if(ws)try{ws.close();}catch(e){}
+  if(window.mqtt){[WSS_P+BROKERS[0]+":8084/mqtt",WSS_P+BROKERS[1]+":8884/mqtt"].forEach(u=>{try{const c=mqtt.connect(u,{reconnectPeriod:3000});c.on("connect",()=>{setLive(true);c.subscribe(TP);});c.on("message",(t,m)=>handleIn(m.toString()));mqs.push(c);}catch(e){}});}
+  ws=new WebSocket(WSS_P+NTFY+"/"+TP+"/ws");ws.onopen=()=>setLive(true);ws.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.message)handleIn(d.message);}catch(err){}};
+}
+function sendMsg(){const inp=document.getElementById("cInp"),x=inp.value.trim();if(!x)return;const item={t:"chat",id:"c_"+Date.now()+"_"+UID,x,u:UID,adm:isAdm};drawMsg(item);saveMsg(item);pub(item);inp.value="";}
+function saveMsg(item){const list=JSON.parse(localStorage.getItem("sm_chat")||"[]");if(!list.some(x=>x.id===item.id)){list.push(item);localStorage.setItem("sm_chat",JSON.stringify(list.slice(-80)));}}
+function drawMsg(d){const box=document.getElementById("cBox"),el=document.createElement("div");el.className="msg "+(d.u===UID?"me":"them");el.innerHTML=(d.u===UID?"":'<div style="font-size:10px;font-weight:800;color:var(--gold);margin-bottom:2px">'+(d.adm?"SAMLOCO MANAGER ★":"Клиент "+esc(d.u))+'</div>')+esc(d.x);box.appendChild(el);box.scrollTop=box.scrollHeight;}
+
+syncRole();renderOffers();JSON.parse(localStorage.getItem("sm_chat")||"null")?.forEach(drawMsg);connect();
+</script>
+
+</body>
+</html>
