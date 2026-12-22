@@ -285,7 +285,78 @@ function handleIncoming(raw){
   else if(d.t==="del")delMsg(d.target,false);
   else if(d.t==="st"){localStorage.setItem("sl_st_"+ROOM+"_"+msgCid,d.v);if(msgCid===thId())drawSt();}
   else if(d.t==="rtc"){if(d.k==="off")chime();onRtc(d,msgCid);}
-}
+/* === SAMLOCO VIP: WhatsApp-Style Notifications, Unread Dots & Universal QR === */
+(function(){
+  const unread=new Set();
+  function askNotif(){
+    if("Notification" in window && Notification.permission==="default"){
+      Notification.requestPermission().catch(()=>{});
+    }
+    try{chime();}catch(e){}
+  }
+  document.addEventListener("pointerdown",function once(){
+    askNotif();
+    document.removeEventListener("pointerdown",once);
+  },{passive:true});
+
+  function pushAlert(title,body){
+    try{chime();}catch(e){}
+    if(navigator.vibrate)try{navigator.vibrate([200,100,200]);}catch(e){}
+    if("Notification" in window && Notification.permission==="granted"){
+      try{
+        const n=new Notification(title,{body:body,tag:"samloco-vip",renotify:true});
+        n.onclick=()=>{window.focus();n.close();};
+      }catch(e){}
+    }
+  }
+
+  const origHandle=window.handleIncoming;
+  window.handleIncoming=function(raw){
+    let d=null;
+    try{d=typeof raw==="string"?JSON.parse(raw):raw;}catch(e){}
+    origHandle(raw);
+    if(!d||d.uid===UID)return;
+    const cid=d.cid||"";
+    if(d.t==="msg"){
+      if(owner && cid && cid!==activeCust){unread.add(cid);renderCustBar();}
+      const who=owner?(custMap[cid]?.name||"VIP Guest"):(ROOM+" VIP");
+      const txt=d.k==="aud"?"🎤 Voice message":(d.v||"New message");
+      pushAlert("SAMLOCO VIP • "+who,txt);
+    }else if(d.t==="st" && !owner){
+      pushAlert("SAMLOCO VIP • "+ROOM,"📸 New VIP Story / Offer posted!");
+    }else if(d.t==="rtc" && d.k==="off"){
+      const who=owner?(custMap[cid]?.name||"VIP Guest"):(ROOM+" VIP");
+      pushAlert("SAMLOCO VIP • Incoming Call",who+" is calling...");
+    }
+  };
+
+  const origRender=window.renderCustBar;
+  window.renderCustBar=function(){
+    origRender();
+    const box=document.getElementById("custList");
+    if(!box||!owner)return;
+    Array.from(box.children).forEach(el=>{
+      const cid=Object.keys(custMap).find(k=>custMap[k].name===el.textContent);
+      if(cid && cid===activeCust)unread.delete(cid);
+      if(cid && unread.has(cid)){
+        el.innerHTML=custMap[cid].name+' <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4f;margin-left:5px;box-shadow:0 0 6px #ff4d4f"></span>';
+      }
+    });
+  };
+
+  const origQR=window.showQR;
+  window.showQR=function(){
+    origQR();
+    const img=document.querySelector("#qrModal img, #qrBox img, img[src*='qrserver']");
+    if(img && img.src.includes("qrserver.com")){
+      img.src=img.src.replace(/margin=\d+/,"margin=25")+(img.src.includes("margin=")?"":"&margin=25&ecc=H");
+      img.style.background="#ffffff";
+      img.style.padding="12px";
+      img.style.borderRadius="14px";
+    }
+  };
+})();
+
 function connect(){
   const tp="sl_vip_"+ROOM.toLowerCase();
   if(window._poll)clearInterval(window._poll);
