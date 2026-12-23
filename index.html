@@ -474,11 +474,20 @@ function firePush(title,body){
     else try{new Notification(title,opts);}catch(e){}
   }
 }
-const _rc=renderCustBar;
+  const _rc=renderCustBar;
 renderCustBar=function(){
   _rc();
-  const box=document.getElementById("custList");
-  if(!box||!owner)return;
+  const bar=document.getElementById("ownBar"),box=document.getElementById("custList");
+  if(!bar||!box||!owner)return;
+  const lbl=bar.firstElementChild;
+  if(lbl&&!lbl.querySelector("span")){
+    lbl.style.display="flex";lbl.style.justifyContent="space-between";lbl.style.alignItems="center";
+    const clr=document.createElement("span");
+    clr.textContent="🗑 Clear Old";
+    clr.style.cssText="color:var(--m);text-decoration:underline;cursor:pointer;font-weight:700";
+    clr.onclick=()=>{if(confirm("Clear old test guests?")){custMap={};activeCust=null;unreadCids.clear();localStorage.removeItem("sl_cmap_"+ROOM);renderCustBar();loadHist();}};
+    lbl.appendChild(clr);
+  }
   Array.from(box.children).forEach(el=>{
     const cid=Object.keys(custMap).find(k=>custMap[k].name===el.textContent);
     if(cid&&cid===activeCust)unreadCids.delete(cid);
@@ -492,7 +501,13 @@ handleIncoming=function(raw){
     const d=JSON.parse(raw);
     if(!d||d.u===UID)return;
     if(d.t==="msg"||d.t==="aud"){
-      if(owner&&d.cid&&d.cid!==activeCust){unreadCids.add(d.cid);renderCustBar();}
+      if(owner&&d.cid){
+        activeCust=d.cid;
+        unreadCids.delete(d.cid);
+        renderCustBar();
+        loadHist();
+        drawSt();
+      }
       const who=owner?(custMap[d.cid]?.name||"VIP Guest"):(ROOM+" VIP");
       firePush("SAMLOCO VIP • "+who,d.t==="aud"?"🎤 Voice message":d.x);
     }else if(d.t==="story"&&!owner){
@@ -509,6 +524,7 @@ openQR=function(){
   const im=document.getElementById("qrImg");
   if(im)im.src=im.src.replace(/margin=\d+/,"margin=25")+"&ecc=H";
 };
+
 </script>
 </body>
 </html>
