@@ -292,6 +292,7 @@ function wingman(){
 
 [WSS_P+BROKERS[0]+":8081",WSS_P+BROKERS[1]+":8084/mqtt",WSS_P+BROKERS[2]+":8884/mqtt"].forEach(u=>{
 
+
   const v=+localStorage.getItem(stKey())||0;
   document.getElementById("cnt").innerText=v+" / 5 Stamps";
   document.querySelectorAll(".st").forEach(el=>el.classList.toggle("on",+el.dataset.i<=v));
