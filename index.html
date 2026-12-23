@@ -136,7 +136,7 @@ const HTTPS_P=location.protocol+"//",WSS_P=(location.protocol==="https:"?"wss:":
 let UID=localStorage.getItem("sl_uid");if(!UID){UID="G"+Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem("sl_uid",UID);}
 let ROOM=(q.get("shop")||q.get("room")||localStorage.getItem("sl_rm")||"MOSCOW").toUpperCase();
 if(q.get("role")==="owner")localStorage.setItem("sl_is_owner","1");
-const NTFY = ["ntfy","sh"].join("."), BROKERS = [["test","mosquitto","org"].join("."), ["broker","emqx","io"].join("."), ["broker","hivemq","com"].join(".")];
+
 
 let activeCust=owner?null:UID,custMap=JSON.parse(localStorage.getItem("sl_cmap_"+ROOM)||"{}");
 let ws,pc,stream,seen=new Set(),delIds=new Set(),rec,chunks=new Array(),iceQ=new Array(),remSet=false;
@@ -290,7 +290,8 @@ function wingman(){
   if(txt){document.getElementById("inp").value=txt;send();}
 }
 
-[WSS_P+BROKERS[0]+":8081",WSS_P+BROKERS[1]+":8084/mqtt",WSS_P+BROKERS[2]+":8884/mqtt"].forEach(u=>{
+function drawSt(){
+
 
 
   const v=+localStorage.getItem(stKey())||0;
