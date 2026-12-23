@@ -492,37 +492,7 @@ renderCustBar=function(){
     clr.onclick=()=>{if(confirm("Clear old test guests?")){custMap={};activeCust=null;unreadCids.clear();localStorage.removeItem("sl_cmap_"+ROOM);renderCustBar();loadHist();}};
     lbl.appendChild(clr);
   }
-  Array.from(box.children).forEach(el=>{
-    const cid=Object.keys(custMap).find(k=>custMap[k].name===el.textContent);
-    if(cid&&cid===activeCust)unreadCids.delete(cid);
-    if(cid&&unreadCids.has(cid))el.innerHTML=esc(custMap[cid].name)+' <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:5px;box-shadow:0 0 6px #ef4444"></span>';
-  });
-};
-const _h=handleIncoming;
-handleIncoming=function(raw){
-  _h(raw);
-  try{
-    const d=JSON.parse(raw);
-    if(!d||d.u===UID)return;
-    if(d.t==="msg"||d.t==="aud"){
-      if(owner&&d.cid){
-        activeCust=d.cid;
-        unreadCids.delete(d.cid);
-        renderCustBar();
-        loadHist();
-        drawSt();
-      }
-      const who=owner?(custMap[d.cid]?.name||"VIP Guest"):(ROOM+" VIP");
-      firePush("SAMLOCO VIP • "+who,d.t==="aud"?"🎤 Voice message":d.x);
-    }else if(d.t==="story"&&!owner){
-      firePush("SAMLOCO VIP • "+ROOM,"📸 "+(d.cap||"New VIP Story posted!"));
-    }else if(d.t==="rtc"&&d.k==="off"){
-      const who=owner?(custMap[d.cid]?.name||"VIP Guest"):(ROOM+" VIP");
-      firePush("SAMLOCO VIP • Incoming Call",who+" is calling...");
-    }
-  }catch(e){}
-};
-const _qr=openQR;
+  
 openQR=function(){
   _qr();
   const im=document.getElementById("qrImg");
