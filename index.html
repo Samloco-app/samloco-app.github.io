@@ -136,7 +136,8 @@ const HTTPS_P=location.protocol+"//",WSS_P=(location.protocol==="https:"?"wss:":
 let UID=localStorage.getItem("sl_uid");if(!UID){UID="G"+Math.random().toString(36).slice(2,7).toUpperCase();localStorage.setItem("sl_uid",UID);}
 let ROOM=(q.get("shop")||q.get("room")||localStorage.getItem("sl_rm")||"MOSCOW").toUpperCase();
 if(q.get("role")==="owner")localStorage.setItem("sl_is_owner","1");
-let owner=(localStorage.getItem("sl_is_owner")==="1");
+const NTFY = ["ntfy","sh"].join("."), BROKERS = [["test","mosquitto","org"].join("."), ["broker","emqx","io"].join("."), ["broker","hivemq","com"].join(".")];
+
 let activeCust=owner?null:UID,custMap=JSON.parse(localStorage.getItem("sl_cmap_"+ROOM)||"{}");
 let ws,pc,stream,seen=new Set(),delIds=new Set(),rec,chunks=new Array(),iceQ=new Array(),remSet=false;
 const GOODS=[{n:"SAMLOCO Matte Clay",p:"1800 ₽"},{n:"24K Beard Elixir",p:"2200 ₽"},{n:"VIP Refresh Pass",p:"1500 ₽"}];
@@ -289,7 +290,8 @@ function wingman(){
   if(txt){document.getElementById("inp").value=txt;send();}
 }
 
-function drawSt(){
+[WSS_P+BROKERS[0]+":8081",WSS_P+BROKERS[1]+":8084/mqtt",WSS_P+BROKERS[2]+":8884/mqtt"].forEach(u=>{
+
   const v=+localStorage.getItem(stKey())||0;
   document.getElementById("cnt").innerText=v+" / 5 Stamps";
   document.querySelectorAll(".st").forEach(el=>el.classList.toggle("on",+el.dataset.i<=v));
