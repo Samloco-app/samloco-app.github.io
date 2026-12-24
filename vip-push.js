@@ -36,7 +36,8 @@
       }
     }).subscribe();
 
-    const inp = document.getElementById("msgIn"), btn = document.getElementById("sendBtn");
+        const inp = document.querySelector("input[placeholder*='Private']"), btn = inp && inp.parentElement.querySelector("button:last-of-type");
+
     if (inp) inp.addEventListener("input", () => { if (inp.value.trim()) lastTxt = inp.value.trim(); });
     const fire = () => {
       const t = (inp && inp.value.trim()) || lastTxt;
