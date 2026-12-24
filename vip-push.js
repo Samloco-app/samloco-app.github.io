@@ -22,11 +22,13 @@
     ch.on("broadcast", { event: "m" }, ({ payload: d }) => {
       if (!d || !d.id || seen.has(d.id) || d.u === uid) return;
       seen.add(d.id);
-      const box = document.getElementById("msgs");
+           const box = document.getElementById("msgs") || document.getElementById("box") || document.querySelector(".msg")?.parentElement;
       if (box && d.x) {
         const div = document.createElement("div");
         div.className = "msg them"; div.textContent = d.x;
         box.appendChild(div); box.scrollTop = box.scrollHeight;
+      }
+ 
       }
       if (typeof chime === "function") chime();
       if ("Notification" in window && Notification.permission === "granted") {
